@@ -478,6 +478,7 @@
     <button class="nav-deals-btn" onclick="openDealsModal()"><i class="ti ti-folders"></i> My Deals</button>
     <a href="/referral" style="font-size:13px;color:rgba(255,255,255,0.65);text-decoration:none;margin-right:12px;" id="nav-referral-link">Refer a Friend</a>
     <a href="/pricing" style="font-size:13px;color:rgba(255,255,255,0.65);text-decoration:none;margin-right:12px;">Pricing</a>
+    <a href="https://billing.stripe.com/p/login/eVq5kCa42crE2sM92R4AU00" target="_blank" rel="noopener" id="nav-manage-link" style="display:none;font-size:13px;color:rgba(255,255,255,0.65);text-decoration:none;">Manage subscription</a>
     <button class="nav-upgrade" id="nav-upgrade-btn" onclick="openUpgradeModal()">Upgrade to Pro</button>
   </div>
 </nav>
@@ -750,7 +751,7 @@
     </div>
   </div>
 </main>
-<p style="text-align:center;font-size:12px;color:#94a3b8;padding:8px 16px 96px;"><a href="/privacy" style="color:inherit;">Privacy Policy</a> · <a href="/terms" style="color:inherit;">Terms of Service</a> · <a href="mailto:support@reflipiq.com" style="color:inherit;">support@reflipiq.com</a></p>
+<p style="text-align:center;font-size:12px;color:#94a3b8;padding:8px 16px 96px;"><a href="/privacy" style="color:inherit;">Privacy Policy</a> · <a href="/terms" style="color:inherit;">Terms of Service</a> · <a href="https://billing.stripe.com/p/login/eVq5kCa42crE2sM92R4AU00" target="_blank" rel="noopener" style="color:inherit;">Manage subscription</a> · <a href="mailto:support@reflipiq.com" style="color:inherit;">support@reflipiq.com</a></p>
 
 
 <!-- Send to lender modal -->
@@ -1577,6 +1578,8 @@ function closeUpgradeModal() { el('upgrade-modal').classList.remove('open'); }
 function updateProUI() {
   var navUp = el('nav-upgrade-btn');
   if (navUp) navUp.style.display = isPro() ? 'none' : '';
+  var navManage = el('nav-manage-link');
+  if (navManage) navManage.style.display = isPro() ? '' : 'none';
   var lenderBtn = el('lender-btn');
   if (lenderBtn) lenderBtn.style.display = isPro() ? '' : 'none';
   var memoBtn = el('memo-btn');
