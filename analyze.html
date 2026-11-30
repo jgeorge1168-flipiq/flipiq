@@ -468,7 +468,7 @@
 </head>
 <body>
 <nav>
-  <a class="nav-logo" href="/index">
+  <a class="nav-logo" href="/">
     <div class="nav-logo-icon"><i class="ti ti-home-dollar" aria-hidden="true"></i></div>
     <span class="nav-logo-name">FlipIQ</span>
     <span class="nav-badge">Deal Analyzer</span>
@@ -1228,6 +1228,14 @@ function pct(n) { return parseFloat(n).toFixed(1) + '%'; }
 function el(id) { return document.getElementById(id); }
 function colorClass(val, good, ok) { return val >= good ? 'green' : val >= ok ? 'amber' : 'red'; }
 
+// Reads a numeric field; falls back to the default only when the field is blank or invalid,
+// so an entered 0 (e.g. self-managed, no vacancy) is respected.
+function numOr(id, dflt) {
+  var e = el(id); if (!e) return dflt;
+  var v = parseFloat(e.value);
+  return isNaN(v) ? dflt : v;
+}
+
 function mortgage(principal, annualRate, years) {
   var r = annualRate / 12, n = years * 12;
   if (r === 0) return principal / n;
@@ -1810,10 +1818,10 @@ function renderHoldRentPanel(d) {
   var taxes     = d.taxes || 0;
   var ins       = d.ins || 0;
   var hoa       = d.hoa || 0;
-  var vacancyPct = parseFloat((el('f-vacancy')||{}).value) || 5;
-  var mgmtPct    = parseFloat((el('f-mgmt-pct')||{}).value) || 8;
-  var maintPct   = parseFloat((el('f-maint-pct')||{}).value) || 1;
-  var capexPct   = parseFloat((el('f-capex-pct')||{}).value) || 1;
+  var vacancyPct = numOr('f-vacancy', 5);
+  var mgmtPct    = numOr('f-mgmt-pct', 8);
+  var maintPct   = numOr('f-maint-pct', 1);
+  var capexPct   = numOr('f-capex-pct', 1);
 
   var downAmt    = price * 0.20;
   var loanAmt    = price * 0.80;
@@ -1898,10 +1906,10 @@ function renderBrrrrPanel(d) {
   var hoa      = d.hoa || 0;
   var closingBuy = d.closingBuy || 0;
   var carrying   = d.carrying || 0;
-  var vacancyPct = parseFloat((el('f-vacancy')||{}).value) || 5;
-  var mgmtPct    = parseFloat((el('f-mgmt-pct')||{}).value) || 8;
-  var maintPct   = parseFloat((el('f-maint-pct')||{}).value) || 1;
-  var capexPct   = parseFloat((el('f-capex-pct')||{}).value) || 1;
+  var vacancyPct = numOr('f-vacancy', 5);
+  var mgmtPct    = numOr('f-mgmt-pct', 8);
+  var maintPct   = numOr('f-maint-pct', 1);
+  var capexPct   = numOr('f-capex-pct', 1);
   var refiLtvPct = parseFloat((el('f-refi-ltv')||{}).value) || 75;
   var refiRate   = parseFloat((el('f-refi-rate')||{}).value) || 7.5;
 
@@ -2060,18 +2068,29 @@ function shareDeal() {
 
 function loadFromURL() {
   var params = new URLSearchParams(window.location.search);
-  if (!params.has('p')) return;
+  var fromCalc = params.get('src') === 'calc';
+  if (!params.has('p') && !params.has('v') && !fromCalc) return;
   var map = { 'f-addr':'a', 'f-purchase':'p', 'f-arv':'v', 'f-months':'m', 'f-taxes':'t', 'f-ins':'i', 'f-loan':'l', 'f-rate':'r', 'f-rent':'rent', 'f-hoa':'hoa', 'f-close-buy':'cb', 'f-close-sell':'cs' };
   Object.keys(map).forEach(function(fieldId) {
     var v = params.get(map[fieldId]);
     if (v !== null) el(fieldId).value = v;
   });
+  if (fromCalc) {
+    // A calculator sends only what it knows; clear the default rehab line items so a
+    // single rehab figure isn't added on top of them.
+    REHAB_IDS.forEach(function(id) { if (el(id)) el(id).value = ''; });
+  }
   REHAB_IDS.forEach(function(id) {
     var v = params.get(id);
     if (v !== null) el(id).value = v;
   });
+  if (fromCalc) {
+    userHasEdited = true; // these are the visitor's own numbers
+    if (typeof gtag !== 'undefined') { gtag('event', 'calculator_handoff', { event_category: 'funnel', calculator: params.get('from') || 'unknown' }); }
+    try { window.history.replaceState({}, '', window.location.pathname); } catch(e) {}
+  }
   calcRehab();
-  showToast('Deal loaded from shared link!');
+  showToast(fromCalc ? 'Your numbers are loaded — here is the full analysis.' : 'Deal loaded from shared link!');
 }
 
 function showToast(msg) {
@@ -3150,7 +3169,7 @@ updateUsageBadge();
 updateProUI();
 loadFromURL();
 // Load example deal only when no real deal params are present in URL
-if (!_initParams.get('p') && !_initParams.get('v')) {
+if (!_initParams.get('p') && !_initParams.get('v') && _initParams.get('src') !== 'calc') {
   loadExampleDeal();
 }
 updateZillowLink();

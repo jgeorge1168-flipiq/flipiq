@@ -192,7 +192,7 @@
     <div class="footer-logo-icon"><i class="ti ti-home-dollar"></i></div>
     <span style="font-size:15px;font-weight:600;color:white;">FlipIQ</span>
   </a>
-  <div class="footer-right">© 2026 FlipIQ · <a href="/analyze" style="color:rgba(255,255,255,0.6);">Deal Analyzer</a> · <a href="/fix-and-flip-calculator" style="color:rgba(255,255,255,0.6);">Fix &amp; Flip Calculator</a> · <a href="/70-rule-calculator" style="color:rgba(255,255,255,0.6);">70% Rule</a> · <a href="/house-flipping-calculator.html" style="color:rgba(255,255,255,0.6);">House Flipping Calc</a></div>
+  <div class="footer-right">© 2026 FlipIQ · <a href="/analyze" style="color:rgba(255,255,255,0.6);">Deal Analyzer</a> · <a href="/fix-and-flip-calculator" style="color:rgba(255,255,255,0.6);">Fix &amp; Flip Calculator</a> · <a href="/70-rule-calculator" style="color:rgba(255,255,255,0.6);">70% Rule</a> · <a href="/house-flipping-calculator" style="color:rgba(255,255,255,0.6);">House Flipping Calc</a></div>
   <div style="flex-basis:100%;width:100%;text-align:center;font-size:12px;margin-top:8px;color:rgba(255,255,255,0.6);"><a href="/privacy" style="color:rgba(255,255,255,0.6);">Privacy Policy</a> · <a href="/terms" style="color:rgba(255,255,255,0.6);">Terms of Service</a> · <a href="https://billing.stripe.com/p/login/eVq5kCa42crE2sM92R4AU00" target="_blank" rel="noopener" style="color:rgba(255,255,255,0.6);">Manage subscription</a></div>
 </footer>
 
@@ -251,8 +251,8 @@ function recalc() {
     document.getElementById('arv-result').textContent = '$' + fmt(arv);
     document.getElementById('arv-sub').textContent = 'Based on ' + ppsf.length + ' comp' + (ppsf.length > 1 ? 's' : '') + ' · Avg $' + avg.toFixed(0) + '/sqft × ' + fmt(subSqft) + ' sqft';
 
-    // Prefill analyze.html link with ARV
-    document.getElementById('analyze-link').href = '/analyze.html?arv=' + arv;
+    // Remember the estimate so the analyzer link can carry it over
+    window.flipiqHandoffExtra = function() { return { v: arv }; };
 
     resultArea.style.display = 'block';
 
@@ -274,6 +274,34 @@ function recalc() {
 
 // Init with 3 comp rows
 addComp(); addComp(); addComp();
+</script>
+<script>
+// Carry the numbers entered on this page into the full analyzer.
+(function() {
+  var MAP = {};
+  var FROM = 'arv';
+  function buildUrl() {
+    var q = [];
+    Object.keys(MAP).forEach(function(id) {
+      var e = document.getElementById(id);
+      var v = e ? parseFloat(e.value) : NaN;
+      if (!isNaN(v) && v > 0) q.push(encodeURIComponent(MAP[id]) + '=' + encodeURIComponent(v));
+    });
+    if (typeof window.flipiqHandoffExtra === 'function') {
+      var extra = window.flipiqHandoffExtra() || {};
+      Object.keys(extra).forEach(function(k) { q.push(encodeURIComponent(k) + '=' + encodeURIComponent(extra[k])); });
+    }
+    if (!q.length) return '/analyze';
+    return '/analyze?src=calc&from=' + FROM + '&' + q.join('&');
+  }
+  document.addEventListener('click', function(e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href !== '/analyze' && href.indexOf('/analyze?') !== 0) return;
+    a.setAttribute('href', buildUrl());
+  }, true);
+})();
 </script>
 </body>
 </html>

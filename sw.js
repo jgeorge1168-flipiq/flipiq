@@ -1,12 +1,11 @@
-// FlipIQ Service Worker — v1
-const CACHE_NAME = 'flipiq-v1';
+// FlipIQ Service Worker — v2
+const CACHE_NAME = 'flipiq-v2';
 const ASSETS = [
   '/',
-  '/index.html',
-  '/analyze.html',
-  '/fix-and-flip-calculator.html',
-  '/70-rule-calculator.html',
-  '/house-flipping-profit-calculator.html',
+  '/analyze',
+  '/fix-and-flip-calculator',
+  '/70-rule-calculator',
+  '/house-flipping-profit-calculator',
   '/favicon.svg',
   '/manifest.json'
 ];
@@ -54,7 +53,7 @@ self.addEventListener('fetch', function(e) {
         })
         .catch(function() {
           return caches.match(e.request).then(function(cached) {
-            return cached || caches.match('/analyze.html');
+            return cached || caches.match('/analyze');
           });
         })
     );

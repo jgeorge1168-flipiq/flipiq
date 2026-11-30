@@ -418,5 +418,33 @@ function calc() {
 
 calc();
 </script>
+<script>
+// Carry the numbers entered on this page into the full analyzer.
+(function() {
+  var MAP = {"c-price": "p", "c-rent": "rent", "c-taxes": "t", "c-insurance": "i", "c-hoa": "hoa"};
+  var FROM = 'rental-cash-flow';
+  function buildUrl() {
+    var q = [];
+    Object.keys(MAP).forEach(function(id) {
+      var e = document.getElementById(id);
+      var v = e ? parseFloat(e.value) : NaN;
+      if (!isNaN(v) && v > 0) q.push(encodeURIComponent(MAP[id]) + '=' + encodeURIComponent(v));
+    });
+    if (typeof window.flipiqHandoffExtra === 'function') {
+      var extra = window.flipiqHandoffExtra() || {};
+      Object.keys(extra).forEach(function(k) { q.push(encodeURIComponent(k) + '=' + encodeURIComponent(extra[k])); });
+    }
+    if (!q.length) return '/analyze';
+    return '/analyze?src=calc&from=' + FROM + '&' + q.join('&');
+  }
+  document.addEventListener('click', function(e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href !== '/analyze' && href.indexOf('/analyze?') !== 0) return;
+    a.setAttribute('href', buildUrl());
+  }, true);
+})();
+</script>
 </body>
 </html>

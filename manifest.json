@@ -2,7 +2,7 @@
   "name": "FlipIQ — Fix & Flip Deal Analyzer",
   "short_name": "FlipIQ",
   "description": "Analyze fix and flip deals in seconds. Get your deal score, profit, ROI, and lender-ready PDF instantly.",
-  "start_url": "/analyze.html",
+  "start_url": "/analyze",
   "display": "standalone",
   "background_color": "#1e3a5f",
   "theme_color": "#1e3a5f",

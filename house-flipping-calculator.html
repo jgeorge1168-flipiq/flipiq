@@ -99,7 +99,7 @@
     <div class="nav-logo-icon"><i class="ti ti-home-dollar"></i></div>
     <span class="nav-logo-name">FlipIQ</span>
   </a>
-  <a class="nav-cta" href="/analyze.html">Full Deal Analyzer →</a>
+  <a class="nav-cta" href="/analyze">Full Deal Analyzer →</a>
 </nav>
 
 <main>
@@ -254,7 +254,7 @@
       <h3>Want a complete deal analysis?</h3>
       <p>FlipIQ adds deal score, sensitivity analysis, BRRRR comparison, and a lender-ready PDF — all in one place.</p>
     </div>
-    <a href="/analyze.html" class="btn-analyze"><i class="ti ti-calculator"></i> Open Deal Analyzer</a>
+    <a href="/analyze" class="btn-analyze"><i class="ti ti-calculator"></i> Open Deal Analyzer</a>
   </div>
 
   <div class="prose">
@@ -272,7 +272,7 @@
 
     <h2>Frequently Asked Questions</h2>
     <p class="faq-q">How accurate is this house flipping calculator?</p>
-    <p>This calculator is designed for quick deal screening, not final underwriting. It estimates holding and transaction costs based on your inputs but uses simplified assumptions. For full accuracy, use FlipIQ's <a href="/house-flipping-cost-estimator" style="color:var(--blue);">Cost Estimator</a> (which breaks out every rehab line item) or the <a href="/analyze.html" style="color:var(--blue);">Deal Analyzer</a> (which adds deal scoring,orimnal analysis, and lender PDFs).</p>
+    <p>This calculator is designed for quick deal screening, not final underwriting. It estimates holding and transaction costs based on your inputs but uses simplified assumptions. For full accuracy, use FlipIQ's <a href="/house-flipping-cost-estimator" style="color:var(--blue);">Cost Estimator</a> (which breaks out every rehab line item) or the <a href="/analyze" style="color:var(--blue);">Deal Analyzer</a> (which adds deal scoring,orimnal analysis, and lender PDFs).</p>
 
     <p class="faq-q">What rehab cost should I enter?</p>
     <p>Use your best contractor estimate — or, if you don't have one yet, estimate by condition: light cosmetic work runs $15–25/sqft, medium renovation $30–50/sqft, and heavy gut rehab $60–100/sqft. Always add the contingency buffer (10–15% minimum). Hidden damage and scope creep are the #1 cause of blown flip budgets.</p>
@@ -295,7 +295,7 @@
 <footer>
   <a class="nav-logo" href="/" style="color:white;font-size:15px;font-weight:600;">FlipIQ</a>
   <div class="footer-links">
-    <a href="/analyze.html">Deal Analyzer</a>
+    <a href="/analyze">Deal Analyzer</a>
     <a href="/house-flipping-cost-estimator">Cost Estimator</a>
     <a href="/hard-money-loan-calculator">Hard Money Calculator</a>
     <a href="/70-rule-calculator">70% Rule</a>
@@ -409,6 +409,34 @@ function calc(){
   s('b-total',      '$' + fmt(totalCost));
 }
 calc();
+</script>
+<script>
+// Carry the numbers entered on this page into the full analyzer.
+(function() {
+  var MAP = {"purchase": "p", "arv": "v", "rehab": "r-other", "months": "m", "loan": "l", "rate": "r"};
+  var FROM = 'house-flipping';
+  function buildUrl() {
+    var q = [];
+    Object.keys(MAP).forEach(function(id) {
+      var e = document.getElementById(id);
+      var v = e ? parseFloat(e.value) : NaN;
+      if (!isNaN(v) && v > 0) q.push(encodeURIComponent(MAP[id]) + '=' + encodeURIComponent(v));
+    });
+    if (typeof window.flipiqHandoffExtra === 'function') {
+      var extra = window.flipiqHandoffExtra() || {};
+      Object.keys(extra).forEach(function(k) { q.push(encodeURIComponent(k) + '=' + encodeURIComponent(extra[k])); });
+    }
+    if (!q.length) return '/analyze';
+    return '/analyze?src=calc&from=' + FROM + '&' + q.join('&');
+  }
+  document.addEventListener('click', function(e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href !== '/analyze' && href.indexOf('/analyze?') !== 0) return;
+    a.setAttribute('href', buildUrl());
+  }, true);
+})();
 </script>
 </body>
 </html>
