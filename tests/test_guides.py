@@ -3,7 +3,7 @@ import sys, os, re, json, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
-GUIDES = ['how-much-do-house-flippers-make', 'cost-to-flip-a-house', 'hard-money-loan-payments']
+GUIDES = ['how-much-do-house-flippers-make', 'cost-to-flip-a-house', 'hard-money-loan-payments', 'house-flipping-taxes', 'how-to-calculate-arv']
 results = []
 def check(name, cond, extra=''):
     results.append(bool(cond)); print(('PASS ' if cond else 'FAIL ') + name, extra)
@@ -66,6 +66,34 @@ with sync_playwright() as pw:
     pg.fill('#h-loan', '100000'); pg.fill('#h-rate', '12')
     check('loan guide calc: $100k at 12% = $1,000', pg.inner_text('#h-pay') == '$1,000')
     check('loan guide table row 12%', '<td>12%</td><td class="num">$1,000</td><td class="num">$6,000</td><td class="num">$12,000</td>' in pg.content())
+
+    # Tax guide: dealer = SE tax + income tax on profit less half the SE tax
+    pg.goto(base + '/house-flipping-taxes')
+    se = 25800 * 0.9235 * 0.153; inc = (25800 - se / 2) * 0.22
+    fmt = lambda n: '${:,.0f}'.format(n)
+    check('tax guide calc: dealer SE tax', pg.inner_text('#t-se') == fmt(se) == '$3,645', pg.inner_text('#t-se'))
+    check('tax guide calc: dealer total', pg.inner_text('#t-tot') == fmt(se + inc) == '$8,920', pg.inner_text('#t-tot'))
+    check('tax guide table matches calc', '<td class="num">$8,920</td><td class="num">$5,676</td><td class="num">$3,870</td>' in pg.content())
+    pg.select_option('#t-type', 'st')
+    check('tax guide calc: short-term investor', pg.inner_text('#t-se') == '$0' and pg.inner_text('#t-tot') == '$5,676' and pg.inner_text('#t-keep') == '$20,124')
+    pg.select_option('#t-type', 'lt'); pg.select_option('#t-lt', '0')
+    check('tax guide calc: long-term at 0%', pg.inner_text('#t-tot') == '$0' and pg.inner_text('#t-keep') == '$25,800')
+    pg.select_option('#t-type', 'dealer'); pg.fill('#t-profit', '-5000')
+    check('tax guide calc: a loss shows no tax', pg.inner_text('#t-tot') == '$0')
+    txt = pg.inner_text('main')
+    check('tax guide carries the advice caveat', 'tax professional' in txt and 'not financial, tax or legal advice' in txt)
+    # ARV guide
+    pg.goto(base + '/how-to-calculate-arv')
+    check('ARV guide calc: $194.20 and $291,300', pg.inner_text('#a-ppsf') == '$194.20' and pg.inner_text('#a-arv') == '$291,300', pg.inner_text('#a-arv'))
+    check('ARV guide text matches calc', '$194.20 × 1,500 sq ft = $291,300' in pg.inner_text('main'))
+    check('ARV guide range', pg.inner_text('#a-range') == '$285,000 – $294,825', pg.inner_text('#a-range'))
+    pg.fill('#a-adj', '-8000')
+    check('ARV guide calc applies adjustment', pg.inner_text('#a-arv') == '$283,300' and '$283,300' in pg.inner_text('main'))
+    pg.fill('#a-p2', ''); pg.fill('#a-adj', '0')
+    check('ARV guide calc works with two comps', pg.inner_text('#a-ppsf') == '$196.30', pg.inner_text('#a-ppsf'))
+    check('ARV guide 70% rule figure', '= $158,910' in pg.inner_text('main'))
+    href = pg.get_attribute('a.cta', 'href'); pg.goto(base + href); pg.wait_for_timeout(900)
+    check('ARV guide link loads ARV and rehab into analyzer', pg.input_value('#f-arv') == '291300' and pg.input_value('#r-other') == '45000')
 
     # The "open this deal" link loads the example into the analyzer
     pg.goto(base + '/cost-to-flip-a-house')

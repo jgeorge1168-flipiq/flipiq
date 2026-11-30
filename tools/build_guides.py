@@ -50,6 +50,24 @@ SRC = {
                'https://www.redfin.com/blog/closing-costs/'),
     'opendoor': ('Opendoor, how much it costs to sell a house (updated April 20, 2026)',
                  'https://www.opendoor.com/articles/heres-how-much-it-costs-to-sell-a-house'),
+    'pub334': ('IRS Publication 334, Tax Guide for Small Business (real estate dealer definition; self-employment tax)',
+               'https://www.irs.gov/publications/p334'),
+    'tc409': ('IRS Topic no. 409, Capital gains and losses',
+              'https://www.irs.gov/taxtopics/tc409'),
+    'pub544': ('IRS Publication 544, Sales and Other Dispositions of Assets',
+               'https://www.irs.gov/pub/irs-pdf/p544.pdf'),
+    'kiplinger': ('Kiplinger, IRS capital gains tax thresholds for 2026',
+                  'https://www.kiplinger.com/taxes/irs-updates-capital-gains-tax-thresholds'),
+    'trwage': ('Thomson Reuters, 2026 tax rates and inflation-adjusted amounts (Social Security wage base)',
+               'https://www.thomsonreuters.com/en-us/help/ultratax-cs/1040/processing/tax-projection-wrksheets'),
+    'illinois': ('University of Illinois Tax School, House Flipping: Business or Investment?',
+                 'https://taxschool.illinois.edu/post/house-flipping-business-or-investment/'),
+    'hrblock': ('H&R Block, Flipping houses and taxes',
+                'https://www.hrblock.com/tax-center/income/real-estate/flipping-houses-taxes/'),
+    'tamu': ('Texas Real Estate Research Center (Texas A&M), tax treatment of flipping: dealer vs. investor',
+             'https://trerc.tamu.edu/wp-content/uploads/files/PDFs/Articles/2085.pdf'),
+    'fannie': ('Fannie Mae Selling Guide B4-1.3-08, Comparable Sales',
+               'https://selling-guide.fanniemae.com/sel/b4-1.3-08/comparable-sales'),
     'bankrate': ('Bankrate, closing costs for sellers',
                  'https://www.bankrate.com/mortgages/closing-costs-for-sellers'),
 }
@@ -125,13 +143,15 @@ CSS = """
 GUIDES = [
     ('how-much-do-house-flippers-make', 'How much flippers make', 'What the national numbers say, and what is left after costs'),
     ('cost-to-flip-a-house', 'Cost to flip a house', 'Every cost category, with a worked budget'),
-    ('hard-money-loan-payments', 'Hard money loan payments', 'How to work out the monthly payment and total cost'),
+    ('hard-money-loan-payments', 'Hard money loan payments', 'How to work out the monthly payment and total cost'),    ('house-flipping-taxes', 'House flipping taxes', 'How flip profits are taxed, with an estimate'),
+    ('how-to-calculate-arv', 'How to calculate ARV', 'Pick comps and work out after-repair value'),
 ]
 CALCS = [
     ('house-flipping-profit-calculator', 'Profit calculator', 'Net profit and ROI on one deal'),
     ('house-flipping-cost-estimator', 'Rehab cost estimator', 'Build a rehab budget line by line'),
     ('hard-money-loan-calculator', 'Hard money loan calculator', 'Payments, points and total carry'),
     ('70-rule-calculator', '70% rule calculator', 'Quick max offer from ARV and rehab'),
+    ('arv-calculator', 'ARV calculator', 'After-repair value from your comps'),
 ]
 
 def page(slug, title, desc, badge, h1, lede, body, faqs, sources, script, related_calcs):
@@ -217,6 +237,8 @@ def page(slug, title, desc, badge, h1, lede, body, faqs, sources, script, relate
     <a href="/how-much-do-house-flippers-make">How Much Flippers Make</a>
     <a href="/cost-to-flip-a-house">Cost to Flip a House</a>
     <a href="/hard-money-loan-payments">Hard Money Payments</a>
+    <a href="/house-flipping-taxes">Flipping Taxes</a>
+    <a href="/how-to-calculate-arv">How to Calculate ARV</a>
     <a href="mailto:support@reflipiq.com">support@reflipiq.com</a>
   </div>
   <p>© 2026 FlipIQ · reflipiq.com · For informational purposes only.</p>
@@ -595,6 +617,247 @@ function upd() {
 upd();
 """
 
+# ═════════════ 4. House flipping taxes ═════════════
+TAX_RATE = 22
+SE_BASE, SE_RATE = 0.9235, 0.153
+P = EX['net']
+se_tax = P * SE_BASE * SE_RATE
+dealer_inc = (P - se_tax / 2) * TAX_RATE / 100
+dealer_total = se_tax + dealer_inc
+st_tax = P * TAX_RATE / 100
+lt_tax = P * 0.15
+body4 = """
+  <div class="answer"><p><strong>Short answer:</strong> profit from flipping a house is taxable. If flipping is your business, the IRS generally treats you as a real estate <strong>dealer</strong>: the profit is ordinary income and is also subject to the <strong>15.3%% self-employment tax</strong>, however long you held the house. Only someone treated as an <strong>investor</strong> gets capital-gains treatment. Which one you are depends on your facts, so confirm it with a tax professional.</p></div>
+
+  <h2>Dealer or investor: the question that sets the tax</h2>
+  <p>%(pub334)s defines a real estate dealer as someone engaged in the business of selling real estate to customers with the purpose of making a profit from those sales. A dealer's houses are inventory, not investments. %(pub544)s draws the same line: property held for sale to customers is a separate category from capital assets.</p>
+  <p>Tax educators are blunt about what that means for flippers. The %(illinois)s puts it simply: for a dealer, the gain on sale is ordinary income. %(hrblock)s says the same and adds that it is subject to self-employment tax.</p>
+  <p>There is no single test. The IRS and the courts look at the whole picture, including how often you buy and sell, how long you hold, why you bought the property, and how much of your time and income the activity represents. One flip does not automatically make you a dealer, and calling yourself an investor does not make you one.</p>
+
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th></th><th>Dealer (flipping as a business)</th><th>Investor</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Type of income</strong></td><td>Ordinary business income</td><td>Capital gain</td></tr>
+      <tr><td><strong>Federal income tax rate</strong></td><td>Your ordinary rate, 10%% to 37%%</td><td>Held one year or less: your ordinary rate. Held more than one year: 0%%, 15%% or 20%%</td></tr>
+      <tr><td><strong>Self-employment tax</strong></td><td>Yes, 15.3%% on 92.35%% of net earnings</td><td>No</td></tr>
+      <tr><td><strong>Does the holding period matter?</strong></td><td>No</td><td>Yes</td></tr>
+      <tr><td><strong>1031 exchange</strong></td><td>Not available for property held primarily for sale</td><td>May be available</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Dealer and self-employment tax rows: %(pub334)s. Holding period: %(tc409)s. 1031 and investor comparison: %(tamu)s.</p>
+
+  <h2>If you are treated as a dealer</h2>
+  <p>You pay two federal taxes on the profit:</p>
+  <ul>
+    <li><strong>Income tax</strong> at your ordinary rate. The 2026 brackets run from 10%% to 37%%.</li>
+    <li><strong>Self-employment tax</strong> of 15.3%%: 12.4%% for Social Security and 2.9%% for Medicare, figured on 92.35%% of your net earnings. The Social Security part stops once your combined wages and self-employment earnings pass $184,500 in 2026. The Medicare part has no cap.</li>
+  </ul>
+  <p>Half of the self-employment tax is deductible when you figure your income tax, which softens the total slightly.</p>
+
+  <h2>If you are treated as an investor</h2>
+  <p>The profit is a capital gain and there is no self-employment tax. Per %(tc409)s, the gain is long-term only if you held the property for <strong>more than one year</strong>. Hold it a year or less and the gain is short-term, taxed at your ordinary rate.</p>
+  <p>For 2026, %(kiplinger)s lists the long-term rates as:</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Long-term rate</th><th class="num">Single: taxable income</th><th class="num">Married filing jointly</th></tr></thead>
+    <tbody>
+      <tr><td>0%%</td><td class="num">Up to $49,450</td><td class="num">Up to $98,900</td></tr>
+      <tr><td>15%%</td><td class="num">$49,451 to $545,500</td><td class="num">$98,901 to $613,700</td></tr>
+      <tr><td>20%%</td><td class="num">Over $545,500</td><td class="num">Over $613,700</td></tr>
+    </tbody>
+  </table></div>
+  <p>Higher earners may also owe the 3.8%% net investment income tax on investment gains. With the typical flip taking about five months, most flips would be short-term even with investor treatment.</p>
+
+  <h2>Worked example: the same %(profit)s profit, three ways</h2>
+  <p>Take the %(profit)s net profit from the deal in our <a href="/how-much-do-house-flippers-make">profit guide</a>. Assume your other income already puts you in the %(rate)s%% federal bracket and below the Social Security cap. State tax is left out.</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th></th><th class="num">Dealer</th><th class="num">Investor, held 1 year or less</th><th class="num">Investor, held over 1 year</th></tr></thead>
+    <tbody>
+      <tr><td>Self-employment tax (%(profit)s × 92.35%% × 15.3%%)</td><td class="num">%(se)s</td><td class="num">$0</td><td class="num">$0</td></tr>
+      <tr><td>Federal income tax</td><td class="num">%(dinc)s</td><td class="num">%(st)s</td><td class="num">%(lt)s</td></tr>
+      <tr><td>How it is figured</td><td class="num">%(rate)s%% after deducting half the SE tax</td><td class="num">%(rate)s%% of the gain</td><td class="num">15%% of the gain</td></tr>
+      <tr class="total"><td>Total federal tax</td><td class="num">%(dtot)s</td><td class="num">%(st)s</td><td class="num">%(lt)s</td></tr>
+      <tr class="total"><td>Profit after federal tax</td><td class="num">%(dkeep)s</td><td class="num">%(stkeep)s</td><td class="num">%(ltkeep)s</td></tr>
+    </tbody>
+  </table></div>
+  <p>Dealer treatment costs %(diff)s more than short-term investor treatment on this deal, all of it self-employment tax. It takes about %(dpct)s of the profit in federal tax.</p>
+
+  <div class="calc-card">
+    <h3>Federal tax estimate</h3>
+    <div class="calc-grid">
+      <div class="form-group"><label for="t-profit">Net profit on the flip ($)</label><input id="t-profit" type="number" inputmode="decimal" value="%(profit_raw)s" /></div>
+      <div class="form-group"><label for="t-type">Treatment</label><select id="t-type"><option value="dealer" selected>Dealer (business)</option><option value="st">Investor, held 1 year or less</option><option value="lt">Investor, held over 1 year</option></select></div>
+      <div class="form-group"><label for="t-rate">Your federal bracket</label><select id="t-rate"><option>10</option><option>12</option><option selected>22</option><option>24</option><option>32</option><option>35</option><option>37</option></select></div>
+      <div class="form-group"><label for="t-lt">Long-term rate</label><select id="t-lt"><option>0</option><option selected>15</option><option>20</option></select></div>
+    </div>
+    <div class="calc-out">
+      <div class="tile"><div class="k">Self-employment tax</div><div class="v" id="t-se"></div></div>
+      <div class="tile"><div class="k">Income tax</div><div class="v" id="t-inc"></div></div>
+      <div class="tile"><div class="k">Total federal tax</div><div class="v" id="t-tot"></div></div>
+      <div class="tile"><div class="k">Profit after tax</div><div class="v good" id="t-keep"></div></div>
+    </div>
+    <p class="note" style="margin-top:12px">A rough estimate. It applies one bracket to the whole profit and ignores the Social Security cap, the Additional Medicare Tax, the net investment income tax, deductions, credits and state tax.</p>
+  </div>
+
+  <h2>What reduces the taxable profit</h2>
+  <p>You are taxed on profit, not on the sale price. The purchase price, the rehab, closing costs on both ends, loan interest and points, property taxes, insurance and utilities during the project all come off before tax. Exactly how and when each one is deducted differs between dealers and investors, so keep every receipt and closing statement and let your preparer sort them.</p>
+
+  <h2>Practical points</h2>
+  <ul>
+    <li><strong>Set the tax aside at closing.</strong> Nothing is normally withheld from a sale, and self-employed people are generally expected to pay estimated tax during the year.</li>
+    <li><strong>State income tax is extra</strong> in most states.</li>
+    <li><strong>An LLC by itself does not change this.</strong> A single-member LLC is normally taxed the same way as its owner. Other structures can change the picture and are worth a conversation with a CPA once you flip regularly.</li>
+    <li><strong>Losses.</strong> Dealer losses are ordinary losses; investor losses are capital losses with tighter limits.</li>
+  </ul>
+""" % dict(
+    pub334=cite('pub334'), pub544=cite('pub544'), tc409=cite('tc409'), illinois=cite('illinois'),
+    hrblock=cite('hrblock'), tamu=cite('tamu'), kiplinger=cite('kiplinger'),
+    profit=usd(P), profit_raw=P, rate=TAX_RATE,
+    se=usd(se_tax), dinc=usd(dealer_inc), dtot=usd(dealer_total), dkeep=usd(P - dealer_total),
+    st=usd(st_tax), stkeep=usd(P - st_tax), lt=usd(lt_tax), ltkeep=usd(P - lt_tax),
+    diff=usd(dealer_total - st_tax), dpct=pct(dealer_total / P * 100, 0),
+)
+faqs4 = [
+    ('How are house flipping profits taxed?',
+     'It depends on whether the IRS treats you as a dealer or an investor. A dealer, someone in the business of selling real estate to customers, pays ordinary income tax plus 15.3%% self-employment tax on the profit. An investor pays capital gains tax, short-term or long-term depending on whether the property was held more than one year.' % ()),
+    ('Do you pay capital gains tax on a house flip?',
+     'Only if you are treated as an investor. For someone flipping as a business, the houses are inventory and the profit is ordinary business income, not a capital gain, however long the house was held.'),
+    ('Do house flippers pay self-employment tax?',
+     'Dealers do. IRS Publication 334 sets the rate at 15.3%% (12.4%% Social Security plus 2.9%% Medicare) on 92.35%% of net earnings. Investors reporting a capital gain do not pay it.' % ()),
+    ('How much tax would I pay on a %s flip profit?' % usd(P),
+     'In the worked example, at a %d%%%% federal bracket: about %s as a dealer, %s as an investor who held one year or less, and %s as an investor who held more than a year. State tax is extra.' % (TAX_RATE, usd(dealer_total), usd(st_tax), usd(lt_tax)) % ()),
+    ('Can I avoid tax on a flip by living in the house?',
+     'There is a separate exclusion for the sale of a main home that has its own ownership and use tests. Whether a particular live-in flip qualifies is a question for a tax professional.'),
+    ('Can I use a 1031 exchange on a flip?',
+     'Generally not. Like-kind exchange treatment is not available for property held primarily for sale, which is how a dealer holds a flip.'),
+]
+script4 = """
+function upd() {
+  var p = num('t-profit'), type = $('t-type').value, r = parseFloat($('t-rate').value) / 100, lt = parseFloat($('t-lt').value) / 100;
+  var se = 0, inc = 0;
+  if (p > 0) {
+    if (type === 'dealer') { se = p * 0.9235 * 0.153; inc = (p - se / 2) * r; }
+    else if (type === 'st') { inc = p * r; }
+    else { inc = p * lt; }
+  }
+  $('t-se').textContent = usd(se);
+  $('t-inc').textContent = usd(inc);
+  $('t-tot').textContent = usd(se + inc);
+  $('t-keep').textContent = usd(p - se - inc);
+  $('t-lt').disabled = type !== 'lt';
+  $('t-rate').disabled = type === 'lt';
+}
+['t-profit','t-type','t-rate','t-lt'].forEach(function(id){ $(id).addEventListener('input', upd); $(id).addEventListener('change', upd); });
+upd();
+"""
+
+# ═════════════ 5. How to calculate ARV ═════════════
+COMPS = [('Comp A', 285000, 1450), ('Comp B', 304000, 1600), ('Comp C', 298000, 1520)]
+SUBJ = 1500
+ppsf = [round(p / s, 2) for _, p, s in COMPS]
+avg_ppsf = round(sum(ppsf) / len(ppsf), 2)
+arv_est = avg_ppsf * SUBJ
+arv_low, arv_high = min(ppsf) * SUBJ, max(ppsf) * SUBJ
+ADJ = 8000
+mao = arv_est * 0.70 - EX['rehab']
+body5 = """
+  <div class="answer"><p><strong>Short answer:</strong> ARV (after-repair value) is what a house should sell for once the renovation is done. You estimate it from recent sales of similar, already-renovated homes nearby: find at least three, work out what each sold for per square foot, average them, multiply by your house's square footage, then adjust for differences.</p></div>
+
+  <h2>The formula</h2>
+  <div class="formula-box">Price per sq ft of each comp = Sale price ÷ Square feet<br>ARV = Average comp price per sq ft × Your property's square feet<br>then adjust up or down for features the comps have and yours will not (or the reverse)</div>
+
+  <h2>Step 1: choose the right comps</h2>
+  <p>The estimate is only as good as the comparable sales behind it. Appraisers working to %(fannie)s must report at least three closed sales and should use sales that closed within the last 12 months. Investors usually hold themselves to a tighter standard, because a flip is sold into the market a few months from now, not last year's:</p>
+  <ul>
+    <li><strong>Closed sales, not listings.</strong> Asking prices are what sellers hope for.</li>
+    <li><strong>Recent.</strong> The last three to six months if the market gives you enough sales.</li>
+    <li><strong>Close by.</strong> Same neighborhood or subdivision where possible, and the same side of any major road or school boundary.</li>
+    <li><strong>Similar house.</strong> Same type, roughly the same size (within about 20%%), similar age, lot, bedroom and bathroom count.</li>
+    <li><strong>Renovated condition.</strong> You are estimating the value after repairs, so the comps must be finished homes, not other fixer-uppers.</li>
+  </ul>
+
+  <h2>Step 2: work out price per square foot</h2>
+  <p>An illustrative example for a %(subj)s sq ft house, using three renovated sales nearby:</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Comp</th><th class="num">Sale price</th><th class="num">Sq ft</th><th class="num">Price per sq ft</th></tr></thead>
+    <tbody>
+      %(comprows)s
+      <tr class="total"><td>Average</td><td class="num"></td><td class="num"></td><td class="num">%(avg)s</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Step 3: apply it to your property</h2>
+  <div class="formula-box">%(avg)s × %(subj)s sq ft = %(arv)s</div>
+  <p>The three comps individually imply a range of %(low)s to %(high)s. When the range is this tight you can be fairly confident. When it is wide, your comps are not really comparable, and you need better ones before trusting any average.</p>
+
+  <h2>Step 4: adjust for differences</h2>
+  <p>Price per square foot assumes the houses are otherwise alike. Where they are not, adjust. If all three comps have a garage and yours will not, and garages in that neighborhood add about %(adj)s, your estimate becomes %(arv)s − %(adj)s = %(arvadj)s. Common adjustments are garages, an extra bathroom or bedroom, a finished basement, lot size, a busy street and a pool. Base each adjustment on what local sales show, not on what the feature cost to build.</p>
+
+  <div class="calc-card">
+    <h3>ARV from three comps</h3>
+    <div class="calc-grid">
+      %(inputs)s
+      <div class="form-group"><label for="a-sqft">Your property sq ft</label><input id="a-sqft" type="number" inputmode="decimal" value="%(subj_raw)s" /></div>
+      <div class="form-group"><label for="a-adj">Adjustment ($, + or −)</label><input id="a-adj" type="number" inputmode="decimal" value="0" /></div>
+    </div>
+    <div class="calc-out">
+      <div class="tile"><div class="k">Average price per sq ft</div><div class="v" id="a-ppsf"></div></div>
+      <div class="tile"><div class="k">Estimated ARV</div><div class="v good" id="a-arv"></div></div>
+      <div class="tile"><div class="k">Range from comps</div><div class="v" id="a-range" style="font-size:1.05rem"></div></div>
+    </div>
+    <p class="note" style="margin-top:12px">For more than three comps and a per-comp breakdown, use the <a href="/arv-calculator">ARV calculator</a>.</p>
+  </div>
+
+  <h2>Step 5: use the ARV to set your offer</h2>
+  <p>ARV is the number every other calculation hangs from. With an ARV of %(arv)s and a %(rehab)s rehab, the <a href="/70-rule-calculator">70%% rule</a> gives a maximum offer of %(arv)s × 70%% − %(rehab)s = <strong>%(mao)s</strong>.</p>
+  <p>Because the whole deal depends on it, test it. If the house sells for 5%% less than your ARV, that is %(five)s off the sale price, which on many flips is half the profit or more.</p>
+  <a class="cta" href="%(analyze)s">Run a deal with this ARV →</a>
+
+  <h2>Common ways ARV goes wrong</h2>
+  <ul>
+    <li><strong>Using the best sale on the street.</strong> One outlier is not the market. Lean toward the middle or low end of your comps.</li>
+    <li><strong>Comparing across a boundary.</strong> A school district line or a main road can change value more than a new kitchen does.</li>
+    <li><strong>Trusting an online estimate.</strong> Automated values describe the house as it is today and can be far off for a property that is about to be renovated.</li>
+    <li><strong>Over-improving.</strong> Finishes better than the neighborhood's best sales rarely raise the price above them.</li>
+    <li><strong>Ignoring where the market is heading.</strong> If prices nearby are falling, a comp from six months ago overstates what you will get.</li>
+  </ul>
+  <p>For a second opinion before you buy, ask a local agent for a comparative market analysis or pay for an appraisal with an as-repaired value. Hard money lenders usually order their own.</p>
+""" % dict(
+    fannie=cite('fannie'), subj='{:,}'.format(SUBJ), subj_raw=SUBJ,
+    comprows=''.join('<tr><td>%s</td><td class="num">%s</td><td class="num">%s</td><td class="num">$%.2f</td></tr>' % (n, usd(p), '{:,}'.format(sq), p / sq) for n, p, sq in COMPS),
+    avg='$%.2f' % avg_ppsf, arv=usd(arv_est), low=usd(arv_low), high=usd(arv_high),
+    adj=usd(ADJ), arvadj=usd(arv_est - ADJ), rehab=usd(EX['rehab']), mao=usd(mao), five=usd(arv_est * 0.05),
+    inputs=''.join('<div class="form-group"><label for="a-p%d">%s sale price ($)</label><input id="a-p%d" type="number" inputmode="decimal" value="%d" /></div><div class="form-group"><label for="a-s%d">%s sq ft</label><input id="a-s%d" type="number" inputmode="decimal" value="%d" /></div>' % (i, n, i, p, i, n, i, sq) for i, (n, p, sq) in enumerate(COMPS, 1)),
+    analyze='/analyze?src=calc&from=guide-arv&v=%d&r-other=%d' % (round(arv_est), EX['rehab']),
+)
+faqs5 = [
+    ('What does ARV mean in real estate?',
+     'ARV stands for after-repair value: the price a property is expected to sell for once the planned renovation is complete.'),
+    ('How do you calculate ARV?',
+     'Find at least three recent closed sales of similar renovated homes nearby, divide each sale price by its square footage, average the results, and multiply by your property&#39;s square footage. Then adjust for differences such as a garage or an extra bathroom. In the example on this page that gives %s for a %s sq ft house.' % (usd(arv_est), '{:,}'.format(SUBJ))),
+    ('How many comps do I need for ARV?',
+     'At least three. Fannie Mae requires appraisers to report a minimum of three closed comparable sales, and more is better when the sales are truly similar.'),
+    ('How recent should comps be?',
+     'Fannie Mae says comparable sales that closed within the last 12 months should be used. Many investors prefer the last three to six months when enough sales are available, because the flip will be sold into the current market.'),
+    ('What is the difference between ARV and as-is value?',
+     'As-is value is what the property is worth today in its current condition. ARV is what it should be worth after the repairs. The gap between them has to cover the rehab, all other costs and your profit.'),
+    ('How do I use ARV with the 70% rule?',
+     'Multiply the ARV by 70%% and subtract the rehab cost to get a maximum offer. With an ARV of %s and a %s rehab that is %s.' % (usd(arv_est), usd(EX['rehab']), usd(mao))),
+]
+script5 = """
+function upd() {
+  var pp = [];
+  for (var i = 1; i <= 3; i++) { var p = num('a-p' + i), s = num('a-s' + i); if (p > 0 && s > 0) pp.push(Math.round(p / s * 100) / 100); }
+  var sq = num('a-sqft');
+  if (!pp.length || !(sq > 0)) { $('a-ppsf').textContent = '—'; $('a-arv').textContent = '—'; $('a-range').textContent = '—'; return; }
+  var avg = Math.round(pp.reduce(function(a, b) { return a + b; }, 0) / pp.length * 100) / 100, adj = num('a-adj');
+  $('a-ppsf').textContent = '$' + avg.toFixed(2);
+  $('a-arv').textContent = usd(avg * sq + adj);
+  $('a-range').textContent = usd(Math.min.apply(null, pp) * sq + adj) + ' – ' + usd(Math.max.apply(null, pp) * sq + adj);
+}
+['a-p1','a-s1','a-p2','a-s2','a-p3','a-s3','a-sqft','a-adj'].forEach(function(id){ $(id).addEventListener('input', upd); });
+upd();
+"""
+
 PAGES = [
     dict(slug='how-much-do-house-flippers-make',
          title='How Much Do House Flippers Make? Average Profit Per Flip (2026) | FlipIQ',
@@ -617,6 +880,20 @@ PAGES = [
          lede='The formula, a worked example, a payment table by rate, and the fees that change what the loan really costs.',
          body=body3, faqs=faqs3, sources=['newsilver'], script=script3,
          related_calcs=['hard-money-loan-calculator', 'house-flipping-profit-calculator']),
+    dict(slug='house-flipping-taxes',
+         title='House Flipping Taxes: How Flip Profits Are Taxed (2026) | FlipIQ',
+         desc='Flip profits are usually ordinary income plus 15.3% self-employment tax if you are a dealer, or capital gains if you are an investor. See the rules, 2026 rates and a tax estimate.',
+         badge='Guide · Taxes', h1='House Flipping Taxes: How Flip Profits Are Taxed',
+         lede='Dealer or investor, ordinary income or capital gain, and what each means in dollars on the same deal.',
+         body=body4, faqs=faqs4, sources=['pub334', 'tc409', 'pub544', 'kiplinger', 'trwage', 'illinois', 'hrblock', 'tamu'], script=script4,
+         related_calcs=['house-flipping-profit-calculator']),
+    dict(slug='how-to-calculate-arv',
+         title='How to Calculate ARV (After-Repair Value): Steps and Example | FlipIQ',
+         desc='How to calculate ARV for a flip: choose at least three renovated comps, average their price per square foot, apply it to your property and adjust. Worked example and calculator.',
+         badge='Guide · Valuation', h1='How to Calculate ARV (After-Repair Value)',
+         lede='How to pick comparable sales, turn them into a value for your property, and check the number before it sets your offer.',
+         body=body5, faqs=faqs5, sources=['fannie'], script=script5,
+         related_calcs=['arv-calculator', '70-rule-calculator']),
 ]
 for p in PAGES:
     html = page(**p)
