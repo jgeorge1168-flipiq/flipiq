@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>House Flipping Calculator â 60-Second Analysis | FlipIQ</title>
-  <meta name="description" content="Free house flipping calculator. Enter purchase price, rehab costs, and ARV to instantly see your profit, ROI, and margin â with 70% rule check included." />
+  <title>House Flipping Calculator — 60-Second Analysis | FlipIQ</title>
+  <meta name="description" content="Free house flipping calculator. Enter purchase price, rehab costs, and ARV to instantly see your profit, ROI, and margin — with 70% rule check included." />
   <link rel="canonical" href="https://reflipiq.com/house-flipping-calculator" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#1e3a5f" />
@@ -99,12 +99,12 @@
     <div class="nav-logo-icon"><i class="ti ti-home-dollar"></i></div>
     <span class="nav-logo-name">FlipIQ</span>
   </a>
-  <a class="nav-cta" href="/analyze.html">Full Deal Analyzer â</a>
+  <a class="nav-cta" href="/analyze.html">Full Deal Analyzer →</a>
 </nav>
 
 <main>
   <h1>House Flipping Calculator</h1>
-  <p class="subtitle">This free house flipping calculator estimates your profit, ROI, and margin on a flip in seconds. Enter your numbers below and get an instant deal verdict â including a 70% rule check.</p>
+  <p class="subtitle">This free house flipping calculator estimates your profit, ROI, and margin on a flip in seconds. Enter your numbers below and get an instant deal verdict — including a 70% rule check.</p>
 
   <!-- Deal Inputs -->
   <div class="calc-card">
@@ -127,7 +127,7 @@
       <div class="field">
         <label>Contingency Buffer</label>
         <div class="input-wrap"><input type="number" id="contingency" value="10" step="1" oninput="calc()" class="no-prefix" /><span class="input-suffix">%</span></div>
-        <span class="hint">10â15% recommended</span>
+        <span class="hint">10–15% recommended</span>
       </div>
     </div>
   </div>
@@ -143,7 +143,7 @@
       <div class="field">
         <label>Interest Rate</label>
         <div class="input-wrap"><input type="number" id="rate" value="12" step="0.25" oninput="calc()" class="no-prefix" /><span class="input-suffix">%</span></div>
-        <span class="hint">Annual rate (hard money: 10â14%)</span>
+        <span class="hint">Annual rate (hard money: 10–14%)</span>
       </div>
       <div class="field">
         <label>Hold Period</label>
@@ -164,12 +164,12 @@
       <div class="field">
         <label>Buy Closing Costs</label>
         <div class="input-wrap"><input type="number" id="buy-close" value="2.5" step="0.1" oninput="calc()" class="no-prefix" /><span class="input-suffix">%</span></div>
-        <span class="hint">Typically 2â3% of purchase price</span>
+        <span class="hint">Typically 2–3% of purchase price</span>
       </div>
       <div class="field">
         <label>Agent Commissions (sell)</label>
         <div class="input-wrap"><input type="number" id="agent" value="5" step="0.5" oninput="calc()" class="no-prefix" /><span class="input-suffix">%</span></div>
-        <span class="hint">Typically 5â6% of sale price</span>
+        <span class="hint">Typically 5–6% of sale price</span>
       </div>
       <div class="field">
         <label>Sell Closing Costs</label>
@@ -188,41 +188,41 @@
   <div class="results-summary">
     <div class="profit-display">
       <div class="profit-label">Estimated Net Profit</div>
-      <div class="profit-value green" id="r-profit">â</div>
-      <div class="profit-sub" id="r-profit-sub">â</div>
+      <div class="profit-value green" id="r-profit">—</div>
+      <div class="profit-sub" id="r-profit-sub">—</div>
     </div>
 
     <div class="mini-grid">
-      <div class="mini-tile"><div class="mini-label">Total Cost</div><div class="mini-value" id="r-total">â</div></div>
-      <div class="mini-tile"><div class="mini-label">Profit Margin</div><div class="mini-value" id="r-margin">â</div></div>
-      <div class="mini-tile"><div class="mini-label">Cash-on-Cash ROI</div><div class="mini-value" id="r-roi">â</div></div>
-      <div class="mini-tile"><div class="mini-label">Max Offer (MAO)</div><div class="mini-value" id="r-mao">â</div></div>
+      <div class="mini-tile"><div class="mini-label">Total Cost</div><div class="mini-value" id="r-total">—</div></div>
+      <div class="mini-tile"><div class="mini-label">Profit Margin</div><div class="mini-value" id="r-margin">—</div></div>
+      <div class="mini-tile"><div class="mini-label">Cash-on-Cash ROI</div><div class="mini-value" id="r-roi">—</div></div>
+      <div class="mini-tile"><div class="mini-label">Max Offer (MAO)</div><div class="mini-value" id="r-mao">—</div></div>
     </div>
 
     <div class="rule-banner pass" id="rule-banner">
-      <div class="rule-icon" id="rule-icon">â</div>
+      <div class="rule-icon" id="rule-icon">✓</div>
       <div class="rule-text">
-        <strong id="rule-title">â</strong>
-        <span id="rule-detail">â</span>
+        <strong id="rule-title">—</strong>
+        <span id="rule-detail">—</span>
       </div>
     </div>
 
     <div class="breakdown-section">
       <h3>Cost Breakdown</h3>
-      <div class="brow"><span>Purchase Price</span><strong id="b-purchase">â</strong></div>
-      <div class="brow"><span>Buy Closing Costs</span><strong id="b-buy-close">â</strong></div>
-      <div class="brow subtotal"><span>Acquisition Subtotal</span><strong id="b-acq">â</strong></div>
-      <div class="brow"><span>Rehab (base estimate)</span><strong id="b-rehab-base">â</strong></div>
-      <div class="brow"><span>Rehab Contingency</span><strong id="b-cont">â</strong></div>
-      <div class="brow subtotal"><span>Rehab Subtotal</span><strong id="b-rehab">â</strong></div>
-      <div class="brow"><span>Loan Interest</span><strong id="b-interest">â</strong></div>
-      <div class="brow"><span>Loan Points</span><strong id="b-points">â</strong></div>
-      <div class="brow"><span>Monthly Holding Costs</span><strong id="b-hold">â</strong></div>
-      <div class="brow subtotal"><span>Carrying Subtotal</span><strong id="b-carry">â</strong></div>
-      <div class="brow"><span>Agent Commissions</span><strong id="b-agent">â</strong></div>
-      <div class="brow"><span>Sell Closing Costs</span><strong id="b-sell-close">â</strong></div>
-      <div class="brow subtotal"><span>Selling Subtotal</span><strong id="b-selling">â</strong></div>
-      <div class="brow grand"><span>Total All-In Cost</span><span id="b-total">â</span></div>
+      <div class="brow"><span>Purchase Price</span><strong id="b-purchase">—</strong></div>
+      <div class="brow"><span>Buy Closing Costs</span><strong id="b-buy-close">—</strong></div>
+      <div class="brow subtotal"><span>Acquisition Subtotal</span><strong id="b-acq">—</strong></div>
+      <div class="brow"><span>Rehab (base estimate)</span><strong id="b-rehab-base">—</strong></div>
+      <div class="brow"><span>Rehab Contingency</span><strong id="b-cont">—</strong></div>
+      <div class="brow subtotal"><span>Rehab Subtotal</span><strong id="b-rehab">—</strong></div>
+      <div class="brow"><span>Loan Interest</span><strong id="b-interest">—</strong></div>
+      <div class="brow"><span>Loan Points</span><strong id="b-points">—</strong></div>
+      <div class="brow"><span>Monthly Holding Costs</span><strong id="b-hold">—</strong></div>
+      <div class="brow subtotal"><span>Carrying Subtotal</span><strong id="b-carry">—</strong></div>
+      <div class="brow"><span>Agent Commissions</span><strong id="b-agent">—</strong></div>
+      <div class="brow"><span>Sell Closing Costs</span><strong id="b-sell-close">—</strong></div>
+      <div class="brow subtotal"><span>Selling Subtotal</span><strong id="b-selling">—</strong></div>
+      <div class="brow grand"><span>Total All-In Cost</span><span id="b-total">—</span></div>
     </div>
   </div>
 
@@ -232,7 +232,7 @@
     <div class="related-tools">
       <a class="tool-link" href="/house-flipping-cost-estimator">
         <i class="ti ti-list-details"></i>
-        <div><div class="tool-link-name">Cost Estimator</div><div class="tool-link-desc">Detailed rehab line items â kitchen, baths, roof, HVAC & more</div></div>
+        <div><div class="tool-link-name">Cost Estimator</div><div class="tool-link-desc">Detailed rehab line items — kitchen, baths, roof, HVAC & more</div></div>
       </a>
       <a class="tool-link" href="/70-rule-calculator">
         <i class="ti ti-percentage"></i>
@@ -252,7 +252,7 @@
   <div class="cta-card">
     <div>
       <h3>Want a complete deal analysis?</h3>
-      <p>FlipIQ adds deal score, sensitivity analysis, BRRRR comparison, and a lender-ready PDF â all in one place.</p>
+      <p>FlipIQ adds deal score, sensitivity analysis, BRRRR comparison, and a lender-ready PDF — all in one place.</p>
     </div>
     <a href="/analyze.html" class="btn-analyze"><i class="ti ti-calculator"></i> Open Deal Analyzer</a>
   </div>
@@ -260,28 +260,28 @@
   <div class="prose">
     <h2>How to Use This House Flipping Calculator</h2>
     <p>Enter four core numbers: your <strong>purchase price</strong>, the <strong>ARV</strong> (what the property will sell for after repairs), your estimated <strong>rehab cost</strong>, and your expected <strong>hold period</strong>. The calculator automatically adds a contingency buffer to your rehab, estimates financing and holding costs, and computes your all-in profit and ROI.</p>
-    <p>The result also shows whether your deal passes the <strong>70% rule</strong> â the most widely-used quick-filter in house flipping. If your purchase price is at or below 70% of ARV minus rehab costs, the deal typically has enough margin to absorb overruns and still profit.</p>
+    <p>The result also shows whether your deal passes the <strong>70% rule</strong> — the most widely-used quick-filter in house flipping. If your purchase price is at or below 70% of ARV minus rehab costs, the deal typically has enough margin to absorb overruns and still profit.</p>
 
     <h2>What Is a Good ROI on a House Flip?</h2>
-    <p>Most experienced flippers target a <strong>minimum 15â20% profit margin</strong> (net profit divided by ARV). Below 15% leaves too little cushion for overruns, delays, or market softness. A deal with a 20%+ margin can absorb most surprises and still be profitable.</p>
-    <p>For cash-on-cash ROI, flippers typically want to see <strong>20â30%+ annualized</strong> â if your flip should return 10â15% on cash invested. Deals below 10% cash-on-cash are usually better deployed elsewhere.</p>
+    <p>Most experienced flippers target a <strong>minimum 15–20% profit margin</strong> (net profit divided by ARV). Below 15% leaves too little cushion for overruns, delays, or market softness. A deal with a 20%+ margin can absorb most surprises and still be profitable.</p>
+    <p>For cash-on-cash ROI, flippers typically want to see <strong>20–30%+ annualized</strong> — if your flip should return 10–15% on cash invested. Deals below 10% cash-on-cash are usually better deployed elsewhere.</p>
 
     <h2>The 70% Rule Explained</h2>
-    <p>The 70% rule is a quick formula: <strong>Maximum Offer = (ARV Ã 0.70) â Rehab Cost</strong>. It's designed to leave roughly 20â25% gross margin after accounting for acquisition, holding, and selling costs. It's a filter, not a guarantee â use it to quickly eliminate deals that can't work before doing deep analysis.</p>
-    <p>Keep in mind: the 70% rule works best in typical markets. In competitive markets with low ARVs or thin rehab budgets, you may need to tighten to 65%. In high-ARV markets with efficient contractors, 72â75% can still work.</p>
+    <p>The 70% rule is a quick formula: <strong>Maximum Offer = (ARV × 0.70) ‒ Rehab Cost</strong>. It's designed to leave roughly 20–25% gross margin after accounting for acquisition, holding, and selling costs. It's a filter, not a guarantee — use it to quickly eliminate deals that can't work before doing deep analysis.</p>
+    <p>Keep in mind: the 70% rule works best in typical markets. In competitive markets with low ARVs or thin rehab budgets, you may need to tighten to 65%. In high-ARV markets with efficient contractors, 72–75% can still work.</p>
 
     <h2>Frequently Asked Questions</h2>
     <p class="faq-q">How accurate is this house flipping calculator?</p>
     <p>This calculator is designed for quick deal screening, not final underwriting. It estimates holding and transaction costs based on your inputs but uses simplified assumptions. For full accuracy, use FlipIQ's <a href="/house-flipping-cost-estimator" style="color:var(--blue);">Cost Estimator</a> (which breaks out every rehab line item) or the <a href="/analyze.html" style="color:var(--blue);">Deal Analyzer</a> (which adds deal scoring,orimnal analysis, and lender PDFs).</p>
 
     <p class="faq-q">What rehab cost should I enter?</p>
-    <p>Use your best contractor estimate â or, if you don't have one yet, estimate by condition: light cosmetic work runs $15â25/sqft, medium renovation $30â50/sqft, and heavy gut rehab $60â100/sqft. Always add the contingency buffer (10â15% minimum). Hidden damage and scope creep are the #1 cause of blown flip budgets.</p>
+    <p>Use your best contractor estimate — or, if you don't have one yet, estimate by condition: light cosmetic work runs $15–25/sqft, medium renovation $30–50/sqft, and heavy gut rehab $60–100/sqft. Always add the contingency buffer (10–15% minimum). Hidden damage and scope creep are the #1 cause of blown flip budgets.</p>
 
     <p class="faq-q">How do I calculate ARV?</p>
     <p>ARV is what the property will sell for after repairs, based on comparable sales (comps) of similar homes in the same neighborhood that sold in the last 90 days. Use our <a href="/arv-calculator" style="color:var(--blue);">ARV Calculator</a> to estimate this from recent comps, or ask a local agent to run a CMA (comparative market analysis).</p>
 
     <p class="faq-q">What's the difference between this and the 70% Rule Calculator?</p>
-    <p>The <a href="/70-rule-calculator" style="color:var(--blue);">70% Rule Calculator</a> tells you the maximum you should offer for a property given a target ARV and rehab cost. This House Flipping Calculator works in reverse â given what you're actually paying, it shows whether the deal produces enough profit. Use the 70% rule to set your offer, then use this calculator to verify the deal works at that price.</p>
+    <p>The <a href="/70-rule-calculator" style="color:var(--blue);">70% Rule Calculator</a> tells you the maximum you should offer for a property given a target ARV and rehab cost. This House Flipping Calculator works in reverse — given what you're actually paying, it shows whether the deal produces enough profit. Use the 70% rule to set your offer, then use this calculator to verify the deal works at that price.</p>
   </div>
 
   <div class="upgrade-cta" style="margin:28px 0;padding:22px 24px;background:linear-gradient(135deg,#1e3a5f 0%,#2563eb 100%);border-radius:10px;text-align:center">
@@ -359,7 +359,7 @@ function calc(){
     profitEl.textContent = dollar(profit);
     profitEl.className   = 'profit-value ' + (profit >= 0 ? 'green' : 'red');
   }
-  s('r-profit-sub', pct(margin) + ' profit margin Â· ' + pct(roi) + ' cash-on-cash ROI');
+  s('r-profit-sub', pct(margin) + ' profit margin · ' + pct(roi) + ' cash-on-cash ROI');
 
   // Mini tiles
   s('r-total',  '$' + fmt(totalCost));
@@ -375,19 +375,19 @@ function calc(){
   if(banner){
     if(purchase <= mao){
       banner.className = 'rule-banner pass';
-      s('rule-icon','â');
+      s('rule-icon','✓');
       s('rule-title','Passes 70% Rule');
       s('rule-detail','Your offer is $' + fmt(passAmount) + ' below the maximum allowable offer of $' + fmt(mao));
     } else if(purchase <= mao * 1.05){
       banner.className = 'rule-banner warn';
-      s('rule-icon','â ');
+      s('rule-icon','⚠');
       s('rule-title','Close to 70% Rule Limit');
-      s('rule-detail','You\'re $' + fmt(-passAmount) + ' above the $' + fmt(mao) + ' MAO â thin margin, negotiate hard');
+      s('rule-detail','You\'re $' + fmt(-passAmount) + ' above the $' + fmt(mao) + ' MAO — thin margin, negotiate hard');
     } else {
       banner.className = 'rule-banner fail';
-      s('rule-icon','â');
+      s('rule-icon','✗');
       s('rule-title','Fails 70% Rule');
-      s('rule-detail','Overpaying by $' + fmt(-passAmount) + ' vs MAO of $' + fmt(mao) + ' â deal likely won\'t pencil');
+      s('rule-detail','Overpaying by $' + fmt(-passAmount) + ' vs MAO of $' + fmt(mao) + ' — deal likely won\'t pencil');
     }
   }
 

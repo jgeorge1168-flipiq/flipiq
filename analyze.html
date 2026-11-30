@@ -478,7 +478,7 @@
     <button class="nav-deals-btn" onclick="openDealsModal()"><i class="ti ti-folders"></i> My Deals</button>
     <a href="/referral" style="font-size:13px;color:rgba(255,255,255,0.65);text-decoration:none;margin-right:12px;" id="nav-referral-link">Refer a Friend</a>
     <a href="/pricing" style="font-size:13px;color:rgba(255,255,255,0.65);text-decoration:none;margin-right:12px;">Pricing</a>
-    <a class="nav-upgrade" href="https://buy.stripe.com/14AcN46RQajw2sMgvj4AU04">Upgrade to Pro</a>
+    <button class="nav-upgrade" id="nav-upgrade-btn" onclick="openUpgradeModal()">Upgrade to Pro</button>
   </div>
 </nav>
 <main>
@@ -887,7 +887,27 @@
   </div>
 </div>
 
-<!-- Pro welcome modal (shown on first ?pro=1 activation) -->
+<!-- Upgrade plan chooser (opened from the nav button) -->
+<div class="modal-backdrop" id="upgrade-modal" onclick="if(event.target===this)closeUpgradeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeUpgradeModal()" aria-label="Close">&times;</button>
+    <div class="modal-icon" style="background:var(--blue-50);"><i class="ti ti-rocket" style="color:var(--blue);"></i></div>
+    <h2>Upgrade to FlipIQ Pro</h2>
+    <p>Unlimited deal analyses, lender-ready PDF reports, ARV comp calculator, sensitivity analysis, and your full deal pipeline.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <a href="https://buy.stripe.com/14AdR8dgedvI2sMcf34AU03" class="modal-submit" style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;">
+        <i class="ti ti-rocket"></i> Monthly — $29/mo
+      </a>
+      <a href="https://buy.stripe.com/14AcN46RQajw2sMgvj4AU04" class="modal-submit" style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--gray-100);color:var(--navy);">
+        Annual — $228/yr (save $120)
+      </a>
+    </div>
+    <p style="text-align:center; font-size:12px; color:var(--gray-400); margin:8px 0 0;">No contracts. Cancel any time. <a href="/pricing" style="color:var(--blue);">See all Pro features →</a></p>
+    <button class="restore-link" onclick="closeUpgradeModal();openRestoreModal()"><i class="ti ti-key"></i> Already subscribed? Restore access →</button>
+  </div>
+</div>
+
+<!-- Pro welcome modal (shown on first verified Pro activation) -->
 <div class="modal-backdrop" id="welcome-modal" onclick="if(event.target===this)closeWelcomeModal()">
   <div class="modal">
     <button class="modal-close" onclick="closeWelcomeModal()" aria-label="Close">&times;</button>
@@ -955,6 +975,9 @@ var REHAB_IDS = ['r-kitchen','r-bath','r-floor','r-roof','r-hvac','r-elec','r-pl
 var FREE_LIMIT  = 5;
 var USAGE_KEY   = 'flipiq_usage';
 var countedThisSession = false; // only increment once per page load
+var userHasEdited = false;      // the pre-filled example deal must not use up a free analysis
+document.addEventListener('input', function(e) { if (e.isTrusted) userHasEdited = true; }, true);
+document.addEventListener('change', function(e) { if (e.isTrusted) userHasEdited = true; }, true);
 
 function getUsage() {
   try {
@@ -968,6 +991,7 @@ function getUsage() {
 function isAtLimit() { return getUsage().count >= FREE_LIMIT; }
 
 function recordAnalysis() {
+  if (!userHasEdited) return;
   if (countedThisSession) return;
   countedThisSession = true;
   try {
@@ -996,25 +1020,97 @@ var PRO_KEY = 'flipiq_pro';
 
 function isPro() { return localStorage.getItem(PRO_KEY) === '1'; }
 
-function activatePro() {
+var PRO_EMAIL_KEY   = 'flipiq_pro_email';
+var PRO_CHECKED_KEY = 'flipiq_pro_checked';
+var pendingCheckoutActivation = false; // true when the visitor arrived from Stripe checkout
+
+// Called only after the server has confirmed a paid subscription with Stripe.
+// info: { email, amount, currency, fromCheckout }
+function activatePro(info) {
+  info = info || {};
   var isNew = !localStorage.getItem(PRO_KEY);
   localStorage.setItem(PRO_KEY, '1');
+  try {
+    if (info.email) localStorage.setItem(PRO_EMAIL_KEY, info.email);
+    localStorage.setItem(PRO_CHECKED_KEY, String(Date.now()));
+  } catch(e) {}
   // Also remove usage cap so Pro users are never blocked
   localStorage.removeItem(USAGE_KEY);
   updateUsageBadge();
   updateProUI();
-  // Clean the URL param
-  window.history.replaceState({}, '', window.location.pathname);
-  // Show welcome modal for new Pro activations
-  if (isNew) {
+  hideUpgradeWall();
+  if (isNew && info.fromCheckout) {
     setTimeout(function() { el('welcome-modal').classList.add('open'); }, 400);
-    // GA4: purchase fires once on first Pro activation (Stripe redirects back with ?pro=1)
+    // GA4: purchase fires once, with the amount Stripe actually charged
     if (typeof gtag !== 'undefined') {
-      gtag('event', 'purchase', {event_category:'conversion', value:19, currency:'USD'});
+      var ev = { event_category: 'conversion', currency: (info.currency || 'usd').toUpperCase() };
+      if (typeof info.amount === 'number') ev.value = info.amount;
+      gtag('event', 'purchase', ev);
     }
-  } else {
+  } else if (!isNew) {
     showToast('Pro access restored! Welcome back.');
   }
+}
+
+function cleanUrlParams() {
+  try { window.history.replaceState({}, '', window.location.pathname); } catch(e) {}
+}
+
+// Stripe redirects back with ?session_id=cs_... — confirm it server-side before unlocking.
+function verifyCheckoutSession(sessionId) {
+  fetch('/api/verify-session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session_id: sessionId })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    cleanUrlParams();
+    if (data && data.pro) {
+      activatePro({ email: data.email, amount: data.amount, currency: data.currency, fromCheckout: true });
+    } else {
+      promptCheckoutEmail();
+    }
+  })
+  .catch(function() { cleanUrlParams(); promptCheckoutEmail(); });
+}
+
+// Fallback after checkout: confirm the subscription by the email used to pay.
+function promptCheckoutEmail() {
+  if (isPro()) return;
+  pendingCheckoutActivation = true;
+  openRestoreModal();
+  var h = el('restore-modal').querySelector('h2');
+  var p = el('restore-modal').querySelector('p');
+  if (h) h.textContent = 'Activate your Pro access';
+  if (p) p.textContent = 'Thanks for subscribing! Enter the email address you used at checkout to unlock Pro on this device.';
+}
+
+// Once a week, re-check that a known subscriber's plan is still active.
+function recheckProStatus() {
+  if (!isPro()) return;
+  var email = '', last = 0;
+  try {
+    email = localStorage.getItem(PRO_EMAIL_KEY) || '';
+    last = parseInt(localStorage.getItem(PRO_CHECKED_KEY) || '0', 10) || 0;
+  } catch(e) {}
+  if (!email || Date.now() - last < 7 * 24 * 60 * 60 * 1000) return;
+  fetch('/api/restore-pro', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email })
+  })
+  .then(function(r) { return r.ok ? r.json() : null; })
+  .then(function(data) {
+    if (!data || typeof data.pro !== 'boolean') return; // on any error, leave access as it is
+    try { localStorage.setItem(PRO_CHECKED_KEY, String(Date.now())); } catch(e) {}
+    if (data.pro === false) {
+      localStorage.removeItem(PRO_KEY);
+      updateUsageBadge();
+      updateProUI();
+    }
+  })
+  .catch(function() {});
 }
 
 function closeWelcomeModal() {
@@ -1057,7 +1153,18 @@ function submitRestorePro() {
     btn.disabled = false;
     btn.innerHTML = '<i class="ti ti-search"></i> Look up my subscription';
     if (data.pro) {
+      var cameFromCheckout = pendingCheckoutActivation;
+      pendingCheckoutActivation = false;
+      if (cameFromCheckout) {
+        closeRestoreModal();
+        activatePro({ email: email, amount: data.amount, currency: data.currency, fromCheckout: true });
+        return;
+      }
       localStorage.setItem(PRO_KEY, '1');
+      try {
+        localStorage.setItem(PRO_EMAIL_KEY, email);
+        localStorage.setItem(PRO_CHECKED_KEY, String(Date.now()));
+      } catch(e) {}
       localStorage.removeItem(USAGE_KEY);
       updateUsageBadge();
       updateProUI();
@@ -1462,7 +1569,12 @@ function submitSendToLender() {
   if (typeof gtag !== 'undefined') { gtag('event', 'send_to_lender', {event_category:'engagement'}); }
 }
 
+function openUpgradeModal() { el('upgrade-modal').classList.add('open'); }
+function closeUpgradeModal() { el('upgrade-modal').classList.remove('open'); }
+
 function updateProUI() {
+  var navUp = el('nav-upgrade-btn');
+  if (navUp) navUp.style.display = isPro() ? 'none' : '';
   var lenderBtn = el('lender-btn');
   if (lenderBtn) lenderBtn.style.display = isPro() ? '' : 'none';
   var memoBtn = el('memo-btn');
@@ -1701,7 +1813,7 @@ function renderHoldRentPanel(d) {
   var downAmt    = price * 0.20;
   var loanAmt    = price * 0.80;
   var holdRate   = parseFloat((el('f-refi-rate')||{}).value) || 7.5;
-  var mortgagePmt = mortgage(loanAmt, holdRate, 30);
+  var mortgagePmt = mortgage(loanAmt, holdRate / 100, 30);
 
   var vacancyLoss = rent * vacancyPct / 100;
   var egi         = rent - vacancyLoss;
@@ -1789,7 +1901,7 @@ function renderBrrrrPanel(d) {
   var refiRate   = parseFloat((el('f-refi-rate')||{}).value) || 7.5;
 
   var refiLoan     = arv * refiLtvPct / 100;
-  var refiPayment  = mortgage(refiLoan, refiRate, 30);
+  var refiPayment  = mortgage(refiLoan, refiRate / 100, 30);
   var totalCashIn  = price + rehab + closingBuy + carrying;
   var cashLeftIn   = totalCashIn - refiLoan;
   var equityBuilt  = arv - refiLoan;
@@ -2942,6 +3054,7 @@ function maybeStartTour() {
     // - user is returning Pro (they know the app)
     if (localStorage.getItem(TOUR_KEY)) return;
     if (window.location.search) return;
+    if (pendingCheckoutActivation) return; // a buyer is activating Pro — don't cover that dialog
     if (isPro()) return;
     setTimeout(startTour, 1200);
   } catch(e) {}
@@ -3017,7 +3130,15 @@ function patchStripeLinks() {
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 var _initParams = new URLSearchParams(window.location.search);
-if (_initParams.get('pro') === '1') { activatePro(); }
+var _sessionId = _initParams.get('session_id');
+if (_sessionId) {
+  verifyCheckoutSession(_sessionId);
+} else if (_initParams.get('pro') === '1') {
+  // Older checkout links return with ?pro=1 and no proof of payment — confirm by email.
+  cleanUrlParams();
+  promptCheckoutEmail();
+}
+recheckProStatus();
 
 captureRefCode();
 updateUsageBadge();

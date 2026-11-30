@@ -1,6 +1,6 @@
 // /api/restore-pro.js
 // Vercel serverless function — checks Stripe for an active FlipIQ Pro subscription by email.
-// POST { email: "user@example.com" } → { pro: true|false, error?: string }
+// POST { email: "user@example.com" } → { pro: true|false, amount?, currency?, error?: string }
 
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
@@ -38,7 +38,14 @@ module.exports = async function handler(req, res) {
         limit: 10
       });
       if (subs.data.length > 0) {
-        return res.status(200).json({ pro: true });
+        // Include the plan price so the client can record an accurate purchase value.
+        const item = subs.data[0].items && subs.data[0].items.data[0];
+        const price = item && item.price;
+        return res.status(200).json({
+          pro: true,
+          amount: price && typeof price.unit_amount === 'number' ? price.unit_amount / 100 : null,
+          currency: (price && price.currency) || 'usd'
+        });
       }
     }
 

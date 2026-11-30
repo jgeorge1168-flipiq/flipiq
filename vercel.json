@@ -1,6 +1,7 @@
 {
   "cleanUrls": true,
   "redirects": [
+    { "source": "/house-flipping-calculator.html", "destination": "/house-flipping-calculator", "permanent": true },
     { "source": "/arv-calculator.html", "destination": "/arv-calculator", "permanent": true },
     { "source": "/70-rule-calculator.html", "destination": "/70-rule-calculator", "permanent": true },
     { "source": "/fix-and-flip-calculator.html", "destination": "/fix-and-flip-calculator", "permanent": true },
