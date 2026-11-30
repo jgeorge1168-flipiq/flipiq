@@ -34,6 +34,7 @@
   var syncing = false;
   var syncQueued = false;
   var lastSyncError = null;
+  var pendingEmail = '';   // address the latest sign-in email went to
   var byId = function (id) { return document.getElementById(id); };
   var toast = function (msg) { if (typeof window.showToast === 'function') window.showToast(msg); };
 
@@ -265,6 +266,11 @@
           '<div class="modal-success" id="auth-sent" style="display:none;">' +
             '<i class="ti ti-mail-check"></i><h3>Check your inbox</h3>' +
             '<p id="auth-sent-text"></p>' +
+            '<p style="font-size:13px;color:#64748b;margin:14px 0 8px;">Reading the email on another device? Enter the code from it here:</p>' +
+            '<input class="modal-input" type="text" id="auth-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Sign-in code" style="text-align:center;letter-spacing:4px;font-weight:600;" />' +
+            '<button class="modal-submit" id="auth-code-submit" type="button"><i class="ti ti-login"></i> Sign in with code</button>' +
+            '<div id="auth-code-error" style="display:none;font-size:13px;color:#dc2626;text-align:center;margin-top:8px;"></div>' +
+            '<button class="restore-link" id="auth-resend" type="button" style="margin-top:10px;">Use a different email</button>' +
           '</div>' +
           '<p style="text-align:center;font-size:11px;color:#94a3b8;margin-top:12px;">By signing in you agree to our <a href="/terms" target="_blank" style="color:#2563eb;">Terms</a> and <a href="/privacy" target="_blank" style="color:#2563eb;">Privacy Policy</a>.</p>' +
         '</div>' +
@@ -288,6 +294,9 @@
     byId('auth-close').onclick = closeAuthModal;
     byId('account-close').onclick = closeAccountModal;
     byId('auth-submit').onclick = sendLink;
+    byId('auth-code-submit').onclick = verifyCode;
+    byId('auth-code').addEventListener('keydown', function (e) { if (e.key === 'Enter') verifyCode(); });
+    byId('auth-resend').onclick = function () { openAuthModal({ email: '' }); };
     byId('auth-email').addEventListener('keydown', function (e) { if (e.key === 'Enter') sendLink(); });
     if (byId('auth-google')) byId('auth-google').onclick = signInWithGoogle;
     byId('account-deals').onclick = function () { closeAccountModal(); if (typeof window.openDealsModal === 'function') window.openDealsModal(); };
@@ -325,6 +334,8 @@
     byId('auth-form').style.display = '';
     byId('auth-sent').style.display = 'none';
     byId('auth-error').style.display = 'none';
+    byId('auth-code-error').style.display = 'none';
+    byId('auth-code').value = '';
     byId('auth-email').value = opts.email || '';
     byId('auth-modal').classList.add('open');
     setTimeout(function () { byId('auth-email').focus(); }, 100);
@@ -356,11 +367,35 @@
       }
       byId('auth-form').style.display = 'none';
       byId('auth-sent').style.display = 'block';
-      byId('auth-sent-text').textContent = 'We sent a sign-in link to ' + email + '. Open it on this device to finish signing in.';
+      pendingEmail = email;
+      byId('auth-sent-text').textContent = 'We sent a sign-in link to ' + email + '. Click it on this device and you are in.';
       if (typeof gtag !== 'undefined') gtag('event', 'account_link_sent', { event_category: 'account' });
     }).catch(function () {
       btn.disabled = false; btn.innerHTML = '<i class="ti ti-mail"></i> Email me a sign-in link';
       authError('Network error — please try again.');
+    });
+  }
+
+  // The email also carries a short code, for people who read it on a different device.
+  function verifyCode() {
+    var code = (byId('auth-code').value || '').replace(/\s+/g, '');
+    var err = byId('auth-code-error');
+    if (!/^\d{6,10}$/.test(code)) { err.textContent = 'Enter the numeric code from the email.'; err.style.display = 'block'; return; }
+    if (!client || !pendingEmail) return;
+    var btn = byId('auth-code-submit');
+    btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader-2"></i> Checking…';
+    err.style.display = 'none';
+    client.auth.verifyOtp({ email: pendingEmail, token: code, type: 'email' }).then(function (res) {
+      // A brand-new account's first code can be issued as a sign-up confirmation; accept that too.
+      if (res.error) return client.auth.verifyOtp({ email: pendingEmail, token: code, type: 'signup' });
+      return res;
+    }).then(function (res) {
+      btn.disabled = false; btn.innerHTML = '<i class="ti ti-login"></i> Sign in with code';
+      if (res.error) { err.textContent = 'That code did not work. Check it, or request a new email.'; err.style.display = 'block'; }
+      // On success Supabase reports the new session and the modal closes itself.
+    }).catch(function () {
+      btn.disabled = false; btn.innerHTML = '<i class="ti ti-login"></i> Sign in with code';
+      err.textContent = 'Network error — please try again.'; err.style.display = 'block';
     });
   }
 

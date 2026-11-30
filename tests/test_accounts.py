@@ -47,6 +47,7 @@ window.supabase = { createClient: function () {
     onAuthStateChange: function (cb) { cbs.push(cb); },
     signInWithOtp: function (o) { window.__otp = o; return Promise.resolve({ error: null }); },
     updateUser: function () { return Promise.resolve({ error: null }); },
+    verifyOtp: function (o) { if (o.token === '123456' && o.type === 'email') { client.auth._login(o.email); return Promise.resolve({ error: null }); } return Promise.resolve({ error: { message: 'Token has expired or is invalid' } }); },
     signOut: function () { localStorage.removeItem('mock_user'); cbs.forEach(function (c) { c('SIGNED_OUT', null); }); return Promise.resolve({}); },
     _login: function (email) { localStorage.setItem('mock_user', email); cbs.forEach(function (c) { c('SIGNED_IN', sess()); }); } } };
   window.__client = client; return client; } };
@@ -94,7 +95,10 @@ with sync_playwright() as pw:
     A.fill('#auth-email', 'ann@example.com'); A.click('#auth-submit'); A.wait_for_timeout(300)
     otp = A.evaluate("window.__otp")
     check('sends link with redirect back to the analyzer', A.locator('#auth-sent').is_visible() and otp['email'] == 'ann@example.com' and otp['options']['emailRedirectTo'].endswith('/analyze'), str(otp))
-    A.evaluate("__client.auth._login('ann@example.com')"); A.wait_for_timeout(900)
+    A.fill('#auth-code', '999999'); A.click('#auth-code-submit'); A.wait_for_timeout(300)
+    check('wrong code is rejected', A.locator('#auth-code-error').is_visible() and 'Sign in' in A.inner_text('#nav-account-btn'))
+    A.fill('#auth-code', '123 456'); A.click('#auth-code-submit'); A.wait_for_timeout(900)
+    check('correct code signs in', 'ann' in A.inner_text('#nav-account-btn'))
     check('signing in uploads existing browser deals', rows('ann@example.com') == ['Elm St', 'Oak Ave'], str(rows('ann@example.com')))
     check('nav shows the account', 'ann' in A.inner_text('#nav-account-btn') and A.locator('#auth-modal.open').count() == 0)
     A.evaluate("openDealsModal()"); A.wait_for_timeout(200)
