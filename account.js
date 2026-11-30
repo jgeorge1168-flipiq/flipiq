@@ -9,7 +9,7 @@
   var SUPABASE_SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
 
   var ACCOUNTS_LIVE  = true;  // live for everyone since 2026-11-29 (sign-in email sent via Resend)
-  var GOOGLE_ENABLED = false; // flip to true once the Google provider is configured in Supabase
+  var GOOGLE_ENABLED = true;  // Google provider configured in Supabase on 2026-11-29
 
   var FLAG_KEY  = 'flipiq_accounts';
   var STATE_KEY = 'flipiq_sync_state';   // { user, synced: {dealId: updatedAt}, deletes: [dealId] }
@@ -258,7 +258,7 @@
           '<h2 id="auth-title">Sign in to FlipIQ</h2>' +
           '<p id="auth-desc">Your saved deals are backed up and available on every device. No password needed.</p>' +
           '<div id="auth-form">' +
-            (GOOGLE_ENABLED ? '<button class="account-google" id="auth-google" type="button">Continue with Google</button><p class="account-or">or</p>' : '') +
+            (GOOGLE_ENABLED ? '<button class="account-google" id="auth-google" type="button"><svg width="18" height="18" viewBox="0 0 48 48" style="vertical-align:-3px;margin-right:8px;" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.6c0-1.6-.1-3.100-.4-4.600H24v9.100h12.700c-.6 3-2.300 5.500-4.800 7.200l7.700 6c4.500-4.200 6.900-10.300 6.900-17.700z"/><path fill="#FBBC05" d="M10.500 28.600c-.5-1.500-.8-3-.8-4.600s.3-3.100.8-4.600l-7.900-6.200C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800l7.900-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.100-13.500-9.900l-7.900 6.200C6.500 42.600 14.600 48 24 48z"/></svg>Continue with Google</button><p class="account-or">or</p>' : '') +
             '<input class="modal-input" type="email" id="auth-email" placeholder="you@email.com" autocomplete="email" />' +
             '<button class="modal-submit" id="auth-submit" type="button"><i class="ti ti-mail"></i> Email me a sign-in link</button>' +
             '<div id="auth-error" style="display:none;font-size:13px;color:#dc2626;text-align:center;margin-top:8px;"></div>' +

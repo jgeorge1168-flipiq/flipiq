@@ -46,6 +46,7 @@ window.supabase = { createClient: function () {
     getSession: function () { return Promise.resolve({ data: { session: sess() } }); },
     onAuthStateChange: function (cb) { cbs.push(cb); },
     signInWithOtp: function (o) { window.__otp = o; return Promise.resolve({ error: null }); },
+    signInWithOAuth: function (o) { window.__oauth = o; return Promise.resolve({ error: null }); },
     updateUser: function () { return Promise.resolve({ error: null }); },
     verifyOtp: function (o) { if (o.token === '123456' && o.type === 'email') { client.auth._login(o.email); return Promise.resolve({ error: null }); } return Promise.resolve({ error: { message: 'Token has expired or is invalid' } }); },
     signOut: function () { localStorage.removeItem('mock_user'); cbs.forEach(function (c) { c('SIGNED_OUT', null); }); return Promise.resolve({}); },
@@ -90,7 +91,10 @@ with sync_playwright() as pw:
     check('second save does not nag', A.locator('#auth-modal.open').count() == 0)
     A.evaluate("openDealsModal()"); A.wait_for_timeout(200)
     check('deals list says browser-only when signed out', 'this browser only' in A.inner_text('#account-banner')); close(A)
-    A.click('#nav-account-btn'); A.fill('#auth-email', 'not-an-email'); A.click('#auth-submit')
+    A.click('#nav-account-btn'); A.click('#auth-google'); A.wait_for_timeout(200)
+    oa = A.evaluate("window.__oauth")
+    check('Google button starts Google sign-in and returns to the analyzer', oa and oa['provider'] == 'google' and oa['options']['redirectTo'].endswith('/analyze'), str(oa))
+    A.fill('#auth-email', 'not-an-email'); A.click('#auth-submit')
     check('rejects a bad email', A.locator('#auth-error').is_visible())
     A.fill('#auth-email', 'ann@example.com'); A.click('#auth-submit'); A.wait_for_timeout(300)
     otp = A.evaluate("window.__otp")
