@@ -2,7 +2,7 @@
   <!-- Navy rounded background -->
   <rect width="32" height="32" rx="7" fill="#1e3a5f"/>
   <!-- House shape -->
-  <path d="M16 7L7 14.5V25h6v-6h6v6h6V14.5L16 7z" fill="white" opacity="0.95"/>
-  <!-- Dollar sign -->
-  <text x="16" y="23" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" font-weight="700" fill="#1e3a5f">$</text>
+  <path d="M16 6.5L6.5 14.4V25.5h6.3v-5.6h6.4v5.6h6.3V14.4L16 6.5z" fill="white"/>
+  <!-- Dollar sign, in the body of the house above the door -->
+  <text x="16" y="17.6" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="7.2" font-weight="700" fill="#1e3a5f">$</text>
 </svg>
