@@ -996,7 +996,9 @@ function submitSupportForm() {
     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
     body: JSON.stringify({ name: name, email: email, message: message, pro_subscriber: document.getElementById('s-pro').checked ? 'Yes' : 'No', _type: 'support' })
   })
-  .then(function() {
+  .then(function(r) {
+    // Only confirm to the visitor when the message was actually accepted
+    if (!r.ok) throw new Error('Support form rejected: ' + r.status);
     document.getElementById('s-body').style.display = 'none';
     document.getElementById('s-success').style.display = '';
     setTimeout(closeSupportModal, 3500);
