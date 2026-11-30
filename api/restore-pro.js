@@ -3,6 +3,7 @@
 // POST { email: "user@example.com" } → { pro: true|false, amount?, currency?, error?: string }
 
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const { findActiveSubscription } = require('./_pro');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', 'https://reflipiq.com');
@@ -22,34 +23,9 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const customers = await stripe.customers.list({
-      email: email.toLowerCase().trim(),
-      limit: 5
-    });
-
-    if (!customers.data.length) {
-      return res.status(200).json({ pro: false });
-    }
-
-    for (const customer of customers.data) {
-      const subs = await stripe.subscriptions.list({
-        customer: customer.id,
-        status: 'active',
-        limit: 10
-      });
-      if (subs.data.length > 0) {
-        // Include the plan price so the client can record an accurate purchase value.
-        const item = subs.data[0].items && subs.data[0].items.data[0];
-        const price = item && item.price;
-        return res.status(200).json({
-          pro: true,
-          amount: price && typeof price.unit_amount === 'number' ? price.unit_amount / 100 : null,
-          currency: (price && price.currency) || 'usd'
-        });
-      }
-    }
-
-    return res.status(200).json({ pro: false });
+    const result = await findActiveSubscription(stripe, [email]);
+    if (!result.pro) return res.status(200).json({ pro: false });
+    return res.status(200).json({ pro: true, amount: result.amount, currency: result.currency });
   } catch (err) {
     console.error('Stripe lookup error:', err.message);
     return res.status(500).json({ error: 'Could not verify subscription. Please try again.' });

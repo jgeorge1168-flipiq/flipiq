@@ -37,7 +37,7 @@
 
 <h2>The short version</h2>
 <ul>
-  <li>The deal numbers you enter stay in your own browser. We do not receive or store them.</li>
+  <li>The deal numbers you enter stay in your own browser, unless you create a FlipIQ account. With an account, the deals you save are stored in it so you can reach them from any device.</li>
   <li>We only have your email address if you give it to us or subscribe to Pro.</li>
   <li>Payments are handled by Stripe. We never see or store your card number.</li>
   <li>We do not sell your personal information.</li>
@@ -45,6 +45,7 @@
 
 <h2>Information we collect</h2>
 <p><strong>Deal data you enter.</strong> Property addresses, prices, rehab budgets, and saved deals are stored in your browser's local storage on your device. They are not sent to our servers. If you create a shareable deal link, the deal's numbers are placed in the link itself, so anyone you send the link to can see them.</p>
+<p><strong>Account information.</strong> Creating a FlipIQ account is optional. If you create one, we store your email address and the deals you save while signed in, including the property address, numbers and notes in each deal. You sign in with a one-time link sent to your email, or with Google if you choose that option; we do not store a password. Only you can read the deals in your account.</p>
 <p><strong>Email address.</strong> If you enter your email to receive the deal checklist, a PDF report, or analysis tips, we store it with our email provider along with a note of which form you used. If you contact us through the form on our homepage or by email, we receive whatever you send us.</p>
 <p><strong>Subscription and payment information.</strong> When you subscribe to FlipIQ Pro, Stripe collects your payment details. We receive your name, email address, billing address, the plan you bought, and your subscription status. We do not receive your full card number.</p>
 <p><strong>Pro access checks.</strong> To unlock Pro in your browser, our server confirms your checkout or your email address with Stripe. Your browser remembers the email you subscribed with so it can re-check that your subscription is still active.</p>
@@ -67,6 +68,7 @@
 <ul>
   <li><strong>Stripe</strong> for payments and subscription management</li>
   <li><strong>Mailchimp</strong> for storing email addresses and sending email</li>
+  <li><strong>Supabase</strong> for account sign-in and for storing the saved deals of users who create an account</li>
   <li><strong>Google Analytics</strong> for usage statistics</li>
   <li><strong>Vercel</strong> for website hosting</li>
   <li><strong>Formspree</strong> for delivering messages sent through our contact form</li>
@@ -76,12 +78,13 @@
 <p>FlipIQ links to third-party sites such as Zillow and Redfin. Those sites have their own privacy policies, and we are not responsible for their practices.</p>
 
 <h2>How long we keep information</h2>
-<p>Deal data stays in your browser until you delete it or clear your browser storage. We keep your email address until you unsubscribe or ask us to delete it. Stripe keeps payment records as required for tax and accounting purposes.</p>
+<p>Deal data stays in your browser until you delete it or clear your browser storage. If you have an account, your saved deals stay in it until you delete them or ask us to delete the account. We keep your email address until you unsubscribe or ask us to delete it. Stripe keeps payment records as required for tax and accounting purposes.</p>
 
 <h2>Your choices</h2>
 <ul>
   <li><strong>Unsubscribe</strong> from marketing email at any time using the link in any email.</li>
-  <li><strong>Delete your deal data</strong> by removing saved deals in the app or clearing your browser's site data for reflipiq.com.</li>
+  <li><strong>Delete your deal data</strong> by removing saved deals in the app or clearing your browser's site data for reflipiq.com. Deleting a deal while signed in removes it from your account as well.</li>
+  <li><strong>Delete your account</strong> and everything stored in it by emailing <a href="mailto:support@reflipiq.com">support@reflipiq.com</a> from the account's email address.</li>
   <li><strong>Opt out of Google Analytics</strong> by using Google's opt-out browser add-on or blocking cookies in your browser.</li>
   <li><strong>Ask for a copy of, a correction to, or deletion of</strong> the personal information we hold about you by emailing <a href="mailto:support@reflipiq.com">support@reflipiq.com</a>. Depending on where you live, you may have additional rights under local law, and we will honor them.</li>
 </ul>
