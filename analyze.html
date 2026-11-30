@@ -588,6 +588,10 @@
             <div class="form-group"><label for="f-loan">Loan amount ($)</label><input type="number" id="f-loan" value="112000" oninput="calc()" /></div>
             <div class="form-group"><label for="f-rate">Interest rate (% / yr)</label><input type="number" id="f-rate" value="11" step="0.1" oninput="calc()" /></div>
           </div>
+          <div class="form-row">
+            <div class="form-group"><label for="f-points">Loan points (%)</label><input type="number" id="f-points" value="" placeholder="0" step="0.25" min="0" max="10" oninput="calc()" /></div>
+            <div class="form-group"><label>&nbsp;</label><p class="form-hint" style="margin:0;">Upfront lender fee. 1 point = 1% of the loan, paid at closing.</p></div>
+          </div>
           <p class="form-hint">Buy closing (<span id="disp-close-buy">2.5</span>%) and sell costs (<span id="disp-close-sell">8.0</span>%) auto-calculated. <button class="btn-advanced-toggle" onclick="toggleAdvancedClosing(this)">Customize ▾</button></p>
           <div id="advanced-closing" style="display:none;">
             <div class="form-row" style="margin-top:8px;">
@@ -1608,6 +1612,7 @@ function calc() {
   var ins      = parseFloat(el('f-ins').value) || 0;
   var loan     = parseFloat(el('f-loan').value) || 0;
   var rate     = parseFloat(el('f-rate').value) || 0;
+  var pointsPct = Math.max(parseFloat((el('f-points') || {}).value) || 0, 0);
   var rent     = parseFloat(el('f-rent').value) || 0;
   var hoa      = parseFloat(el('f-hoa').value) || 0;
 
@@ -1624,10 +1629,11 @@ function calc() {
   var closingSell = arv * _cp.sell;
   var monthlyInt  = loan * (rate / 100 / 12);
   var carrying    = (monthlyInt + taxes + ins + hoa) * months;
-  var totalOut    = purchase + rehab + closingBuy + carrying + closingSell;
+  var points      = loan * pointsPct / 100;   // upfront lender fee, paid at closing
+  var totalOut    = purchase + rehab + closingBuy + points + carrying + closingSell;
   var profit      = arv - totalOut;
   var margin      = arv > 0 ? (profit / arv * 100) : 0;
-  var cashIn      = Math.max((purchase - loan) + rehab + closingBuy, 1);
+  var cashIn      = Math.max((purchase - loan) + rehab + closingBuy + points, 1);
   var roi         = profit / cashIn * 100;
   var aroi        = months > 0 ? (roi / months * 12) : 0;
   var mao         = arv * 0.7 - rehab;
@@ -1685,10 +1691,12 @@ function calc() {
     ['Rehab budget', rehab, false, ''],
     ['Closing costs — buy (2.5%)', closingBuy, false, ''],
     ['Carrying costs (' + Math.round(months) + ' mo' + (hoa > 0 ? ', incl. HOA' : '') + ')', carrying, false, ''],
+    ['Loan points (' + pointsPct + '%)', points, false, ''],
     ['Selling costs (8%)', closingSell, false, ''],
     ['ARV', arv, true, '#059669'],
     ['Net profit', profit, true, pc]
   ];
+  if (!(points > 0)) rows = rows.filter(function(r) { return r[0].indexOf('Loan points') !== 0; });
   el('breakdown').innerHTML = rows.map(function(r) {
     return '<div class="breakdown-row' + (r[2] ? ' total' : '') + '" style="' + (r[3] ? 'color:' + r[3] + ';' : '') + '">'
       + '<span>' + r[0] + '</span><span>' + (r[1] < 0 ? '-' : '') + '$' + fmt(r[1]) + '</span></div>';
@@ -1708,13 +1716,13 @@ function calc() {
       : ' This deal pencils well. Confirm rehab scope before going under contract.');
 
   // Exit strategy comparison
-  renderExitComparison(purchase, arv, rehab, months, taxes, ins, loan, rate, closingBuy, carrying, profit, cashIn, roi, rent);
+  renderExitComparison(purchase, arv, rehab, months, taxes, ins, loan, rate, closingBuy, carrying + points, profit, cashIn, roi, rent);
 
   // Store for PDF + Hold/BRRRR panels
   lastCalc = {
     address: el('f-addr').value.trim(),
     purchase, arv, rehab, months, taxes, ins, hoa, loan, rate, rent,
-    closingBuy, closingSell, monthlyInt, carrying, totalOut,
+    closingBuy, closingSell, monthlyInt, carrying, points, pointsPct, totalOut,
     profit, margin, cashIn, roi, aroi, mao, score, stitle, sdesc
   };
 
@@ -1937,6 +1945,7 @@ function renderBrrrrPanel(d) {
     + brow('Rehab Budget', '$' + fmt(rehab))
     + brow('Buy Closing Costs', '$' + fmt(closingBuy))
     + brow('Carrying Costs', '$' + fmt(carrying))
+    + (d.points > 0 ? brow('Loan Points', '$' + fmt(d.points)) : '')
     + brow('Total Cash In', '$' + fmt(totalCashIn), true)
     + brow('Refi Loan (' + refiLtvPct + '% of ARV $' + fmt(arv) + ')', '$' + fmt(refiLoan))
     + brow('Cash Left In / (Pulled Out)', (cashLeftIn >= 0 ? '$' : '(−$') + fmt(Math.abs(cashLeftIn)) + (cashLeftIn < 0 ? ')' : ''), true)
@@ -2015,6 +2024,7 @@ function shareDeal() {
   params.set('i',    el('f-ins').value);
   params.set('l',    el('f-loan').value);
   params.set('r',    el('f-rate').value);
+  if (parseFloat(el('f-points').value) > 0) params.set('pts', el('f-points').value);
   params.set('rent', el('f-rent').value || '0');
   params.set('hoa',  el('f-hoa').value || '0');
   params.set('cb',   el('f-close-buy')  ? (el('f-close-buy').value  || '2.5') : '2.5');
@@ -2033,7 +2043,7 @@ function loadFromURL() {
   var params = new URLSearchParams(window.location.search);
   var fromCalc = params.get('src') === 'calc';
   if (!params.has('p') && !params.has('v') && !fromCalc) return;
-  var map = { 'f-addr':'a', 'f-purchase':'p', 'f-arv':'v', 'f-months':'m', 'f-taxes':'t', 'f-ins':'i', 'f-loan':'l', 'f-rate':'r', 'f-rent':'rent', 'f-hoa':'hoa', 'f-close-buy':'cb', 'f-close-sell':'cs' };
+  var map = { 'f-addr':'a', 'f-purchase':'p', 'f-arv':'v', 'f-months':'m', 'f-taxes':'t', 'f-ins':'i', 'f-loan':'l', 'f-rate':'r', 'f-points':'pts', 'f-rent':'rent', 'f-hoa':'hoa', 'f-close-buy':'cb', 'f-close-sell':'cs' };
   Object.keys(map).forEach(function(fieldId) {
     var v = params.get(map[fieldId]);
     if (v !== null) el(fieldId).value = v;
@@ -2133,11 +2143,13 @@ function generatePDF() {
       {label:'Closing Costs — Buy (2.5%)',  value:'$'+fmt(d.closingBuy),        bold:false},
       {label:'Carrying Costs ('+Math.round(d.months)+' mo'+(d.hoa>0?' incl. HOA':'')+')' , value:'$'+fmt(d.carrying), bold:false},
       {label:'Selling Costs (8%)',          value:'$'+fmt(d.closingSell),       bold:false},
+      {label:'Loan Points ('+(d.pointsPct||0)+'%)', value:'$'+fmt(d.points||0),  bold:false, skip:!(d.points>0)},
       {label:'Total Cost',                  value:'$'+fmt(d.totalOut),          bold:true,  color:null},
       {label:'ARV',                         value:'$'+fmt(d.arv),               bold:true,  color:[5,150,105]},
       {label:'Net Profit',                  value:(d.profit<0?'-':'')+'$'+fmt(d.profit), bold:true, color:d.profit>=0?[5,150,105]:[220,38,38]}
     ];
     var rowH = 8;
+    tableRows = tableRows.filter(function(r) { return !r.skip; });
     tableRows.forEach(function(row, i) {
       if (i%2===0) { doc.setFillColor(248,250,252); doc.rect(ml, y, cw, rowH, 'F'); }
       if (i===5) { doc.setDrawColor(203,213,225); doc.line(ml, y, ml+cw, y); }
@@ -2241,7 +2253,7 @@ function calcBrrrrNumbers(d) {
   n.refiRate   = parseFloat((el('f-refi-rate')||{}).value) || 7.5;
   n.refiLoan     = arv * n.refiLtvPct / 100;
   n.refiPayment  = mortgage(n.refiLoan, n.refiRate / 100, 30);
-  n.totalCashIn  = price + (d.rehab || 0) + (d.closingBuy || 0) + (d.carrying || 0);
+  n.totalCashIn  = price + (d.rehab || 0) + (d.closingBuy || 0) + (d.carrying || 0) + (d.points || 0);
   n.cashLeftIn   = n.totalCashIn - n.refiLoan;
   n.equityBuilt  = arv - n.refiLoan;
   n.capitalRecov = n.cashLeftIn <= 0;
@@ -2264,9 +2276,9 @@ function scenarioNumbers(d, arvMod, rehabMod, extraMonths) {
   var monthlyCarry = d.months > 0 ? d.carrying / d.months : 0;
   var carrying = d.carrying + monthlyCarry * (extraMonths || 0);
   var closingSell = arv * sellPct;
-  var profit = arv - (d.purchase + rehab + d.closingBuy + carrying + closingSell);
+  var profit = arv - (d.purchase + rehab + d.closingBuy + (d.points || 0) + carrying + closingSell);
   var margin = arv > 0 ? (profit / arv * 100) : 0;
-  var cashIn = Math.max((d.purchase - d.loan) + rehab + d.closingBuy, 1);
+  var cashIn = Math.max((d.purchase - d.loan) + rehab + d.closingBuy + (d.points || 0), 1);
   return { arv: arv, rehab: rehab, profit: profit, margin: margin, roi: profit / cashIn * 100,
            score: margin >= 20 ? 'A' : margin >= 15 ? 'B' : margin >= 10 ? 'C' : 'D' };
 }
@@ -2274,7 +2286,7 @@ function scenarioNumbers(d, arvMod, rehabMod, extraMonths) {
 // The ARV at which the flip makes exactly nothing.
 function breakEvenArv(d) {
   var sellPct = d.arv > 0 ? d.closingSell / d.arv : 0.08;
-  return sellPct < 1 ? (d.purchase + d.rehab + d.closingBuy + d.carrying) / (1 - sellPct) : 0;
+  return sellPct < 1 ? (d.purchase + d.rehab + d.closingBuy + (d.points || 0) + d.carrying) / (1 - sellPct) : 0;
 }
 
 var REHAB_LABELS = { 'r-kitchen':'Kitchen', 'r-bath':'Bathrooms', 'r-floor':'Flooring', 'r-roof':'Roof', 'r-hvac':'HVAC',
@@ -2464,10 +2476,12 @@ function generateDealMemo() {
       ['Hold Period', Math.round(d.months) + ' months'],
       ['Closing Costs (Buy)', '$' + fmt(d.closingBuy)],
       ['Carrying Costs', '$' + fmt(d.carrying)],
+      ['Loan Points (' + (d.pointsPct || 0) + '%)', '$' + fmt(d.points || 0)],
       ['Selling Costs' + (sellPctLabel ? ' (' + sellPctLabel + ')' : ''), '$' + fmt(d.closingSell)],
-      ['Total All-In Cost', '$' + fmt(d.purchase + d.rehab + d.closingBuy + d.carrying + d.closingSell)],
+      ['Total All-In Cost', '$' + fmt(d.purchase + d.rehab + d.closingBuy + (d.points || 0) + d.carrying + d.closingSell)],
       ['Net Profit', money(d.profit)]
     ];
+    if (!(d.points > 0)) structRows = structRows.filter(function(r) { return r[0].indexOf('Loan Points') !== 0; });
     ensureSpace(22 + structRows.length * 20 + 16);
     sectionBar('DEAL STRUCTURE');
     tableRows(structRows, [{x: L}, {x: R, align: 'right'}], { boldLast: true });
@@ -2617,7 +2631,7 @@ function generateDealMemo() {
 
 // ── Reset ─────────────────────────────────────────────────────────────────────
 function resetForm() {
-  ['f-purchase','f-arv','f-months','f-taxes','f-ins','f-loan','f-rate','f-rent'].forEach(function(id){ el(id).value=''; });
+  ['f-purchase','f-arv','f-months','f-taxes','f-ins','f-loan','f-rate','f-points','f-rent'].forEach(function(id){ el(id).value=''; });
   el('f-addr').value = '';
   REHAB_IDS.forEach(function(id){ el(id).value=''; });
   el('rehab-total-display').textContent = '$0';
@@ -2722,6 +2736,7 @@ function confirmSaveDeal() {
       'f-hoa': el('f-hoa').value,
       'f-loan': el('f-loan').value,
       'f-rate': el('f-rate').value,
+      'f-points': el('f-points').value,
       'f-rent': el('f-rent').value
     },
     rehab: {},
@@ -2753,6 +2768,7 @@ function loadSavedDeal(id) {
   Object.keys(deal.fields).forEach(function(fieldId) {
     if (el(fieldId)) el(fieldId).value = deal.fields[fieldId];
   });
+  if (deal.fields['f-points'] === undefined) el('f-points').value = ''; // saved before points existed
   REHAB_IDS.forEach(function(id) {
     if (deal.rehab[id] !== undefined && el(id)) el(id).value = deal.rehab[id];
   });
@@ -3317,6 +3333,7 @@ function loadExampleDeal() {
   el('f-hoa').value     = '0';
   el('f-loan').value    = '118000';
   el('f-rate').value    = '11';
+  el('f-points').value  = '';
   el('f-rent').value    = '1900';
   el('r-kitchen').value = '14000';
   el('r-bath').value    = '6000';

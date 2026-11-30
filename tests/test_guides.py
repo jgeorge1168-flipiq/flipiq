@@ -74,8 +74,8 @@ with sync_playwright() as pw:
     vals = pg.evaluate("({p: document.getElementById('f-purchase').value, v: document.getElementById('f-arv').value, m: document.getElementById('f-months').value, l: document.getElementById('f-loan').value, r: document.getElementById('f-rate').value, rehab: document.getElementById('r-other').value})")
     check('analyzer receives the example deal', vals == {'p': '180000', 'v': '290000', 'm': '6', 'l': '144000', 'r': '11', 'rehab': '45000'}, vals)
     body = pg.inner_text('body')
-    check('analyzer net profit matches the note on the guide ($28,680)', 'Net profit\n$28,680' in body or '$28,680' in body, re.sub(r'\s+', ' ', body[body.find('Net profit'):][:60]))
-    check('guide explains the points difference', '$28,680' in open(os.path.join(ROOT, 'cost-to-flip-a-house.html')).read())
+    check('analyzer shows the same net profit as the guide ($25,800)', pg.inner_text('#m-profit') == '$25,800', pg.inner_text('#m-profit'))
+    check('analyzer lists the loan points ($2,880)', 'Loan points (2%)' in pg.inner_text('#breakdown') and '$2,880' in pg.inner_text('#breakdown'))
     b.close()
 
 sm = open(os.path.join(ROOT, 'sitemap.xml')).read()

@@ -31,13 +31,11 @@ EX['finance_total'] = EX['interest'] + EX['points_cost']
 def usd(n): return '${:,.0f}'.format(n)
 def pct(n, d=1): return ('{:.%df}%%' % d).format(n)
 
-ANALYZE_EX = ('/analyze?src=calc&from={from_}&p=%d&v=%d&r-other=%d&m=%d&l=%d&r=%g&cb=%g&cs=%g&t=350&i=250'
+ANALYZE_EX = ('/analyze?src=calc&from={from_}&p=%d&v=%d&r-other=%d&m=%d&l=%d&r=%g&cb=%g&cs=%g&t=350&i=250&pts=%g'
               % (EX['purchase'], EX['arv'], EX['rehab'], EX['months'], EX['loan'], EX['rate'],
-                 EX['buy_close_pct'], EX['sell_pct']))
+                 EX['buy_close_pct'], EX['sell_pct'], EX['points']))
 assert EX['carry_month'] == 350 + 250
-ANALYZER_NOTE = ('<p class="note" style="margin-top:10px">The analyzer has no line for loan points, so it shows %s for this deal. '
-                 'Subtract the %s of points to get the %s above.</p>'
-                 % (usd(EX['net'] + EX['points_cost']), usd(EX['points_cost']), usd(EX['net'])))
+ANALYZER_NOTE = ''
 
 SRC = {
     'attom': ('ATTOM, Q2 2026 U.S. Home Flipping Report (published October 1, 2026)',
