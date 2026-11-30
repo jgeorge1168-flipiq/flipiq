@@ -1286,14 +1286,18 @@ function updateCustomItemLabel(input, id) {
 function renderCustomRehabItems() {
   var container = el('custom-rehab-items');
   if (!container) return;
+  // Rebuilding the list must not wipe amounts already typed into other custom items
+  var kept = {};
+  customRehabItems.forEach(function(item) { var inp = el(item.id); if (inp && inp.value !== '') kept[item.id] = inp.value; });
   container.innerHTML = customRehabItems.map(function(item) {
+    var safeVal = kept[item.id] !== undefined ? String(parseFloat(kept[item.id]) || 0) : '';
     var safeLabel = (item.label || '').replace(/"/g, '&quot;');
     return '<div class="rehab-custom-item">'
       + '<div class="form-group" style="margin-bottom:0">'
       + '<input type="text" class="rehab-custom-label-input" data-custom-label="' + item.id + '" placeholder="Item name" value="' + safeLabel + '" oninput="updateCustomItemLabel(this,\'' + item.id + '\')" />'
       + '</div>'
       + '<div class="rehab-custom-value-wrap">'
-      + '<input type="number" id="' + item.id + '" class="rehab-custom-value-input" placeholder="0" oninput="calcRehab()" />'
+      + '<input type="number" id="' + item.id + '" class="rehab-custom-value-input" placeholder="0" value="' + safeVal + '" oninput="calcRehab()" />'
       + '<button class="rehab-remove-btn" onclick="removeCustomRehabItem(\'' + item.id + '\')" title="Remove">×</button>'
       + '</div>'
       + '</div>';
@@ -1818,30 +1822,12 @@ function renderHoldRentPanel(d) {
   var taxes     = d.taxes || 0;
   var ins       = d.ins || 0;
   var hoa       = d.hoa || 0;
-  var vacancyPct = numOr('f-vacancy', 5);
-  var mgmtPct    = numOr('f-mgmt-pct', 8);
-  var maintPct   = numOr('f-maint-pct', 1);
-  var capexPct   = numOr('f-capex-pct', 1);
-
-  var downAmt    = price * 0.20;
-  var loanAmt    = price * 0.80;
-  var holdRate   = parseFloat((el('f-refi-rate')||{}).value) || 7.5;
-  var mortgagePmt = mortgage(loanAmt, holdRate / 100, 30);
-
-  var vacancyLoss = rent * vacancyPct / 100;
-  var egi         = rent - vacancyLoss;
-  var mgmtAmt     = egi * mgmtPct / 100;
-  var maintAmt    = price * maintPct / 100 / 12;
-  var capexAmt    = price * capexPct / 100 / 12;
-  var totalOpex   = taxes + ins + hoa + mgmtAmt + maintAmt + capexAmt;
-  var noiMonthly  = egi - totalOpex;
-  var noiAnnual   = noiMonthly * 12;
-  var cashflow    = noiMonthly - mortgagePmt;
-  var cashflowAnn = cashflow * 12;
-  var capRate     = price > 0 ? (noiAnnual / price * 100) : 0;
-  var coc         = downAmt > 0 ? (cashflowAnn / downAmt * 100) : 0;
-  var dscr        = mortgagePmt > 0 ? (noiMonthly / mortgagePmt) : 0;
-  var grm         = rent > 0 ? (price / (rent * 12)) : 0;
+  var n = calcHoldNumbers(d);
+  var vacancyPct = n.vacancyPct, mgmtPct = n.mgmtPct, maintPct = n.maintPct, capexPct = n.capexPct;
+  var downAmt = n.downAmt, loanAmt = n.loanAmt, holdRate = n.holdRate, mortgagePmt = n.mortgagePmt;
+  var vacancyLoss = n.vacancyLoss, egi = n.egi, mgmtAmt = n.mgmtAmt, maintAmt = n.maintAmt, capexAmt = n.capexAmt;
+  var totalOpex = n.totalOpex, noiMonthly = n.noiMonthly, noiAnnual = n.noiAnnual;
+  var cashflow = n.cashflow, cashflowAnn = n.cashflowAnn, capRate = n.capRate, coc = n.coc, dscr = n.dscr, grm = n.grm;
 
   var cfCls  = cashflow >= 0 ? 'green' : 'red';
   var cocCls = coc >= 8 ? 'green' : coc >= 4 ? 'amber' : 'red';
@@ -1906,28 +1892,12 @@ function renderBrrrrPanel(d) {
   var hoa      = d.hoa || 0;
   var closingBuy = d.closingBuy || 0;
   var carrying   = d.carrying || 0;
-  var vacancyPct = numOr('f-vacancy', 5);
-  var mgmtPct    = numOr('f-mgmt-pct', 8);
-  var maintPct   = numOr('f-maint-pct', 1);
-  var capexPct   = numOr('f-capex-pct', 1);
-  var refiLtvPct = parseFloat((el('f-refi-ltv')||{}).value) || 75;
-  var refiRate   = parseFloat((el('f-refi-rate')||{}).value) || 7.5;
-
-  var refiLoan     = arv * refiLtvPct / 100;
-  var refiPayment  = mortgage(refiLoan, refiRate / 100, 30);
-  var totalCashIn  = price + rehab + closingBuy + carrying;
-  var cashLeftIn   = totalCashIn - refiLoan;
-  var equityBuilt  = arv - refiLoan;
-  var capitalRecov = cashLeftIn <= 0;
-
-  var egi      = rent * (1 - vacancyPct / 100);
-  var mgmtAmt  = egi * mgmtPct / 100;
-  var maintAmt = arv * maintPct / 100 / 12;
-  var capexAmt = arv * capexPct / 100 / 12;
-  var totalOpex = taxes + ins + hoa + mgmtAmt + maintAmt + capexAmt;
-  var noiMonthly = egi - totalOpex;
-  var brrrCF   = rent > 0 ? (noiMonthly - refiPayment) : null;
-  var cocReturn = cashLeftIn > 0 && brrrCF !== null ? ((brrrCF * 12) / cashLeftIn * 100) : null;
+  var n = calcBrrrrNumbers(d);
+  var vacancyPct = n.vacancyPct, mgmtPct = n.mgmtPct, maintPct = n.maintPct, capexPct = n.capexPct;
+  var refiLtvPct = n.refiLtvPct, refiRate = n.refiRate, refiLoan = n.refiLoan, refiPayment = n.refiPayment;
+  var totalCashIn = n.totalCashIn, cashLeftIn = n.cashLeftIn, equityBuilt = n.equityBuilt, capitalRecov = n.capitalRecov;
+  var egi = n.egi, mgmtAmt = n.mgmtAmt, maintAmt = n.maintAmt, capexAmt = n.capexAmt;
+  var totalOpex = n.totalOpex, noiMonthly = n.noiMonthly, brrrCF = n.brrrCF, cocReturn = n.cocReturn;
 
   var verdictCls, verdictText;
   if (capitalRecov) {
@@ -2009,15 +1979,8 @@ function renderSensitivity() {
   var scoreColors = { 'A':'#059669','B':'#2563eb','C':'#d97706','D':'#dc2626' };
 
   var rows = scenarios.map(function(s, i) {
-    var arv    = d.arv * (1 + s.arvMod);
-    var rehab  = d.rehab * (1 + s.rehabMod);
-    var closingSell = arv * 0.08;
-    var totalOut = d.purchase + rehab + d.closingBuy + d.carrying + closingSell;
-    var profit = arv - totalOut;
-    var margin = arv > 0 ? (profit / arv * 100) : 0;
-    var cashIn = Math.max((d.purchase - d.loan) + rehab + d.closingBuy, 1);
-    var roi    = profit / cashIn * 100;
-    var score  = margin >= 20 ? 'A' : margin >= 15 ? 'B' : margin >= 10 ? 'C' : 'D';
+    var sc = scenarioNumbers(d, s.arvMod, s.rehabMod, 0);
+    var arv = sc.arv, rehab = sc.rehab, profit = sc.profit, margin = sc.margin, roi = sc.roi, score = sc.score;
     var isBase = i === 0;
     var profitColor = profit >= 0 ? '#059669' : '#dc2626';
     var marginColor = margin >= 15 ? '#059669' : margin >= 10 ? '#d97706' : '#dc2626';
@@ -2235,6 +2198,116 @@ function generatePDF() {
 }
 
 // ── Deal memo one-pager ───────────────────────────────────────────────────────
+// ── Shared deal maths ────────────────────────────────────────────────────────
+// Used by the on-screen panels, the sensitivity table and the deal memo so they can never disagree.
+function calcHoldNumbers(d) {
+  var rent = d.rent || 0, price = d.purchase || 0;
+  var taxes = d.taxes || 0, ins = d.ins || 0, hoa = d.hoa || 0;
+  var n = {};
+  n.vacancyPct = numOr('f-vacancy', 5);
+  n.mgmtPct    = numOr('f-mgmt-pct', 8);
+  n.maintPct   = numOr('f-maint-pct', 1);
+  n.capexPct   = numOr('f-capex-pct', 1);
+  n.downAmt    = price * 0.20;
+  n.loanAmt    = price * 0.80;
+  n.holdRate   = parseFloat((el('f-refi-rate')||{}).value) || 7.5;
+  n.mortgagePmt = mortgage(n.loanAmt, n.holdRate / 100, 30);
+  n.vacancyLoss = rent * n.vacancyPct / 100;
+  n.egi         = rent - n.vacancyLoss;
+  n.mgmtAmt     = n.egi * n.mgmtPct / 100;
+  n.maintAmt    = price * n.maintPct / 100 / 12;
+  n.capexAmt    = price * n.capexPct / 100 / 12;
+  n.totalOpex   = taxes + ins + hoa + n.mgmtAmt + n.maintAmt + n.capexAmt;
+  n.noiMonthly  = n.egi - n.totalOpex;
+  n.noiAnnual   = n.noiMonthly * 12;
+  n.cashflow    = n.noiMonthly - n.mortgagePmt;
+  n.cashflowAnn = n.cashflow * 12;
+  n.capRate     = price > 0 ? (n.noiAnnual / price * 100) : 0;
+  n.coc         = n.downAmt > 0 ? (n.cashflowAnn / n.downAmt * 100) : 0;
+  n.dscr        = n.mortgagePmt > 0 ? (n.noiMonthly / n.mortgagePmt) : 0;
+  n.grm         = rent > 0 ? (price / (rent * 12)) : 0;
+  return n;
+}
+
+function calcBrrrrNumbers(d) {
+  var rent = d.rent || 0, price = d.purchase || 0, arv = d.arv || price;
+  var taxes = d.taxes || 0, ins = d.ins || 0, hoa = d.hoa || 0;
+  var n = {};
+  n.vacancyPct = numOr('f-vacancy', 5);
+  n.mgmtPct    = numOr('f-mgmt-pct', 8);
+  n.maintPct   = numOr('f-maint-pct', 1);
+  n.capexPct   = numOr('f-capex-pct', 1);
+  n.refiLtvPct = parseFloat((el('f-refi-ltv')||{}).value) || 75;
+  n.refiRate   = parseFloat((el('f-refi-rate')||{}).value) || 7.5;
+  n.refiLoan     = arv * n.refiLtvPct / 100;
+  n.refiPayment  = mortgage(n.refiLoan, n.refiRate / 100, 30);
+  n.totalCashIn  = price + (d.rehab || 0) + (d.closingBuy || 0) + (d.carrying || 0);
+  n.cashLeftIn   = n.totalCashIn - n.refiLoan;
+  n.equityBuilt  = arv - n.refiLoan;
+  n.capitalRecov = n.cashLeftIn <= 0;
+  n.egi      = rent * (1 - n.vacancyPct / 100);
+  n.mgmtAmt  = n.egi * n.mgmtPct / 100;
+  n.maintAmt = arv * n.maintPct / 100 / 12;
+  n.capexAmt = arv * n.capexPct / 100 / 12;
+  n.totalOpex = taxes + ins + hoa + n.mgmtAmt + n.maintAmt + n.capexAmt;
+  n.noiMonthly = n.egi - n.totalOpex;
+  n.brrrCF   = rent > 0 ? (n.noiMonthly - n.refiPayment) : null;
+  n.cocReturn = n.cashLeftIn > 0 && n.brrrCF !== null ? ((n.brrrCF * 12) / n.cashLeftIn * 100) : null;
+  return n;
+}
+
+// Re-runs the flip with a changed ARV, rehab budget and/or hold period.
+function scenarioNumbers(d, arvMod, rehabMod, extraMonths) {
+  var arv   = d.arv * (1 + (arvMod || 0));
+  var rehab = d.rehab * (1 + (rehabMod || 0));
+  var sellPct = d.arv > 0 ? d.closingSell / d.arv : 0.08;
+  var monthlyCarry = d.months > 0 ? d.carrying / d.months : 0;
+  var carrying = d.carrying + monthlyCarry * (extraMonths || 0);
+  var closingSell = arv * sellPct;
+  var profit = arv - (d.purchase + rehab + d.closingBuy + carrying + closingSell);
+  var margin = arv > 0 ? (profit / arv * 100) : 0;
+  var cashIn = Math.max((d.purchase - d.loan) + rehab + d.closingBuy, 1);
+  return { arv: arv, rehab: rehab, profit: profit, margin: margin, roi: profit / cashIn * 100,
+           score: margin >= 20 ? 'A' : margin >= 15 ? 'B' : margin >= 10 ? 'C' : 'D' };
+}
+
+// The ARV at which the flip makes exactly nothing.
+function breakEvenArv(d) {
+  var sellPct = d.arv > 0 ? d.closingSell / d.arv : 0.08;
+  return sellPct < 1 ? (d.purchase + d.rehab + d.closingBuy + d.carrying) / (1 - sellPct) : 0;
+}
+
+var REHAB_LABELS = { 'r-kitchen':'Kitchen', 'r-bath':'Bathrooms', 'r-floor':'Flooring', 'r-roof':'Roof', 'r-hvac':'HVAC',
+  'r-elec':'Electrical', 'r-plumb':'Plumbing', 'r-paint':'Paint & Drywall', 'r-windows':'Windows & Doors', 'r-other':'Other' };
+
+// Rehab line items the user has actually entered.
+function getRehabItems() {
+  var items = [];
+  REHAB_IDS.forEach(function(id) {
+    var v = parseFloat((el(id) || {}).value) || 0;
+    if (v > 0) items.push({ label: REHAB_LABELS[id] || id, amount: v });
+  });
+  customRehabItems.forEach(function(item) {
+    var v = parseFloat((el(item.id) || {}).value) || 0;
+    var labelInp = document.querySelector('[data-custom-label="' + item.id + '"]');
+    var label = ((labelInp && labelInp.value) || item.label || '').trim() || 'Custom item';
+    if (v > 0) items.push({ label: label, amount: v });
+  });
+  return items;
+}
+
+// Comparable sales the user entered in the ARV comp calculator (empty when unused).
+function getEnteredComps() {
+  var comps = [];
+  (typeof compRows !== 'undefined' ? compRows : []).forEach(function(c) {
+    var price = parseFloat((el('cp-' + c.id) || {}).value) || 0;
+    var sqft  = parseFloat((el('cs-' + c.id) || {}).value) || 0;
+    var addr  = ((el('ca-' + c.id) || {}).value || '').trim();
+    if (price > 0 && sqft > 0) comps.push({ addr: addr, price: price, sqft: sqft, ppsf: price / sqft });
+  });
+  return { comps: comps, subjectSqft: parseFloat((el('f-subject-sqft') || {}).value) || 0 };
+}
+
 function generateDealMemo() {
   if (!isPro()) { showToast('Deal memo is a Pro feature.'); return; }
   if (!lastCalc) { showToast('Run an analysis first.'); return; }
@@ -2249,32 +2322,81 @@ function generateDealMemo() {
     var jsPDF = window.jspdf.jsPDF;
     var doc = new jsPDF({ unit: 'pt', format: 'letter' });
     var W = doc.internal.pageSize.getWidth();
+    var H = doc.internal.pageSize.getHeight();
     var margin = 48;
-    var col = margin;
+    var innerW = W - margin * 2;
+    var bottom = H - 50; // keep clear of the footer
     var y = 0;
 
     var fmt  = function(n) { return Math.abs(Math.round(n)).toLocaleString(); };
     var pct  = function(n) { return (Math.round(n * 10) / 10) + '%'; };
+    var money = function(n) { return (n < 0 ? '-' : '') + '$' + fmt(n); };
     var navy = [30, 58, 95];
     var green = [5, 150, 105];
+    var red   = [220, 38, 38];
+    var amber = [217, 119, 6];
     var gray  = [100, 116, 139];
     var light = [241, 245, 249];
-    var scoreClr = d.score === 'A' ? [5,150,105] : d.score === 'B' ? [37,99,235] : d.score === 'C' ? [217,119,6] : [220,38,38];
+    var ink   = [15, 23, 42];
+    var scoreRGB = { 'A':[5,150,105], 'B':[37,99,235], 'C':[217,119,6], 'D':[220,38,38] };
+    var scoreClr = scoreRGB[d.score] || red;
+    var dateStr = new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'});
 
-    // Header bar
+    function continuationHeader() {
+      doc.setFillColor(navy[0], navy[1], navy[2]);
+      doc.rect(0, 0, W, 36, 'F');
+      doc.setFontSize(10); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+      doc.text('DEAL MEMO', margin, 23);
+      doc.setFont('helvetica','normal'); doc.setTextColor(180,200,220);
+      doc.text(d.address ? d.address : 'Investment Summary', W - margin, 23, {align:'right'});
+      y = 58;
+    }
+    // Starts a new page when the next block will not fit.
+    function ensureSpace(h) {
+      if (y + h > bottom) { doc.addPage(); continuationHeader(); }
+    }
+    function sectionBar(title) {
+      doc.setFillColor(navy[0], navy[1], navy[2]);
+      doc.rect(margin, y, innerW, 22, 'F');
+      doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
+      doc.text(title, margin + 10, y + 14);
+      y += 22;
+    }
+    // rows: [[cell, cell, ...]]; cols: [{x, align}] ; opts.boldLast, opts.colors[rowIdx][colIdx]
+    function tableRows(rows, cols, opts) {
+      opts = opts || {};
+      rows.forEach(function(r, i) {
+        if (i % 2 === 0) { doc.setFillColor(248,250,252); doc.rect(margin, y, innerW, 20, 'F'); }
+        doc.setFontSize(10);
+        doc.setFont('helvetica', (opts.boldLast && i === rows.length - 1) || (opts.boldFirst && i === 0) ? 'bold' : 'normal');
+        r.forEach(function(cell, c) {
+          var clr = (opts.colors && opts.colors[i] && opts.colors[i][c]) || ink;
+          doc.setTextColor(clr[0], clr[1], clr[2]);
+          doc.text(String(cell), cols[c].x, y + 13, { align: cols[c].align || 'left' });
+        });
+        y += 20;
+      });
+    }
+    function columnHeads(heads, cols) {
+      doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(gray[0],gray[1],gray[2]);
+      heads.forEach(function(h, c) { doc.text(h.toUpperCase(), cols[c].x, y + 12, { align: cols[c].align || 'left' }); });
+      y += 18;
+    }
+    var L = margin + 10, R = W - margin - 10;
+
+    // ── Page 1 header
     doc.setFillColor(navy[0], navy[1], navy[2]);
     doc.rect(0, 0, W, 72, 'F');
     doc.setFontSize(22); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
     doc.text('DEAL MEMO', margin, 38);
     doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(180,200,220);
     doc.text('Investment Summary — FlipIQ', margin, 56);
-    var dateStr = new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'});
     doc.text(dateStr, W - margin, 56, {align:'right'});
     y = 90;
 
     // Property address
     if (d.address) {
-      doc.setFontSize(14); doc.setFont('helvetica','bold'); doc.setTextColor(15,23,42);
+      doc.setFontSize(14); doc.setFont('helvetica','bold'); doc.setTextColor(ink[0],ink[1],ink[2]);
       doc.text(d.address, margin, y); y += 6;
       doc.setDrawColor(200,210,220); doc.setLineWidth(0.5);
       doc.line(margin, y, W - margin, y); y += 16;
@@ -2285,7 +2407,7 @@ function generateDealMemo() {
     doc.circle(margin + 20, y + 2, 18, 'F');
     doc.setFontSize(18); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
     doc.text(d.score, margin + 20, y + 7, {align:'center'});
-    doc.setTextColor(15,23,42);
+    doc.setTextColor(ink[0],ink[1],ink[2]);
     doc.setFontSize(15); doc.setFont('helvetica','bold');
     doc.text(d.stitle, margin + 48, y + 2);
     doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(gray[0],gray[1],gray[2]);
@@ -2294,12 +2416,12 @@ function generateDealMemo() {
 
     // Key metrics — 2 cols
     var metrics = [
-      ['Net Profit',       (d.profit < 0 ? '-' : '') + '$' + fmt(d.profit)],
+      ['Net Profit',       money(d.profit)],
       ['Cash-on-Cash ROI', pct(d.roi)],
       ['Profit Margin',    pct(d.margin)],
       ['Annualized ROI',   pct(d.aroi)]
     ];
-    var mW = (W - margin * 2 - 12) / 2;
+    var mW = (innerW - 12) / 2;
     metrics.forEach(function(m, i) {
       var mx = margin + (i % 2) * (mW + 12);
       var my = y + Math.floor(i / 2) * 54;
@@ -2308,19 +2430,33 @@ function generateDealMemo() {
       doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(gray[0],gray[1],gray[2]);
       doc.text(m[0].toUpperCase(), mx + 10, my + 14);
       doc.setFontSize(16); doc.setFont('helvetica','bold');
-      var vc = (m[0] === 'Net Profit' && d.profit < 0) ? [220,38,38] : (m[0] === 'Net Profit' ? green : [15,23,42]);
+      var vc = (m[0] === 'Net Profit' && d.profit < 0) ? red : (m[0] === 'Net Profit' ? green : ink);
       doc.setTextColor(vc[0],vc[1],vc[2]);
       doc.text(m[1], mx + 10, my + 33);
     });
     y += 120;
 
-    // Deal structure
-    doc.setFillColor(navy[0], navy[1], navy[2]);
-    doc.rect(margin, y, W - margin * 2, 22, 'F');
-    doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
-    doc.text('DEAL STRUCTURE', margin + 10, y + 14);
-    y += 22;
+    // ── Investment thesis (up front: it is what a partner reads first)
+    var thesis = 'At a ' + Math.round(d.months) + '-month hold, this deal generates ' + (d.profit < 0 ? 'a loss' : 'a profit') + ' of '
+      + '$' + fmt(d.profit) + ' on $' + fmt(d.cashIn) + ' cash invested'
+      + ' — a ' + pct(d.roi) + ' cash-on-cash return (' + pct(d.aroi) + ' annualized). '
+      + (d.score === 'A' ? 'Strong margins across the board. Recommended to proceed pending inspection.'
+       : d.score === 'B' ? 'Solid deal with acceptable risk. Verify rehab scope before contracting.'
+       : d.score === 'C' ? 'Margins are thin. A lower purchase price or tightened rehab scope is recommended.'
+       : 'Numbers do not support this deal at current pricing. Maximum offer is $' + fmt(d.mao) + '.');
+    doc.setFontSize(10); doc.setFont('helvetica','normal');
+    var thesisLines = doc.splitTextToSize(thesis, innerW - 20);
+    var thesisH = thesisLines.length * 13 + 18;
+    ensureSpace(22 + thesisH + 16);
+    sectionBar('INVESTMENT THESIS');
+    doc.setFillColor(248,250,252);
+    doc.rect(margin, y, innerW, thesisH, 'F');
+    doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(50,65,85);
+    doc.text(thesisLines, L, y + 17);
+    y += thesisH + 16;
 
+    // ── Deal structure
+    var sellPctLabel = d.arv > 0 ? (Math.round(d.closingSell / d.arv * 1000) / 10) + '%' : '';
     var structRows = [
       ['Purchase Price', '$' + fmt(d.purchase)],
       ['After Repair Value (ARV)', '$' + fmt(d.arv)],
@@ -2328,66 +2464,145 @@ function generateDealMemo() {
       ['Hold Period', Math.round(d.months) + ' months'],
       ['Closing Costs (Buy)', '$' + fmt(d.closingBuy)],
       ['Carrying Costs', '$' + fmt(d.carrying)],
-      ['Selling Costs (8%)', '$' + fmt(d.closingSell)],
+      ['Selling Costs' + (sellPctLabel ? ' (' + sellPctLabel + ')' : ''), '$' + fmt(d.closingSell)],
       ['Total All-In Cost', '$' + fmt(d.purchase + d.rehab + d.closingBuy + d.carrying + d.closingSell)],
-      ['Net Profit', (d.profit < 0 ? '-' : '') + '$' + fmt(d.profit)]
+      ['Net Profit', money(d.profit)]
     ];
-    structRows.forEach(function(r, i) {
-      var ry = y + i * 20;
-      if (i % 2 === 0) { doc.setFillColor(248,250,252); doc.rect(margin, ry, W - margin*2, 20, 'F'); }
-      doc.setFontSize(10); doc.setFont('helvetica', i === structRows.length-1 ? 'bold' : 'normal');
-      doc.setTextColor(15,23,42);
-      doc.text(r[0], margin + 10, ry + 13);
-      doc.text(r[1], W - margin - 10, ry + 13, {align:'right'});
-    });
-    y += structRows.length * 20 + 16;
+    ensureSpace(22 + structRows.length * 20 + 16);
+    sectionBar('DEAL STRUCTURE');
+    tableRows(structRows, [{x: L}, {x: R, align: 'right'}], { boldLast: true });
+    y += 16;
 
-    // MAO
-    doc.setFillColor(navy[0], navy[1], navy[2]);
-    doc.rect(margin, y, W - margin * 2, 22, 'F');
-    doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
-    doc.text('70% RULE ANALYSIS', margin + 10, y + 14);
-    y += 22;
+    // ── 70% rule
+    ensureSpace(22 + 36 + 16);
+    sectionBar('70% RULE ANALYSIS');
     var maoOk = d.purchase <= d.mao;
     doc.setFillColor(maoOk ? 236 : 254, maoOk ? 253 : 242, maoOk ? 245 : 242);
-    doc.rect(margin, y, W - margin*2, 36, 'F');
-    doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(15,23,42);
-    doc.text('Max Allowable Offer (70% rule):', margin + 10, y + 14);
+    doc.rect(margin, y, innerW, 36, 'F');
+    doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(ink[0],ink[1],ink[2]);
+    doc.text('Max Allowable Offer (70% rule):', L, y + 14);
     doc.setFont('helvetica','bold');
-    doc.text('$' + fmt(d.mao), W - margin - 10, y + 14, {align:'right'});
+    doc.text('$' + fmt(d.mao), R, y + 14, {align:'right'});
     doc.setFontSize(9); doc.setFont('helvetica','normal');
-    doc.setTextColor(maoOk ? green[0] : 220, maoOk ? green[1] : 38, maoOk ? green[2] : 38);
+    var mc = maoOk ? green : red;
+    doc.setTextColor(mc[0], mc[1], mc[2]);
     doc.text(maoOk
       ? 'Purchase is $' + fmt(d.mao - d.purchase) + ' below MAO — within safe range'
       : 'Purchase is $' + fmt(d.purchase - d.mao) + ' above MAO — negotiate or pass',
-      margin + 10, y + 28);
+      L, y + 28);
     y += 52;
 
-    // Investment thesis
-    doc.setFillColor(navy[0], navy[1], navy[2]);
-    doc.rect(margin, y, W - margin * 2, 22, 'F');
-    doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
-    doc.text('INVESTMENT THESIS', margin + 10, y + 14);
-    y += 22;
-    doc.setFillColor(248,250,252);
-    doc.rect(margin, y, W - margin*2, 70, 'F');
-    var thesis = 'At a ' + Math.round(d.months) + '-month hold, this deal generates ' + (d.profit < 0 ? 'a loss' : 'a profit') + ' of '
-      + (d.profit < 0 ? '-' : '') + '$' + fmt(d.profit) + ' on $' + fmt(d.cashIn) + ' cash invested'
-      + ' — a ' + pct(d.roi) + ' cash-on-cash return (' + pct(d.aroi) + ' annualized). '
-      + (d.score === 'A' ? 'Strong margins across the board. Recommended to proceed pending inspection.'
-       : d.score === 'B' ? 'Solid deal with acceptable risk. Verify rehab scope before contracting.'
-       : d.score === 'C' ? 'Margins are thin. A lower purchase price or tightened rehab scope is recommended.'
-       : 'Numbers do not support this deal at current pricing. Maximum offer is $' + fmt(d.mao) + '.');
-    doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(50,65,85);
-    var lines = doc.splitTextToSize(thesis, W - margin*2 - 20);
-    doc.text(lines, margin + 10, y + 18);
-    y += 86;
+    // ── Rehab scope
+    var rehabItems = getRehabItems();
+    if (rehabItems.length >= 2 && d.rehab > 0) { // a single lump sum is already shown in Deal Structure
+      ensureSpace(22 + 18 + Math.min(rehabItems.length + 1, 4) * 20 + 16);
+      sectionBar('REHAB SCOPE');
+      var rc = [{x: L}, {x: R - 90, align: 'right'}, {x: R, align: 'right'}];
+      columnHeads(['Item', 'Budget', '% of rehab'], rc);
+      var rehabRows = rehabItems.map(function(it) {
+        return [it.label, '$' + fmt(it.amount), pct(it.amount / d.rehab * 100)];
+      });
+      rehabRows.push(['Total rehab budget', '$' + fmt(d.rehab), '100%']);
+      // long lists may run onto the next page
+      rehabRows.forEach(function(row, i) {
+        ensureSpace(20);
+        if (i % 2 === 0) { doc.setFillColor(248,250,252); doc.rect(margin, y, innerW, 20, 'F'); }
+        doc.setFontSize(10); doc.setFont('helvetica', i === rehabRows.length - 1 ? 'bold' : 'normal');
+        doc.setTextColor(ink[0],ink[1],ink[2]);
+        row.forEach(function(cell, c) { doc.text(String(cell), rc[c].x, y + 13, { align: rc[c].align || 'left' }); });
+        y += 20;
+      });
+      doc.setFontSize(8.5); doc.setFont('helvetica','normal'); doc.setTextColor(gray[0],gray[1],gray[2]);
+      doc.text('Rehab is ' + pct(d.arv > 0 ? d.rehab / d.arv * 100 : 0) + ' of ARV and ' + pct(d.purchase > 0 ? d.rehab / d.purchase * 100 : 0) + ' of the purchase price.', L, y + 12);
+      y += 24;
+    }
 
-    // Footer
-    doc.setDrawColor(200,210,220); doc.setLineWidth(0.5);
-    doc.line(margin, y, W - margin, y); y += 14;
-    doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(gray[0],gray[1],gray[2]);
-    doc.text('Generated by FlipIQ · reflipiq.com · For discussion purposes only. Not financial or legal advice.', W/2, y, {align:'center'});
+    // ── Risk: what happens if the plan slips
+    var scenarios = [
+      ['Base case',                    scenarioNumbers(d, 0, 0, 0)],
+      ['ARV comes in 5% low',          scenarioNumbers(d, -0.05, 0, 0)],
+      ['ARV comes in 10% low',         scenarioNumbers(d, -0.10, 0, 0)],
+      ['Rehab runs 15% over',          scenarioNumbers(d, 0, 0.15, 0)],
+      ['Hold runs 2 months long',      scenarioNumbers(d, 0, 0, 2)],
+      ['ARV 5% low + rehab 15% over',  scenarioNumbers(d, -0.05, 0.15, 0)]
+    ];
+    ensureSpace(22 + 18 + scenarios.length * 20 + 46);
+    sectionBar('RISK: IF THE PLAN SLIPS');
+    var kc = [{x: L}, {x: R - 150, align: 'right'}, {x: R - 60, align: 'right'}, {x: R, align: 'right'}];
+    columnHeads(['Scenario', 'Net profit', 'Margin', 'Score'], kc);
+    tableRows(scenarios.map(function(sc) { return [sc[0], money(sc[1].profit), pct(sc[1].margin), sc[1].score]; }), kc, {
+      boldFirst: true,
+      colors: scenarios.map(function(sc) { return [null, sc[1].profit < 0 ? red : ink, null, scoreRGB[sc[1].score]]; })
+    });
+    var be = breakEvenArv(d);
+    var cushion = d.arv > 0 ? (d.arv - be) / d.arv * 100 : 0;
+    doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(50,65,85);
+    var riskNote = d.profit > 0
+      ? 'Break-even ARV is $' + fmt(be) + '. The sale price can fall ' + pct(cushion) + ' below the projected ARV before this deal loses money.'
+      : 'Break-even ARV is $' + fmt(be) + ', which is above the projected ARV. This deal loses money as modeled.';
+    var riskLines = doc.splitTextToSize(riskNote, innerW - 20);
+    doc.text(riskLines, L, y + 14);
+    y += 20 + riskLines.length * 12;
+
+    // ── Other exits (only when a rent estimate was entered)
+    if (d.rent > 0) {
+      var hold = calcHoldNumbers(d), br = calcBrrrrNumbers(d);
+      ensureSpace(22 + 18 + 3 * 20 + 34);
+      sectionBar('EXIT ALTERNATIVES AT $' + fmt(d.rent) + '/MO RENT');
+      var ec = [{x: L}, {x: L + 150}, {x: R, align: 'right'}];
+      columnHeads(['Strategy', 'What it looks like', 'Monthly cash flow'], ec);
+      var cf = function(v) { return (v >= 0 ? '+$' : '-$') + fmt(v) + '/mo'; };
+      tableRows([
+        ['Flip & sell', money(d.profit) + ' profit in ' + Math.round(d.months) + ' months', '—'],
+        ['Rental hold', '20% down, ' + pct(hold.capRate) + ' cap rate, DSCR ' + hold.dscr.toFixed(2), cf(hold.cashflow)],
+        ['BRRRR', br.capitalRecov ? 'Refi returns all capital plus $' + fmt(Math.abs(br.cashLeftIn)) : '$' + fmt(br.cashLeftIn) + ' left in after ' + br.refiLtvPct + '% refi', cf(br.brrrCF)]
+      ], ec, { colors: [null, [null, null, hold.cashflow < 0 ? red : green], [null, null, br.brrrCF < 0 ? red : green]] });
+      doc.setFontSize(8.5); doc.setFont('helvetica','normal'); doc.setTextColor(gray[0],gray[1],gray[2]);
+      doc.text('Rental and BRRRR assume a 30-year loan at ' + hold.holdRate + '%, ' + hold.vacancyPct + '% vacancy and ' + hold.mgmtPct + '% management.', L, y + 12);
+      y += 24;
+    }
+
+    // ── Comparable sales (only when the user entered comps)
+    var compData = getEnteredComps();
+    if (compData.comps.length) {
+      ensureSpace(22 + 18 + Math.min(compData.comps.length, 3) * 20 + 40);
+      sectionBar('COMPARABLE SALES');
+      var cc = [{x: L}, {x: R - 170, align: 'right'}, {x: R - 85, align: 'right'}, {x: R, align: 'right'}];
+      columnHeads(['Property', 'Sold price', 'Sqft', '$ / sqft'], cc);
+      compData.comps.forEach(function(c, i) {
+        ensureSpace(20);
+        if (i % 2 === 0) { doc.setFillColor(248,250,252); doc.rect(margin, y, innerW, 20, 'F'); }
+        doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(ink[0],ink[1],ink[2]);
+        var name = c.addr || ('Comp ' + (i + 1));
+        if (name.length > 44) name = name.substring(0, 43) + '…';
+        doc.text(name, cc[0].x, y + 13);
+        doc.text('$' + fmt(c.price), cc[1].x, y + 13, {align:'right'});
+        doc.text(fmt(c.sqft), cc[2].x, y + 13, {align:'right'});
+        doc.text('$' + fmt(c.ppsf), cc[3].x, y + 13, {align:'right'});
+        y += 20;
+      });
+      var avgPpsf = compData.comps.reduce(function(a, c) { return a + c.ppsf; }, 0) / compData.comps.length;
+      doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(50,65,85);
+      var compNote = 'Average of ' + compData.comps.length + ' comp' + (compData.comps.length > 1 ? 's' : '') + ': $' + fmt(avgPpsf) + ' per sqft.';
+      if (compData.subjectSqft > 0) {
+        compNote += ' At ' + fmt(compData.subjectSqft) + ' sqft the subject supports about $' + fmt(avgPpsf * compData.subjectSqft)
+          + ', against the $' + fmt(d.arv) + ' ARV used in this memo.';
+      }
+      var compLines = doc.splitTextToSize(compNote, innerW - 20);
+      doc.text(compLines, L, y + 14);
+      y += 20 + compLines.length * 12;
+    }
+
+    // ── Footer on every page
+    var pages = doc.internal.getNumberOfPages();
+    for (var pg = 1; pg <= pages; pg++) {
+      doc.setPage(pg);
+      doc.setDrawColor(200,210,220); doc.setLineWidth(0.5);
+      doc.line(margin, H - 40, W - margin, H - 40);
+      doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(gray[0],gray[1],gray[2]);
+      doc.text('Generated by FlipIQ · reflipiq.com · For discussion purposes only. Not financial or legal advice.', margin, H - 26);
+      doc.text('Page ' + pg + ' of ' + pages, W - margin, H - 26, {align:'right'});
+    }
 
     var filename = (d.address ? d.address.replace(/[^a-z0-9]/gi,'_').substring(0,30) : 'deal') + '_memo.pdf';
     doc.save(filename);
