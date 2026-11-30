@@ -77,8 +77,8 @@ with sync_playwright() as pw:
 
     # switched off: nothing changes
     ctx, pg, errs, sdk = device(flag=False)
-    check('off by default: no sign-in button, SDK not loaded', pg.locator('#nav-account-btn').count() == 0 and not sdk)
-    save(pg, 'Local only'); check('saving still works with accounts off', names(pg) == ['Local only'] and not errs, str(errs)); ctx.close()
+    check('live for everyone: sign-in button shown without any switch', pg.locator('#nav-account-btn').is_visible() and len(sdk) == 1)
+    save(pg, 'Local only'); check('saving works signed out', names(pg) == ['Local only'] and not errs, str(errs)); ctx.close()
 
     # device A
     ctx, A, errsA, sdk = device()

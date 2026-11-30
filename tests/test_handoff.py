@@ -78,9 +78,11 @@ with sync_playwright() as pw:
     cf=pg.evaluate("calcBrrrrNumbers(lastCalc).brrrCF")
     check('BRRRR panel and memo maths agree', m and abs(abs(cf)-int(m.group(2).replace(',','')))<1, f'{cf} vs {m.group(0) if m else None}')
     pg.evaluate("localStorage.setItem('flipiq_pro','1')")
-    pg.evaluate("addCustomRehabItem()"); a=pg.evaluate("customRehabItems[0].id"); pg.fill('#'+a,'6500')
+    pg.evaluate("addCustomRehabItem()"); pg.wait_for_timeout(150)  # the app moves focus to the new item's name 50ms after adding
+    a=pg.evaluate("customRehabItems[0].id"); pg.fill('#'+a,'6500')
     pg.locator(f'[data-custom-label="{a}"]').fill('Foundation')
-    pg.evaluate("addCustomRehabItem()"); b=pg.evaluate("customRehabItems[1].id"); pg.fill('#'+b,'1500'); pg.wait_for_timeout(200)
+    pg.evaluate("addCustomRehabItem()"); pg.wait_for_timeout(150)
+    b=pg.evaluate("customRehabItems[1].id"); pg.fill('#'+b,'1500'); pg.wait_for_timeout(200)
     check('adding a custom rehab item keeps earlier amounts', pg.input_value('#'+a)=='6500' and pg.inner_text('#rehab-total-display')=='$43,000', pg.input_value('#'+a)+' '+pg.inner_text('#rehab-total-display'))
     items=pg.evaluate("getRehabItems().map(i=>i.label+':'+i.amount)")
     check('memo rehab scope lists entered items', 'Foundation:6500' in items and 'Kitchen:14000' in items, str(items))

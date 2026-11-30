@@ -12,6 +12,6 @@ Both expect Google Chrome at /usr/bin/google-chrome; edit `executable_path` if y
 
 ## Accounts
 
-Accounts are built but switched off for the public. To try them on any browser, open
-`/analyze?accounts=1` (and `/analyze?accounts=0` to switch back). To launch for everyone,
-set `ACCOUNTS_LIVE = true` in `account.js` once sign-in email delivery is configured in Supabase.
+Accounts are live for every visitor (`ACCOUNTS_LIVE = true` in `account.js`). Sign-in emails are
+sent by Supabase Auth through Resend from support@reflipiq.com. To hide accounts again, set
+`ACCOUNTS_LIVE = false`; a single browser can still opt in with `/analyze?accounts=1`.

@@ -8,7 +8,7 @@
   var SUPABASE_KEY = 'sb_publishable_Ewi5-GbKvbxEmPP47KkqlQ_xUsj9V22'; // publishable key: safe in the browser
   var SUPABASE_SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
 
-  var ACCOUNTS_LIVE  = false; // flip to true once sign-in email delivery is configured
+  var ACCOUNTS_LIVE  = true;  // live for everyone since 2026-11-29 (sign-in email sent via Resend)
   var GOOGLE_ENABLED = false; // flip to true once the Google provider is configured in Supabase
 
   var FLAG_KEY  = 'flipiq_accounts';
