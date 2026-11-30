@@ -1,5 +1,5 @@
-// FlipIQ Service Worker — v2
-const CACHE_NAME = 'flipiq-v2';
+// FlipIQ Service Worker — v3
+const CACHE_NAME = 'flipiq-v3';
 const ASSETS = [
   '/',
   '/analyze',
@@ -35,39 +35,30 @@ self.addEventListener('activate', function(e) {
   );
 });
 
-// Fetch: network-first for HTML, cache-first for static assets
+// Fetch: always try the network first so visitors get the current version of every page and
+// file; fall back to the cached copy only when offline.
 self.addEventListener('fetch', function(e) {
   var url = new URL(e.request.url);
 
-  // Skip non-GET and cross-origin requests
+  // Skip non-GET, cross-origin and API requests
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.indexOf('/api/') === 0) return;
 
-  // HTML pages: network first, fall back to cache
-  if (e.request.destination === 'document') {
-    e.respondWith(
-      fetch(e.request)
-        .then(function(res) {
+  e.respondWith(
+    fetch(e.request)
+      .then(function(res) {
+        if (res && res.ok) {
           var clone = res.clone();
           caches.open(CACHE_NAME).then(function(c) { c.put(e.request, clone); });
-          return res;
-        })
-        .catch(function() {
-          return caches.match(e.request).then(function(cached) {
-            return cached || caches.match('/analyze');
-          });
-        })
-    );
-    return;
-  }
-
-  // Other assets: cache first, fall back to network
-  e.respondWith(
-    caches.match(e.request).then(function(cached) {
-      return cached || fetch(e.request).then(function(res) {
-        var clone = res.clone();
-        caches.open(CACHE_NAME).then(function(c) { c.put(e.request, clone); });
+        }
         return res;
-      });
-    })
+      })
+      .catch(function() {
+        return caches.match(e.request).then(function(cached) {
+          if (cached) return cached;
+          if (e.request.destination === 'document') return caches.match('/analyze');
+          return Response.error();
+        });
+      })
   );
 });
