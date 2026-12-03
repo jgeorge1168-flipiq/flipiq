@@ -1,7 +1,8 @@
 // /api/verify-session.js
 // Vercel serverless function — confirms a Stripe Checkout session was paid before the
 // browser unlocks Pro. Stripe redirects buyers to /analyze?session_id={CHECKOUT_SESSION_ID}.
-// POST { session_id: "cs_..." } → { pro: true, email, amount, currency } | { pro: false }
+// POST { session_id: "cs_..." } → { pro: true, trial, email, amount, currency } | { pro: false }
+// A checkout that starts a free trial has payment_status "no_payment_required" and a trialing subscription.
 
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
@@ -36,6 +37,7 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       pro: true,
+      trial: sub.status === 'trialing',
       email: (session.customer_details && session.customer_details.email) || session.customer_email || null,
       amount: typeof session.amount_total === 'number' ? session.amount_total / 100 : null,
       currency: session.currency || 'usd'

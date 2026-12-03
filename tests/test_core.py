@@ -22,8 +22,9 @@ with sync_playwright() as pw:
         def api(route):
             u = route.request.url; body = json.loads(route.request.post_data or '{}')
             if 'verify-session' in u:
-                ok = body.get('session_id') == 'cs_test_good'
-                route.fulfill(json={'pro': True, 'email': 'buyer@example.com', 'amount': 29, 'currency': 'usd'} if ok else {'pro': False})
+                sid = body.get('session_id')
+                if sid == 'cs_test_trial': route.fulfill(json={'pro': True, 'trial': True, 'email': 'trial@example.com', 'amount': 0, 'currency': 'usd'})
+                else: route.fulfill(json={'pro': True, 'trial': False, 'email': 'buyer@example.com', 'amount': 29, 'currency': 'usd'} if sid == 'cs_test_good' else {'pro': False})
             elif 'restore-pro' in u:
                 e = body.get('email')
                 route.fulfill(json={'pro': True, 'amount': 29, 'currency': 'usd'} if e == 'buyer@example.com' else {'pro': False})
@@ -83,6 +84,33 @@ with sync_playwright() as pw:
     check('cancelled subscriber loses Pro on weekly re-check', pg.evaluate("localStorage.getItem('flipiq_pro')") is None)
     check('no JS errors (session)', not errs, str(errs)[:300]); ctx.close()
     # 6 bad session
+    # free trial checkout: unlocks Pro, records a trial start, not a purchase
+    ctx, pg, errs = newpage(); pg.goto(B+'/analyze?session_id=cs_test_trial'); pg.wait_for_timeout(1200)
+    check('trial checkout unlocks Pro', pg.evaluate("localStorage.getItem('flipiq_pro')") == '1')
+    evs = pg.evaluate("(window.dataLayer||[]).map(a=>Array.from(a)).filter(a=>a[0]==='event').map(a=>a[1])")
+    check('trial checkout fires start_trial, not purchase', evs.count('start_trial') == 1 and 'purchase' not in evs, str(evs))
+    check('no JS errors (trial)', not errs, str(errs)[:200])
+    ctx.close()
+    # trial terms are disclosed wherever a checkout button appears
+    ctx, pg, errs = newpage(); pg.goto(B+'/analyze'); pg.wait_for_timeout(700)
+    pg.evaluate("openUpgradeModal()"); pg.wait_for_timeout(200)
+    mt = pg.inner_text('#upgrade-modal')
+    check('upgrade modal discloses trial terms', '7-day free trial' in mt and 'card is required' in mt.lower() and "charged when the trial ends" in mt and 'No refunds' in mt, mt[:200])
+    for page in ['/pricing', '/']:
+        pg.goto(B+page); pg.wait_for_timeout(500)
+        tx = pg.inner_text('body')
+        check(page + ' discloses trial terms', ('7 days free, then $29/month' in tx) and ('ard required' in tx), '')
+        check(page + ' has no "no time-limited trial" or founding-member claim', 'no time-limited trial' not in tx and 'founding members' not in tx)
+    pg.goto(B+'/terms'); check('terms describe the free trial', 'Free trial.' in pg.inner_text('body') and 'charged for the plan you chose when the trial ends' in pg.inner_text('body'))
+    pg.goto(B+'/'); pg.wait_for_timeout(400)
+    check('home page leads with lender-ready report', 'lender-ready report' in pg.inner_text('h1'), pg.inner_text('h1'))
+    check('home page shows both sample documents', pg.locator('#sample-reports img').count() == 2 and pg.locator('#sample-reports a[href$=".pdf"]').count() == 2)
+    pg.evaluate("setBilling('annual')")
+    check('annual toggle discloses annual trial terms', '7 days free, then $228/year' in pg.inner_text('#pro-desc') and pg.get_attribute('#pro-cta','href').endswith('4AU04'))
+    pg.set_viewport_size({'width': 375, 'height': 800}); pg.wait_for_timeout(200)
+    check('home page has no sideways scroll on a phone', pg.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'))
+    check('no JS errors (trial copy)', not errs, str(errs)[:200])
+    ctx.close()
     ctx, pg, errs = newpage(); pg.goto(B+'/analyze?session_id=cs_test_bad'); pg.wait_for_timeout(1000)
     check('bad session does not unlock', pg.evaluate("localStorage.getItem('flipiq_pro')") is None and pg.locator('#restore-modal.open').count()==1)
     ctx.close()
