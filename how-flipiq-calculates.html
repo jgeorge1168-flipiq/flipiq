@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>How FlipIQ Calculates Profit, ROI and Deal Score | FlipIQ</title>
-  <meta name="description" content="The formulas and default assumptions behind FlipIQ: flip profit, return on cash, the A–D deal score, max offer, break-even ARV, rental and BRRRR." />
+  <meta name="description" content="The formulas and default assumptions behind FlipIQ: flip profit, return on cash, the A–F deal score, max offer, break-even ARV, rental and BRRRR." />
   <link rel="canonical" href="https://reflipiq.com/how-flipiq-calculates" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="theme-color" content="#1e3a5f" />
@@ -43,7 +43,7 @@
   </style>
   <link rel="stylesheet" href="/site.css" />
   <meta property="og:title" content="How FlipIQ Calculates Profit, ROI and Deal Score | FlipIQ" />
-  <meta property="og:description" content="The formulas and default assumptions behind FlipIQ: flip profit, return on cash, the A–D deal score, max offer, break-even ARV, rental and BRRRR." />
+  <meta property="og:description" content="The formulas and default assumptions behind FlipIQ: flip profit, return on cash, the A–F deal score, max offer, break-even ARV, rental and BRRRR." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="FlipIQ" />
   <meta property="og:image" content="https://reflipiq.com/og-image.png" />
@@ -115,9 +115,10 @@ Annualized ROI = ROI ÷ months held × 12</div>
 <tr><td><strong>A</strong> · Excellent</td><td>20% or more</td></tr>
 <tr><td><strong>B</strong> · Good</td><td>15% to under 20%</td></tr>
 <tr><td><strong>C</strong> · Fair</td><td>10% to under 15%</td></tr>
-<tr><td><strong>D</strong> · Poor</td><td>Under 10%</td></tr>
+<tr><td><strong>D</strong> · Thin</td><td>5% to under 10%</td></tr>
+<tr><td><strong>F</strong> · Poor</td><td>Under 5%, or a loss</td></tr>
 </table></div>
-<p>The scale is deliberately strict, because margin is the cushion that absorbs a low sale price or a rehab overrun. A deal can show a healthy dollar profit and a high return on cash and still grade D if that cushion is thin. The grade is a screen, not a verdict: it does not know your market, your contractor or your experience.</p>
+<p>Margin is the cushion that absorbs a low sale price or a rehab overrun, which is why the grade follows it. A deal can show a healthy dollar profit and a high return on cash and still grade D, a thin deal, if that cushion is small: it works only if the sale price and the budget both hold. F is reserved for deals that make under 5% or lose money. The grade is a screen, not a verdict: it does not know your market, your contractor or your experience.</p>
 
 <h2 id="mao">Maximum offer (70% rule)</h2>
 <div class="formula">Max allowable offer = ARV × 70% − Rehab</div>
@@ -139,14 +140,14 @@ Annualized ROI = ROI ÷ months held × 12</div>
 <div class="tbl-wrap"><table>
 <tr><th>Result</th><th>How</th><th class="num">Value</th></tr>
 <tr><td>Profit margin</td><td>$25,800 ÷ $290,000</td><td class="num">8.9%</td></tr>
-<tr><td>Deal score</td><td>Margin under 10%</td><td class="num">D</td></tr>
+<tr><td>Deal score</td><td>Margin between 5% and 10%</td><td class="num">D · Thin</td></tr>
 <tr><td>Cash needed</td><td>$36,000 down + $45,000 + $4,500 + $2,880</td><td class="num">$88,380</td></tr>
 <tr><td>Return on cash</td><td>$25,800 ÷ $88,380</td><td class="num">29.2%</td></tr>
 <tr><td>Annualized ROI</td><td>29.2% ÷ 6 × 12</td><td class="num">58.4%</td></tr>
 <tr><td>Max offer, 70% rule</td><td>$290,000 × 70% − $45,000</td><td class="num">$158,000</td></tr>
 <tr><td>Break-even ARV</td><td>$243,900 ÷ (1 − 7%)</td><td class="num">$262,258</td></tr>
 </table></div>
-<div class="callout">This deal makes $25,800 and returns 29% on cash, yet grades D, because the profit is only 8.9% of the sale price and the purchase is $22,000 above the 70% rule. That is the scale working as intended. <a href="/analyze?src=calc&amp;from=method&amp;p=180000&amp;v=290000&amp;r-other=45000&amp;m=6&amp;l=144000&amp;r=11&amp;cb=2.5&amp;cs=7&amp;t=350&amp;i=250&amp;pts=2">Open this example in the analyzer</a> and you will see the same figures.</div>
+<div class="callout">This deal makes $25,800 and returns 29% on cash, and grades D, a thin deal: the profit is 8.9% of the sale price, so a sale about 9% under the ARV would erase it, and the purchase is $22,000 above the 70% rule. <a href="/analyze?src=calc&amp;from=method&amp;p=180000&amp;v=290000&amp;r-other=45000&amp;m=6&amp;l=144000&amp;r=11&amp;cb=2.5&amp;cs=7&amp;t=350&amp;i=250&amp;pts=2">Open this example in the analyzer</a> and you will see the same figures.</div>
 
 <h2 id="risk">Risk scenarios and break-even</h2>
 <p>The sensitivity table and the deal memo re-run the same formulas with one thing changed: a lower ARV, a higher rehab budget, or a longer hold. Selling costs stay at the same percentage of the new ARV, and extra months add carrying costs at the same monthly rate.</p>

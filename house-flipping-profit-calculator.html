@@ -20,15 +20,15 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #0f172a; --surface: #1e293b; --border: #334155;
-      --text: #f1f5f9; --muted: #94a3b8; --accent: #2563eb;
-      --accent-light: #3b82f6;
+      --bg: #ffffff; --surface: #f8fafc; --border: #e2e8f0;
+      --text: #0f172a; --muted: #475569; --accent: #1e3a5f;
+      --accent-light: #1d4ed8;
     }
     body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
     a { color: var(--accent-light); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
-    nav { background: #0f172a; border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 50; }
+    nav { background: #ffffff; border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 50; }
     .nav-logo { font-size: 1.2rem; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
     .nav-logo span { color: var(--accent-light); }
     .nav-links { display: flex; gap: 24px; align-items: center; }
@@ -53,7 +53,7 @@
     @media (max-width: 540px) { .form-grid { grid-template-columns: 1fr; } }
     .form-group { display: flex; flex-direction: column; gap: 6px; }
     .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .form-group input { background: #0f172a; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; color: var(--text); font-size: 0.95rem; font-family: inherit; outline: none; transition: border-color 0.2s; }
+    .form-group input { background: #ffffff; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; color: var(--text); font-size: 0.95rem; font-family: inherit; outline: none; transition: border-color 0.2s; }
     .form-group input:focus { border-color: var(--accent); }
     .calc-btn { margin-top: 20px; width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 13px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: background 0.2s; }
     .calc-btn:hover { background: var(--accent-light); }
@@ -61,19 +61,19 @@
     .results { margin-top: 28px; display: none; }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
     @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr; } }
-    .kpi { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+    .kpi { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
     .kpi .lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
     .kpi .val { font-size: 1.5rem; font-weight: 800; }
-    .green { color: #34d399; } .red { color: #f87171; } .amber { color: #fbbf24; } .blue { color: #60a5fa; }
+    .green { color: #047857; } .red { color: #b91c1c; } .amber { color: #b45309; } .blue { color: #1d4ed8; }
 
-    .breakdown { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 14px; }
-    .bd-row { display: flex; justify-content: space-between; padding: 9px 14px; font-size: 0.875rem; border-bottom: 1px solid rgba(51,65,85,0.5); }
+    .breakdown { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 14px; }
+    .bd-row { display: flex; justify-content: space-between; padding: 9px 14px; font-size: 0.875rem; border-bottom: 1px solid #e2e8f0; }
     .bd-row:last-child { border-bottom: none; }
     .bd-row.total { font-weight: 700; border-top: 1px solid var(--border); }
-    .bd-label { color: #94a3b8; }
+    .bd-label { color: #475569; }
     .bd-value { font-weight: 600; }
 
-    .narrative { border-radius: 8px; padding: 14px 16px; font-size: 0.9rem; margin-bottom: 14px; background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.2); color: #cbd5e1; line-height: 1.7; }
+    .narrative { border-radius: 8px; padding: 14px 16px; font-size: 0.9rem; margin-bottom: 14px; background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.2); color: #334155; line-height: 1.7; }
     .upsell { background: rgba(37,99,235,0.1); border: 1px solid rgba(37,99,235,0.3); border-radius: 8px; padding: 16px; text-align: center; }
     .upsell p { font-size: 0.875rem; color: var(--muted); margin-bottom: 10px; }
     .upsell a { display: inline-block; background: var(--accent); color: #fff; padding: 9px 20px; border-radius: 6px; font-weight: 700; font-size: 0.9rem; }
@@ -81,12 +81,12 @@
     .content { max-width: 720px; margin: 0 auto; padding: 0 24px 80px; }
     .content h2 { font-size: 1.5rem; font-weight: 700; margin: 40px 0 14px; }
     .content h3 { font-size: 1.1rem; font-weight: 700; margin: 28px 0 10px; color: var(--accent-light); }
-    .content p { color: #cbd5e1; margin-bottom: 14px; font-size: 0.975rem; }
-    .formula-box { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 16px 20px; margin: 16px 0; font-family: monospace; font-size: 0.9rem; color: #7dd3fc; line-height: 1.8; }
+    .content p { color: #334155; margin-bottom: 14px; font-size: 0.975rem; }
+    .formula-box { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 16px 20px; margin: 16px 0; font-family: monospace; font-size: 0.9rem; color: #1e3a5f; line-height: 1.8; }
     .faq-item { border-bottom: 1px solid var(--border); padding: 18px 0; }
     .faq-item:last-child { border-bottom: none; }
     .faq-q { font-weight: 700; margin-bottom: 8px; font-size: 0.975rem; }
-    .faq-a { color: #cbd5e1; font-size: 0.9rem; }
+    .faq-a { color: #334155; font-size: 0.9rem; }
 
     footer { border-top: 1px solid var(--border); padding: 32px 24px; text-align: center; color: var(--muted); font-size: 0.85rem; }
     footer a { color: var(--muted); }
@@ -382,8 +382,8 @@ function calcProfit() {
     { label: 'Closing costs — buy (2.5%)', value: '$' + fmt(closingBuy) },
     { label: 'Carrying costs (' + Math.round(months) + ' mo)', value: '$' + fmt(carrying) },
     { label: 'Selling costs (8%)', value: '$' + fmt(closingSell) },
-    { label: 'ARV', value: '$' + fmt(arv), total: true, color: '#34d399' },
-    { label: 'Net profit', value: (profit < 0 ? '-' : '') + '$' + fmt(profit), total: true, color: profit >= 0 ? '#34d399' : '#f87171' }
+    { label: 'ARV', value: '$' + fmt(arv), total: true, color: '#047857' },
+    { label: 'Net profit', value: (profit < 0 ? '-' : '') + '$' + fmt(profit), total: true, color: profit >= 0 ? '#047857' : '#b91c1c' }
   ];
   document.getElementById('r-breakdown').innerHTML = rows.map(function(r) {
     return '<div class="bd-row' + (r.total ? ' total' : '') + '">'

@@ -97,7 +97,7 @@ with sync_playwright() as pw:
 
     # a losing deal
     dp.goto(B + '/deal?p=200000&v=210000&m=6&l=160000&r=12&r-other=30000'); dp.wait_for_timeout(250)
-    check('a losing deal shows a negative profit and score D', dp.inner_text('#d-profit').startswith('-$') and dp.evaluate("window.__deal.score") == 'D', dp.inner_text('#d-profit'))
+    check('a losing deal shows a negative profit and score F', dp.inner_text('#d-profit').startswith('-$') and dp.evaluate("window.__deal.score") == 'F', dp.inner_text('#d-profit'))
     # all cash
     dp.goto(B + '/deal?p=100000&v=160000&m=4&r-other=20000'); dp.wait_for_timeout(250)
     check('an all-cash deal says so', 'All cash' in dp.inner_text('#d-deal') and 'Loan amount' not in dp.inner_text('#d-deal'))

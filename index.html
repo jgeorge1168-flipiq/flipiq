@@ -343,12 +343,13 @@
     <div class="row-copy">
       <div class="eyebrow" style="color:#047857;">1 · Analyze</div>
       <h2>Know if it's a deal before you call the seller</h2>
-      <p>Enter the price, rehab budget and ARV. FlipIQ counts closing costs, loan interest, points and carrying costs, then gives you profit, return on cash, a maximum offer and a grade from A to D.</p>
+      <p>Enter the price, rehab budget and ARV. FlipIQ counts closing costs, loan interest, points and carrying costs, then gives you profit, return on cash, a maximum offer and a grade from A to F.</p>
       <div class="grades">
         <span style="background:#d1fae5;color:#065f46;">A · 20%+</span>
         <span style="background:#dbeafe;color:#1e40af;">B · 15%</span>
         <span style="background:#fef3c7;color:#92400e;">C · 10%</span>
-        <span style="background:#fee2e2;color:#991b1b;">D · under 10%</span>
+        <span style="background:#ffedd5;color:#9a3412;">D · 5%</span>
+        <span style="background:#fee2e2;color:#991b1b;">F · under 5%</span>
       </div>
       <div class="row-links"><a href="/how-flipiq-calculates">See exactly how it's calculated</a></div>
     </div>
@@ -672,7 +673,8 @@ function quickCalc(fromInput) {
   if      (margin >= 20) { grade='A'; glabel='Excellent deal'; gbg='#d1fae5'; gtxt='#065f46'; }
   else if (margin >= 15) { grade='B'; glabel='Good deal';      gbg='#dbeafe'; gtxt='#1e40af'; }
   else if (margin >= 10) { grade='C'; glabel='Fair deal';      gbg='#fef3c7'; gtxt='#92400e'; }
-  else                   { grade='D'; glabel='Poor deal';      gbg='#fee2e2'; gtxt='#991b1b'; }
+  else if (margin >= 5)  { grade='D'; glabel='Thin deal';      gbg='#ffedd5'; gtxt='#9a3412'; }
+  else                   { grade='F'; glabel=(profit < 0 ? 'Losing deal' : 'Poor deal'); gbg='#fee2e2'; gtxt='#991b1b'; }
   var money = function(n) { return (Math.round(n) < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US'); };
 
   var gEl = document.getElementById('t-grade');

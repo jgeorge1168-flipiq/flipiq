@@ -112,7 +112,14 @@ with sync_playwright() as pw:
     money = lambda n: '${:,.0f}'.format(n)
     shown = [money(a['closingBuy']), money(a['points']), money(a['carrying']), money(a['closingSell']), money(a['totalOut']), money(a['profit']), money(a['cashIn']), money(a['mao']), money(be), '%.1f%%' % a['margin'], '%.1f%%' % a['roi'], '%.1f%%' % a['aroi']]
     check('methodology example matches the analyzer line by line', all(s in tx for s in shown) and a['score'] == 'D' and round(a['profit']) == 25800, str([s for s in shown if s not in tx]))
-    check('methodology states the grade thresholds and defaults', all(s in tx for s in ('20% or more', '15% to under 20%', '10% to under 15%', 'Under 10%', '2.5%', '8%', '30 years at 7.5%', '75% of the ARV')))
+    check('methodology states the grade thresholds and defaults', all(s in tx for s in ('20% or more', '15% to under 20%', '10% to under 15%', '5% to under 10%', 'Under 5%', '2.5%', '8%', '30 years at 7.5%', '75% of the ARV')))
+    check('a 5-10% margin grades D and is called a thin deal', a['score'] == 'D' and a['stitle'] == 'Thin deal', a['stitle'])
+    def grade(p, v):
+        pg3.fill('#f-purchase', str(p)); pg3.fill('#f-arv', str(v)); pg3.wait_for_timeout(150)
+        c = pg3.evaluate("lastCalc"); return c['score'], c['stitle'], round(c['margin'], 1)
+    g1 = grade(195000, 290000); g2 = grade(230000, 290000)
+    check('under 5% grades F (poor), and a loss is called a losing deal', g1[0] == 'F' and g1[1] == 'Poor deal' and 0 <= g1[2] < 5 and g2[0] == 'F' and g2[1] == 'Losing deal' and g2[2] < 0, str(g1) + str(g2))
+    check('grade key in the analyzer lists A to F', all(x in pg3.inner_text('#score-explain-panel') for x in ('≥ 20%', '≥ 15%', '≥ 10%', '≥ 5%', 'below 5%')) if pg3.locator('#score-explain-panel').count() else False)
     ctx3.close()
 
     # every marketing page renders the header, with no sideways scroll on a phone

@@ -1658,7 +1658,8 @@ function calc() {
   if (margin >= 20)      { score='A'; stitle='Excellent deal';   sdesc='Strong margins — proceed with confidence';      sbg='#ecfdf5'; stxt='#047857'; }
   else if (margin >= 15) { score='B'; stitle='Good deal';        sdesc='Solid margins with acceptable risk';             sbg='#eff6ff'; stxt='#1d4ed8'; }
   else if (margin >= 10) { score='C'; stitle='Fair deal';        sdesc='Thin margins — try to negotiate price lower';   sbg='#fffbeb'; stxt='#b45309'; }
-  else                   { score='D'; stitle='Poor deal';        sdesc='Max offer should be $'+fmt(mao)+' at these numbers'; sbg='#fef2f2'; stxt='#b91c1c'; }
+  else if (margin >= 5)  { score='D'; stitle='Thin deal';        sdesc='Profitable on paper, with little room for error'; sbg='#ffedd5'; stxt='#c2410c'; }
+  else                   { score='F'; stitle=(profit < 0 ? 'Losing deal' : 'Poor deal'); sdesc='Max offer should be $'+fmt(mao)+' at these numbers'; sbg='#fef2f2'; stxt='#b91c1c'; }
 
   // Render score
   var b = el('score-badge');
@@ -1683,7 +1684,8 @@ function calc() {
       + '<div class="score-grade-item"><div class="score-grade-dot" style="background:#ecfdf5;color:#047857;">A</div><span>Profit margin ≥ 20% of ARV</span></div>'
       + '<div class="score-grade-item"><div class="score-grade-dot" style="background:#eff6ff;color:#1d4ed8;">B</div><span>Profit margin ≥ 15% of ARV</span></div>'
       + '<div class="score-grade-item"><div class="score-grade-dot" style="background:#fffbeb;color:#b45309;">C</div><span>Profit margin ≥ 10% of ARV</span></div>'
-      + '<div class="score-grade-item"><div class="score-grade-dot" style="background:#fef2f2;color:#b91c1c;">D</div><span>Margin below 10% of ARV</span></div>'
+      + '<div class="score-grade-item"><div class="score-grade-dot" style="background:#ffedd5;color:#c2410c;">D</div><span>Profit margin ≥ 5% of ARV</span></div>'
+      + '<div class="score-grade-item"><div class="score-grade-dot" style="background:#fef2f2;color:#b91c1c;">F</div><span>Margin below 5% of ARV, or a loss</span></div>'
       + '</div>'
       + (score === 'A'
         ? '<div class="score-explain-note"><i class="ti ti-circle-check" style="color:var(--green);margin-right:4px;"></i>This deal hits the top grade. Margins are strong — verify your rehab scope and move forward with confidence.</div>'
@@ -2000,7 +2002,7 @@ function renderSensitivity() {
     { label: 'Rehab +20%', arvMod:  0,     rehabMod: 0.20 }
   ];
 
-  var scoreColors = { 'A':'#059669','B':'#2563eb','C':'#d97706','D':'#dc2626' };
+  var scoreColors = { 'A':'#059669','B':'#2563eb','C':'#d97706','D':'#c2410c','F':'#dc2626' };
 
   var rows = scenarios.map(function(s, i) {
     var sc = scenarioNumbers(d, s.arvMod, s.rehabMod, 0);
@@ -2157,7 +2159,7 @@ function generatePDF() {
       doc.text(d.address, ml, y); y += 10;
     }
 
-    var scoreRGB = { 'A':[5,150,105], 'B':[37,99,235], 'C':[217,119,6], 'D':[220,38,38] };
+    var scoreRGB = { 'A':[5,150,105], 'B':[37,99,235], 'C':[217,119,6], 'D':[194,65,12], 'F':[220,38,38] };
     var rgb = scoreRGB[d.score] || [100,116,139];
     doc.setFillColor(rgb[0], rgb[1], rgb[2]);
     doc.circle(ml + 8, y + 7, 8, 'F');
@@ -2332,7 +2334,7 @@ function scenarioNumbers(d, arvMod, rehabMod, extraMonths) {
   var margin = arv > 0 ? (profit / arv * 100) : 0;
   var cashIn = Math.max((d.purchase - d.loan) + rehab + d.closingBuy + (d.points || 0), 1);
   return { arv: arv, rehab: rehab, profit: profit, margin: margin, roi: profit / cashIn * 100,
-           score: margin >= 20 ? 'A' : margin >= 15 ? 'B' : margin >= 10 ? 'C' : 'D' };
+           score: margin >= 20 ? 'A' : margin >= 15 ? 'B' : margin >= 10 ? 'C' : margin >= 5 ? 'D' : 'F' };
 }
 
 // The ARV at which the flip makes exactly nothing.
@@ -2402,7 +2404,7 @@ function generateDealMemo() {
     var gray  = [100, 116, 139];
     var light = [241, 245, 249];
     var ink   = [15, 23, 42];
-    var scoreRGB = { 'A':[5,150,105], 'B':[37,99,235], 'C':[217,119,6], 'D':[220,38,38] };
+    var scoreRGB = { 'A':[5,150,105], 'B':[37,99,235], 'C':[217,119,6], 'D':[194,65,12], 'F':[220,38,38] };
     var scoreClr = scoreRGB[d.score] || red;
     var dateStr = new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'});
 
@@ -2921,7 +2923,7 @@ function renderDealsList() {
   if (!deals.length) {
     list.innerHTML = '<div class="deals-empty">No deals in this stage yet.</div>';
   } else {
-    var scoreColors = { 'A':'#059669','B':'#2563eb','C':'#d97706','D':'#dc2626' };
+    var scoreColors = { 'A':'#059669','B':'#2563eb','C':'#d97706','D':'#c2410c','F':'#dc2626' };
     var stageOpts = PIPELINE_STAGES.filter(function(s){ return s.key !== 'all'; });
     list.innerHTML = deals.map(function(d) {
       var bg = scoreColors[d.score] || '#94a3b8';
@@ -3135,8 +3137,8 @@ function openComparePanel() {
 
   var fmt = function(n) { return Math.abs(Math.round(n)).toLocaleString(); };
   var pct = function(n) { return (Math.round(n * 10) / 10) + '%'; };
-  var scoreColors = { 'A':'#ecfdf5','B':'#eff6ff','C':'#fffbeb','D':'#fef2f2' };
-  var scoreTxt = { 'A':'#047857','B':'#1d4ed8','C':'#b45309','D':'#b91c1c' };
+  var scoreColors = { 'A':'#ecfdf5','B':'#eff6ff','C':'#fffbeb','D':'#ffedd5','F':'#fef2f2' };
+  var scoreTxt = { 'A':'#047857','B':'#1d4ed8','C':'#b45309','D':'#c2410c','F':'#b91c1c' };
 
   // Find best values for highlighting
   var profits = selected.map(function(d){ return d.profit || 0; });
@@ -3317,7 +3319,7 @@ var tourSteps = [
   },
   {
     title: 'How your deal score works',
-    body: 'The score (A–D) is based on your profit margin after all costs. A = 20%+ margin (excellent), B = 15%+ (good), C = 10%+ (fair), D = below 10% (pass or negotiate hard). Aim for B or better before going under contract.'
+    body: 'The score (A to F) is based on your profit margin after all costs. A = 20%+ margin (excellent), B = 15%+ (good), C = 10%+ (fair), D = 5%+ (thin), F = below 5% or a loss (pass or negotiate hard). Aim for B or better before going under contract.'
   }
 ];
 

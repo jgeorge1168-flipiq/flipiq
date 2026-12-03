@@ -213,7 +213,7 @@ function computeDeal(params) {
   d.roi         = d.profit / d.cashIn * 100;
   d.aroi        = d.months > 0 ? (d.roi / d.months * 12) : 0;
   d.mao         = d.arv * 0.7 - d.rehab;
-  d.score       = d.margin >= 20 ? 'A' : d.margin >= 15 ? 'B' : d.margin >= 10 ? 'C' : 'D';
+  d.score       = d.margin >= 20 ? 'A' : d.margin >= 15 ? 'B' : d.margin >= 10 ? 'C' : d.margin >= 5 ? 'D' : 'F';
   return d;
 }
 
@@ -257,12 +257,13 @@ function render() {
   el('d-sub').textContent = (when ? 'Shared ' + when + '. ' : '') + 'Figures entered by the person who shared this page.';
 
   var styles = { A: ['#ecfdf5', '#047857', 'Excellent deal'], B: ['#eff6ff', '#1d4ed8', 'Good deal'],
-                 C: ['#fffbeb', '#b45309', 'Fair deal'], D: ['#fef2f2', '#b91c1c', 'Poor deal'] };
+                 C: ['#fffbeb', '#b45309', 'Fair deal'], D: ['#ffedd5', '#c2410c', 'Thin deal'],
+                 F: ['#fef2f2', '#b91c1c', d.profit < 0 ? 'Losing deal' : 'Poor deal'] };
   var s = styles[d.score];
   var badge = el('d-badge');
   badge.textContent = d.score; badge.style.background = s[0]; badge.style.color = s[1];
   el('d-score-title').textContent = 'Deal score ' + d.score + ': ' + s[2];
-  el('d-score-desc').textContent = 'Profit is ' + pct(d.margin) + ' of the after-repair value. A is 20% or more, B 15%, C 10%, D below 10%.';
+  el('d-score-desc').textContent = 'Profit is ' + pct(d.margin) + ' of the after-repair value. A is 20% or more, B 15%, C 10%, D 5%, F below 5%.';
 
   var pc = d.profit >= 0 ? '#059669' : '#dc2626';
   el('d-profit').textContent = money(d.profit); el('d-profit').style.color = pc;

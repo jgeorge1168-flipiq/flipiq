@@ -75,11 +75,11 @@ def cite(k): return '<a href="%s" target="_blank" rel="noopener nofollow">%s</a>
 
 CSS = """
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --bg: #0f172a; --surface: #1e293b; --border: #334155; --text: #f1f5f9; --muted: #94a3b8; --accent: #2563eb; --accent-light: #3b82f6; --green: #059669; }
+    :root { --bg: #ffffff; --surface: #f8fafc; --border: #e2e8f0; --text: #0f172a; --muted: #475569; --accent: #1e3a5f; --accent-light: #1d4ed8; --green: #047857; }
     body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
     a { color: var(--accent-light); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    nav { background: #0f172a; border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 50; }
+    nav { background: #ffffff; border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 50; }
     .nav-logo { font-size: 1.2rem; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
     .nav-logo span { color: var(--accent-light); }
     .nav-links { display: flex; gap: 24px; align-items: center; }
@@ -91,22 +91,22 @@ CSS = """
     .hero { max-width: 800px; margin: 0 auto; padding: 56px 24px 24px; }
     .hero-badge { display: inline-block; background: rgba(37,99,235,0.15); color: var(--accent-light); border: 1px solid rgba(37,99,235,0.3); border-radius: 20px; padding: 4px 14px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 18px; }
     .hero h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); font-weight: 800; line-height: 1.15; letter-spacing: -1px; margin-bottom: 14px; }
-    .hero p.lede { font-size: 1.08rem; color: #cbd5e1; }
+    .hero p.lede { font-size: 1.08rem; color: #334155; }
     .hero p.meta { font-size: 0.82rem; color: var(--muted); margin-top: 14px; }
     .content { max-width: 800px; margin: 0 auto; padding: 0 24px 64px; }
     .content h2 { font-size: 1.45rem; font-weight: 700; margin: 40px 0 14px; letter-spacing: -0.3px; }
     .content h3 { font-size: 1.08rem; font-weight: 700; margin: 26px 0 10px; color: var(--accent-light); }
-    .content p, .content li { color: #cbd5e1; font-size: 0.975rem; }
+    .content p, .content li { color: #334155; font-size: 0.975rem; }
     .content p { margin-bottom: 14px; }
     .content ul, .content ol { margin: 0 0 14px 22px; }
     .content li { margin-bottom: 6px; }
     .answer { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 8px; padding: 18px 20px; margin: 8px 0 8px; }
     .answer p { margin: 0; color: var(--text); font-size: 1rem; }
-    .formula-box { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 16px 20px; margin: 16px 0; font-family: monospace; font-size: 0.9rem; color: #7dd3fc; line-height: 1.8; overflow-x: auto; }
+    .formula-box { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 16px 20px; margin: 16px 0; font-family: monospace; font-size: 0.9rem; color: #1e3a5f; line-height: 1.8; overflow-x: auto; }
     .table-wrap { overflow-x: auto; margin: 16px 0; }
     .example-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     .example-table th { text-align: left; padding: 10px 14px; background: var(--surface); color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1px solid var(--border); }
-    .example-table td { padding: 10px 14px; border-bottom: 1px solid rgba(51,65,85,0.5); color: #cbd5e1; }
+    .example-table td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #334155; }
     .example-table td.num, .example-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .example-table tr.total td { font-weight: 700; color: var(--text); border-top: 1px solid var(--border); }
     .calc-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 20px 0; }
@@ -114,19 +114,19 @@ CSS = """
     .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0; }
     .form-group { display: flex; flex-direction: column; gap: 6px; }
     .form-group label { font-size: 0.74rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .form-group input, .form-group select { background: #0f172a; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; color: var(--text); font-size: 0.95rem; font-family: inherit; outline: none; width: 100%; }
+    .form-group input, .form-group select { background: #ffffff; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; color: var(--text); font-size: 0.95rem; font-family: inherit; outline: none; width: 100%; }
     .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
     .calc-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
-    .tile { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
     .tile .k { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
     .tile .v { font-size: 1.35rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .tile .v.good { color: #34d399; } .tile .v.bad { color: #f87171; }
+    .tile .v.good { color: #047857; } .tile .v.bad { color: #b91c1c; }
     .cta { display: inline-block; background: var(--accent); color: #fff; padding: 12px 22px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; margin-top: 16px; }
     .cta:hover { background: var(--accent-light); text-decoration: none; }
     .faq-item { border-bottom: 1px solid var(--border); padding: 18px 0; }
     .faq-item:last-child { border-bottom: none; }
     .faq-q { font-weight: 700; margin-bottom: 8px; font-size: 0.975rem; color: var(--text); }
-    .faq-a { color: #cbd5e1; font-size: 0.93rem; }
+    .faq-a { color: #334155; font-size: 0.93rem; }
     .sources { font-size: 0.85rem; }
     .sources li { font-size: 0.85rem; color: var(--muted); }
     .related { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
