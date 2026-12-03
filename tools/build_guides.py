@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the three guide pages for reflipiq.com. Usage: guides.py <repo dir>"""
+"""Generate the guide pages for reflipiq.com. Usage: guides.py <repo dir>"""
 import json, sys, os
 
 REPO = sys.argv[1]
@@ -145,6 +145,7 @@ GUIDES = [
     ('cost-to-flip-a-house', 'Cost to flip a house', 'Every cost category, with a worked budget'),
     ('hard-money-loan-payments', 'Hard money loan payments', 'How to work out the monthly payment and total cost'),    ('house-flipping-taxes', 'House flipping taxes', 'How flip profits are taxed, with an estimate'),
     ('how-to-calculate-arv', 'How to calculate ARV', 'Pick comps and work out after-repair value'),
+    ('fix-and-flip-loans', 'How fix and flip loans work', 'Loan-to-cost, rehab draws, rates and points'),
 ]
 CALCS = [
     ('house-flipping-profit-calculator', 'Profit calculator', 'Net profit and ROI on one deal'),
@@ -154,14 +155,16 @@ CALCS = [
     ('arv-calculator', 'ARV calculator', 'After-repair value from your comps'),
 ]
 
-def page(slug, title, desc, badge, h1, lede, body, faqs, sources, script, related_calcs):
+def page(slug, title, desc, badge, h1, lede, body, faqs, sources, script, related_calcs, updated=None):
+    # updated: (ISO date, written date) for a page added or revised after the others; defaults to TODAY
+    today_iso, today_txt = updated or (TODAY_ISO, TODAY_TXT)
     url = 'https://reflipiq.com/' + slug
     faq_html = ''.join('<div class="faq-item"><div class="faq-q">%s</div><div class="faq-a">%s</div></div>' % (q, a) for q, a in faqs)
     import re
     strip = lambda s: re.sub(r'<[^>]+>', '', s)
     ld = [
         {"@context": "https://schema.org", "@type": "Article", "headline": h1, "description": desc,
-         "datePublished": TODAY_ISO, "dateModified": TODAY_ISO, "mainEntityOfPage": url,
+         "datePublished": today_iso, "dateModified": today_iso, "mainEntityOfPage": url,
          "author": {"@type": "Organization", "name": "FlipIQ", "url": "https://reflipiq.com/"},
          "publisher": {"@type": "Organization", "name": "FlipIQ", "url": "https://reflipiq.com/"}},
         {"@context": "https://schema.org", "@type": "FAQPage",
@@ -254,7 +257,7 @@ function usd(n) { return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocale
 </body>
 </html>
 """ % dict(title=title, desc=desc, url=url, h1=h1, lede=lede, badge=badge, body=body, faq=faq_html,
-           rel=rel_html, src=src_html, script=script, css=CSS, today=TODAY_TXT, ld=json.dumps(ld))
+           rel=rel_html, src=src_html, script=script, css=CSS, today=today_txt, ld=json.dumps(ld))
 
 def row(label, val, cls=''):
     return '<tr%s><td>%s</td><td class="num">%s</td></tr>' % (' class="%s"' % cls if cls else '', label, val)
@@ -858,6 +861,217 @@ function upd() {
 upd();
 """
 
+# ═════════════ 6. Fix and flip loans ═════════════
+import math
+def usd_u(n): return usd(math.floor(n + 0.5))   # round halves up, as the page calculator's Math.round does
+def grade(margin): return 'A' if margin >= 20 else 'B' if margin >= 15 else 'C' if margin >= 10 else 'D' if margin >= 5 else 'F'
+GRADE_WORD = {'A': 'excellent', 'B': 'good', 'C': 'fair', 'D': 'thin', 'F': 'poor'}
+FL = dict(pp=80, rp=100, cap=75)                 # % of purchase, % of rehab, cap as % of ARV
+FL['adv'] = EX['purchase'] * FL['pp'] / 100      # funded at closing
+FL['hold'] = EX['rehab'] * FL['rp'] / 100        # rehab holdback, released in draws
+FL['loan'] = FL['adv'] + FL['hold']
+FL['cap_amt'] = EX['arv'] * FL['cap'] / 100
+assert FL['loan'] <= FL['cap_amt'] and FL['adv'] == EX['loan']
+FL['cost'] = EX['purchase'] + EX['rehab']
+FL['ltc'] = FL['loan'] / FL['cost'] * 100
+FL['ltarv'] = FL['loan'] / EX['arv'] * 100
+FL['down'] = EX['purchase'] - FL['adv']
+FL['points'] = FL['loan'] * EX['points'] / 100
+FL['pay_start'] = FL['adv'] * EX['rate'] / 100 / 12
+FL['pay_full'] = FL['loan'] * EX['rate'] / 100 / 12
+FL['int_full'] = FL['pay_full'] * EX['months']
+FL['int_drawn'] = (FL['adv'] + FL['hold'] / 2) * EX['rate'] / 100 / 12 * EX['months']
+FL['fin'] = FL['int_full'] + FL['points']
+FL['net'] = EX['arv'] - (FL['cost'] + EX['buy_close'] + FL['points'] + FL['int_full'] + EX['carry'] + EX['sell_cost'])
+FL['margin'] = FL['net'] / EX['arv'] * 100
+FL['cash'] = FL['down'] + (EX['rehab'] - FL['hold']) + EX['buy_close'] + FL['points'] + FL['int_full'] + EX['carry']
+FL['cash_roi'] = FL['net'] / FL['cash'] * 100
+FL['grade'] = grade(FL['margin'])
+EX_MARGIN = EX['net'] / EX['arv'] * 100
+ANALYZE_FL = ('/analyze?src=calc&from=guide-loans&p=%d&v=%d&r-other=%d&m=%d&l=%d&r=%g&cb=%g&cs=%g&t=350&i=250&pts=%g'
+              % (EX['purchase'], EX['arv'], EX['rehab'], EX['months'], FL['loan'], EX['rate'],
+                 EX['buy_close_pct'], EX['sell_pct'], EX['points']))
+SRC['kiavi'] = ('Kiavi, fix-and-flip loan terms as advertised on its own site (checked December 3, 2026)',
+                'https://www.kiavi.com/loans/fix-and-flip')
+SRC['kiavidraw'] = ('Kiavi blog, how the fix-and-flip draw process works (updated October 27, 2026)',
+                    'https://www.kiavi.com/blog/how-fix-and-flip-draw-process-works')
+SRC['rcn'] = ('RCN Capital, Fix and Flip Loans for Brokers: How to Structure Deals Right (April 22, 2026)',
+              'https://rcncapital.com/blog/fix-and-flip-loans-for-brokers-how-to-structure-deals-right')
+body6 = """
+  <div class="answer"><p><strong>Short answer:</strong> a fix and flip loan is a short-term, interest-only loan that funds part of the purchase and, usually, most or all of the rehab. The lender sizes it two ways, as a share of your cost (loan-to-cost) and as a share of the after-repair value, and lends the smaller amount. The purchase portion is funded at closing; the rehab portion is held back and paid out in draws as work is finished. You pay points up front, interest monthly, and the balance when you sell.</p></div>
+
+  <h2>How the loan amount is set</h2>
+  <p>Three numbers decide how much you can borrow:</p>
+  <ul>
+    <li><strong>Share of the purchase price</strong> the lender will fund at closing.</li>
+    <li><strong>Share of the rehab budget</strong> the lender will fund through draws.</li>
+    <li><strong>A cap as a share of after-repair value (ARV)</strong> that the whole loan cannot exceed.</li>
+  </ul>
+  <div class="formula-box">Loan = the smaller of:<br>&nbsp;&nbsp;(Purchase price × purchase %%) + (Rehab budget × rehab %%)<br>&nbsp;&nbsp;ARV × ARV cap %%<br>Loan-to-cost (LTC) = Loan ÷ (Purchase price + Rehab budget)</div>
+  <p>%(rcn)s, a private lender, defines loan-to-cost as the loan amount divided by the overall cost of the project, purchase plus renovation. It describes a typical 2026 structure as <strong>80%% of the purchase price, up to 100%% of rehab costs, with the total loan capped at 70%% to 75%% of ARV</strong>. It also says experience moves the numbers: around 75%% loan-to-cost for a first-time flipper, and up to 90%% of the purchase price for experienced investors.</p>
+  <p>Advertised maximums run higher than that. %(kiavi)s advertises up to 100%% of the purchase price and 100%% of rehab cost, capped at 80%% of ARV, on loans from $100,000 to $5 million. %(newsilver)s puts a standard first-position fix-and-flip loan at 65%% to 75%% of value. Treat a lender's headline figure as a ceiling, not as what you will be offered.</p>
+  <p>The ARV cap matters most on deals bought close to their finished value. If the cap is the smaller number, the lender trims the loan and you bring the difference in cash. That is also why your ARV has to hold up: the lender will check it against its own valuation. See <a href="/how-to-calculate-arv">how to calculate ARV</a>.</p>
+
+  <h2>The rehab holdback and draws</h2>
+  <p>The rehab money is not handed over at closing. It sits in a holdback and is released in stages. The %(kiavidraw)s describes the usual sequence:</p>
+  <ol>
+    <li>You finish a phase of the work, and generally pay for it. Each draw is a reimbursement, not an advance.</li>
+    <li>You submit a draw request.</li>
+    <li>The work is inspected, by a third-party inspector or, on some loans, from photos you submit.</li>
+    <li>The lender's draw team reviews the inspection.</li>
+    <li>The funds are wired to you, less a per-draw processing fee.</li>
+  </ol>
+  <p>Three details from the same article are worth planning around. Most lenders release no more than 90%% of the holdback before the final draw and keep the last 10%% until the project is complete. Your monthly interest payments typically have to be current before a draw is paid. And a cap on the number of draws is common, often 20 per project.</p>
+  <p>The practical consequence: even with 100%% of the rehab financed, you need working cash to pay contractors for the first phase and to cover the gap before each draw arrives. Kiavi's article calls a contingency of 10%% to 20%% of the renovation budget a widely used practice.</p>
+
+  <h2>Rates, points and terms in 2026</h2>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Term</th><th>What the sources report</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Interest rate</strong></td><td>10%% to 12%% on a standard first-position fix-and-flip loan; 8.5%% to 10.5%% for a strong borrower on a low-risk deal (New Silver, August 2026). Kiavi advertises rates "as low as 8.25%%".</td></tr>
+      <tr><td><strong>Points</strong></td><td>1.5 to 2.5 points on a standard fix-and-flip loan; 1.5 to 3 across hard money loans generally (New Silver). One point is 1%% of the loan amount, paid at closing.</td></tr>
+      <tr><td><strong>Length</strong></td><td>Standard agreements last 6 to 18 months and may require only interest payments during that time (RCN Capital). Kiavi offers 12, 18 and 24-month terms.</td></tr>
+      <tr><td><strong>Speed</strong></td><td>Closings in as little as 5 to 10 business days (New Silver); in as few as 7 days (Kiavi).</td></tr>
+    </tbody>
+  </table></div>
+  <p>These are ranges to compare quotes against, not offers. Your rate depends on your experience, credit, the leverage you ask for and the property. For the payment arithmetic on its own, see <a href="/hard-money-loan-payments">how to calculate hard money loan payments</a>.</p>
+
+  <h2>Worked example</h2>
+  <p>An illustration, using the same deal as our other guides: buy at %(purchase)s, spend %(rehab)s on rehab, sell at %(arv)s after %(months)s months. The loan funds %(pp)s%% of the purchase and %(rp)s%% of the rehab, capped at %(cap)s%% of ARV, at %(rate)s%% with %(pts)s points.</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Step</th><th>Working</th><th class="num">Result</th></tr></thead>
+    <tbody>
+      <tr><td>Funded at closing</td><td>%(purchase)s × %(pp)s%%</td><td class="num">%(adv)s</td></tr>
+      <tr><td>Rehab holdback</td><td>%(rehab)s × %(rp)s%%</td><td class="num">%(hold)s</td></tr>
+      <tr class="total"><td>Total loan</td><td>%(adv)s + %(hold)s</td><td class="num">%(loan)s</td></tr>
+      <tr><td>ARV cap check</td><td>%(arv)s × %(cap)s%% = %(capamt)s, above the loan, so no trim</td><td class="num">OK</td></tr>
+      <tr><td>Loan-to-cost</td><td>%(loan)s ÷ %(cost)s</td><td class="num">%(ltc)s</td></tr>
+      <tr><td>Loan-to-ARV</td><td>%(loan)s ÷ %(arv)s</td><td class="num">%(ltarv)s</td></tr>
+      <tr><td>Down payment</td><td>%(purchase)s − %(adv)s</td><td class="num">%(down)s</td></tr>
+      <tr><td>Points at closing</td><td>%(loan)s × %(pts)s%%</td><td class="num">%(points)s</td></tr>
+      <tr><td>Monthly interest, before any draw</td><td>%(adv)s × %(rate)s%% ÷ 12</td><td class="num">%(paystart)s</td></tr>
+      <tr><td>Monthly interest, fully drawn</td><td>%(loan)s × %(rate)s%% ÷ 12</td><td class="num">%(payfull)s</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Interest: full balance or only what you have drawn</h3>
+  <p>Lenders charge interest on the holdback in one of two ways, and none of the lender pages cited here says which it uses, so ask. Charged on the full %(loan)s from day one, interest over %(months)s months is <strong>%(intfull)s</strong>. Charged only on what has been drawn, and assuming the draws are spread evenly so that half the holdback is outstanding on average, it is about <strong>%(intdrawn)s</strong>.</p>
+  <p>With interest on the full balance, the deal nets <strong>%(net)s</strong>, which is %(margin)s of ARV. FlipIQ's analyzer grades that %(grade)s (%(gradeword)s): profitable on paper, with little room for a rehab overrun or a slow sale. The analyzer charges interest on the full loan amount for the whole hold, so it shows the same figure.</p>
+  <a class="cta" href="%(analyze)s">Open this deal in the analyzer →</a>
+
+  <div class="calc-card">
+    <h3>Fix and flip loan calculator</h3>
+    <div class="calc-grid">
+      <div class="form-group"><label for="l-purchase">Purchase price ($)</label><input id="l-purchase" type="number" inputmode="decimal" value="%(purchase_raw)s" /></div>
+      <div class="form-group"><label for="l-rehab">Rehab budget ($)</label><input id="l-rehab" type="number" inputmode="decimal" value="%(rehab_raw)s" /></div>
+      <div class="form-group"><label for="l-arv">After-repair value ($)</label><input id="l-arv" type="number" inputmode="decimal" value="%(arv_raw)s" /></div>
+      <div class="form-group"><label for="l-pp">Purchase financed (%%)</label><input id="l-pp" type="number" inputmode="decimal" value="%(pp)s" /></div>
+      <div class="form-group"><label for="l-rp">Rehab financed (%%)</label><input id="l-rp" type="number" inputmode="decimal" value="%(rp)s" /></div>
+      <div class="form-group"><label for="l-cap">ARV cap (%%)</label><input id="l-cap" type="number" inputmode="decimal" value="%(cap)s" /></div>
+      <div class="form-group"><label for="l-rate">Annual rate (%%)</label><input id="l-rate" type="number" inputmode="decimal" step="0.25" value="%(rate)s" /></div>
+      <div class="form-group"><label for="l-points">Points (%%)</label><input id="l-points" type="number" inputmode="decimal" step="0.25" value="%(pts)s" /></div>
+      <div class="form-group"><label for="l-months">Months held</label><input id="l-months" type="number" inputmode="decimal" value="%(months)s" /></div>
+      <div class="form-group"><label for="l-method">Interest charged on</label><select id="l-method"><option value="full" selected>Full loan from day one</option><option value="drawn">Only what is drawn</option></select></div>
+    </div>
+    <div class="calc-out">
+      <div class="tile"><div class="k">Total loan</div><div class="v" id="l-loan"></div></div>
+      <div class="tile"><div class="k">Loan-to-cost</div><div class="v" id="l-ltc"></div></div>
+      <div class="tile"><div class="k">Loan-to-ARV</div><div class="v" id="l-ltarv"></div></div>
+      <div class="tile"><div class="k">Down payment</div><div class="v" id="l-down"></div></div>
+      <div class="tile"><div class="k">Points</div><div class="v" id="l-pts"></div></div>
+      <div class="tile"><div class="k">Monthly interest, fully drawn</div><div class="v" id="l-pay"></div></div>
+      <div class="tile"><div class="k">Interest over the hold</div><div class="v" id="l-int"></div></div>
+      <div class="tile"><div class="k">Total financing cost</div><div class="v" id="l-tot"></div></div>
+    </div>
+    <p class="note" id="l-note" style="margin-top:12px"></p>
+    <p class="note">"Only what is drawn" assumes even draws, so half the holdback is outstanding on average. Down payment excludes closing costs and any rehab the loan does not cover. The <a href="/hard-money-loan-calculator">hard money loan calculator</a> adds taxes and insurance.</p>
+  </div>
+
+  <h2>Financing the rehab: less cash in, less profit out</h2>
+  <p>Here is the same illustrative deal with two loans at the same rate and points. One funds %(pp)s%% of the purchase only, as in our <a href="/cost-to-flip-a-house">cost guide</a>. The other also funds the rehab, with interest on the full balance.</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th></th><th class="num">Purchase only</th><th class="num">Purchase + rehab</th></tr></thead>
+    <tbody>
+      %(cmprows)s
+    </tbody>
+  </table></div>
+  <p>Borrowing the rehab costs %(extra)s more in interest and points, and it cuts the cash you need by %(saved)s. The return on your cash goes up while the profit, and the margin for error, go down. The cash figure for the second loan still does not include the working cash needed to pay for each phase before its draw arrives.</p>
+
+  <h2>What to ask every lender</h2>
+  <ul>
+    <li><strong>How is the loan sized?</strong> Share of purchase, share of rehab, and the ARV cap, and whose ARV is used.</li>
+    <li><strong>Is interest charged on the full loan or only on drawn funds?</strong></li>
+    <li><strong>How do draws work?</strong> Fee per draw, who inspects, how much is held until completion, and how long funds take to arrive.</li>
+    <li><strong>What does it cost if the project runs long?</strong> Extension fees, and any minimum interest if you pay off early.</li>
+    <li><strong>What other fees are there</strong> besides points: processing, underwriting, documents, valuation?</li>
+    <li><strong>What cash reserves do you need to show?</strong> RCN Capital advises borrowers to keep at least six months of carrying costs on hand.</li>
+  </ul>
+  <p>Loan terms vary by lender, borrower and deal. Get the terms in writing, and have an attorney or another qualified professional review the loan documents before you sign.</p>
+
+  <h2>Showing a lender your numbers</h2>
+  <p>A lender wants the purchase price, rehab budget, ARV, timeline and projected profit in one place. FlipIQ's analyzer works those out from your inputs for free, and FlipIQ Pro turns a deal into a lender-ready PDF report. The <a href="/for-lenders">page for lenders</a> explains what the report shows and what FlipIQ does and does not verify. Lenders and brokers who want a flip calculator on their own site can <a href="/embed">embed FlipIQ's</a>. FlipIQ is not a lender or a broker and has no affiliation with the lenders cited on this page.</p>
+""" % dict(
+    rcn=cite('rcn'), kiavi=cite('kiavi'), kiavidraw=cite('kiavidraw'), newsilver=cite('newsilver'),
+    purchase=usd(EX['purchase']), rehab=usd(EX['rehab']), arv=usd(EX['arv']), months=EX['months'],
+    purchase_raw=EX['purchase'], rehab_raw=EX['rehab'], arv_raw=EX['arv'],
+    pp=FL['pp'], rp=FL['rp'], cap=FL['cap'], rate='%g' % EX['rate'], pts='%g' % EX['points'],
+    adv=usd_u(FL['adv']), hold=usd_u(FL['hold']), loan=usd_u(FL['loan']), capamt=usd_u(FL['cap_amt']),
+    cost=usd(FL['cost']), ltc=pct(FL['ltc']), ltarv=pct(FL['ltarv']), down=usd_u(FL['down']),
+    points=usd_u(FL['points']), paystart=usd_u(FL['pay_start']), payfull=usd_u(FL['pay_full']),
+    intfull=usd_u(FL['int_full']), intdrawn=usd_u(FL['int_drawn']),
+    net=usd_u(FL['net']), margin=pct(FL['margin']), grade=FL['grade'], gradeword=GRADE_WORD[FL['grade']],
+    analyze=ANALYZE_FL,
+    cmprows=''.join('<tr%s><td>%s</td><td class="num">%s</td><td class="num">%s</td></tr>' % (
+        ' class="total"' if tot else '', lab, a, b) for lab, a, b, tot in [
+        ('Loan amount', usd(EX['loan']), usd_u(FL['loan']), 0),
+        ('Loan-to-cost', pct(EX['loan'] / FL['cost'] * 100), pct(FL['ltc']), 0),
+        ('Down payment', usd(EX['down']), usd_u(FL['down']), 0),
+        ('Rehab paid from your own cash', usd(EX['rehab']), usd_u(EX['rehab'] - FL['hold']), 0),
+        ('Points', usd(EX['points_cost']), usd_u(FL['points']), 0),
+        ('Interest over %d months' % EX['months'], usd(EX['interest']), usd_u(FL['int_full']), 0),
+        ('Cash needed, including closing, interest and holding costs', usd(EX['cash_in']), usd_u(FL['cash']), 0),
+        ('Net profit', usd(EX['net']), usd_u(FL['net']), 1),
+        ('Profit as a share of ARV (FlipIQ grade)', '%s (%s)' % (pct(EX_MARGIN), grade(EX_MARGIN)), '%s (%s)' % (pct(FL['margin']), FL['grade']), 0),
+        ('Return on cash needed', pct(EX['cash_roi']), pct(FL['cash_roi']), 0),
+    ]),
+    extra=usd_u(FL['fin'] - EX['finance_total']), saved=usd_u(EX['cash_in'] - FL['cash']),
+)
+faqs6 = [
+    ('What is a fix and flip loan?',
+     'A short-term, interest-only loan for buying and renovating a property to resell. It funds part of the purchase at closing and usually part or all of the rehab through draws, and it is repaid in full when the property sells. RCN Capital says standard agreements last 6 to 18 months.'),
+    ('How much do you have to put down on a fix and flip loan?',
+     'It depends on the share of the purchase the lender funds. RCN Capital describes 80%% of the purchase price as a typical 2026 structure, which leaves 20%% down plus closing costs and points. In the example on this page that is a %s down payment on a %s purchase.' % (usd_u(FL['down']), usd(EX['purchase']))),
+    ('What is loan-to-cost on a fix and flip loan?',
+     'Loan-to-cost is the loan amount divided by the total project cost, purchase price plus rehab budget. In the example on this page a %s loan against %s of cost is %s loan-to-cost.' % (usd_u(FL['loan']), usd(FL['cost']), pct(FL['ltc']))),
+    ('How do rehab draws work?',
+     'The rehab part of the loan is held back at closing. After you complete a phase of work, you request a draw, the work is inspected, and the lender reimburses you, less a per-draw fee. Kiavi says most lenders keep the last 10% of the holdback until the project is complete.'),
+    ('What are fix and flip loan rates in 2026?',
+     'New Silver reported in August 2026 that a standard first-position fix-and-flip loan runs 10% to 12% with 1.5 to 2.5 points, and 8.5% to 10.5% for strong borrowers on low-risk deals. Your own quote depends on experience, credit, leverage and the property.'),
+    ('Can you get 100% financing on a fix and flip?',
+     'Some lenders advertise it. Kiavi advertises up to 100% of the purchase price and 100% of rehab cost, capped at 80% of after-repair value. An advertised maximum is a ceiling, not what every borrower is offered. The ARV cap can reduce the loan, and you still pay closing costs, points, interest and holding costs in cash.'),
+]
+script6 = """
+function upd() {
+  var p = num('l-purchase'), rh = num('l-rehab'), arv = num('l-arv'), r = num('l-rate') / 100 / 12, m = num('l-months');
+  var hold = rh * num('l-rp') / 100, loan = p * num('l-pp') / 100 + hold, cap = arv * num('l-cap') / 100, capped = cap > 0 && loan > cap;
+  if (capped) loan = cap;
+  hold = Math.min(hold, loan);
+  var adv = loan - hold, pts = loan * num('l-points') / 100;
+  var interest = ($('l-method').value === 'drawn' ? adv + hold / 2 : loan) * r * m;
+  $('l-loan').textContent = usd(loan);
+  $('l-ltc').textContent = (p + rh) > 0 ? (loan / (p + rh) * 100).toFixed(1) + '%' : '—';
+  $('l-ltarv').textContent = arv > 0 ? (loan / arv * 100).toFixed(1) + '%' : '—';
+  $('l-down').textContent = usd(p - adv);
+  $('l-pts').textContent = usd(pts);
+  $('l-pay').textContent = usd(loan * r);
+  $('l-int').textContent = usd(interest);
+  $('l-tot').textContent = usd(interest + pts);
+  $('l-note').textContent = capped ? 'The ARV cap is the smaller number here, so the loan is trimmed to ' + usd(cap) + ' and the difference comes from your cash.' : '';
+}
+['l-purchase','l-rehab','l-arv','l-pp','l-rp','l-cap','l-rate','l-points','l-months','l-method'].forEach(function(id){ $(id).addEventListener('input', upd); $(id).addEventListener('change', upd); });
+upd();
+"""
+
 PAGES = [
     dict(slug='how-much-do-house-flippers-make',
          title='How Much Do House Flippers Make? Average Profit Per Flip (2026) | FlipIQ',
@@ -894,6 +1108,14 @@ PAGES = [
          lede='How to pick comparable sales, turn them into a value for your property, and check the number before it sets your offer.',
          body=body5, faqs=faqs5, sources=['fannie'], script=script5,
          related_calcs=['arv-calculator', '70-rule-calculator']),
+    dict(slug='fix-and-flip-loans',
+         title='How Fix and Flip Loans Work: Loan-to-Cost, Draws, Rates (2026) | FlipIQ',
+         desc='How fix and flip loans work: how lenders size the loan from cost and ARV, rehab holdbacks and draws, 2026 rates and points, a worked example and a loan calculator.',
+         badge='Guide · Financing', h1='How Fix and Flip Loans Work',
+         lede='How lenders size the loan, how the rehab money reaches you, what it costs in 2026, and one deal worked through with a calculator.',
+         body=body6, faqs=faqs6, sources=['rcn', 'kiavi', 'kiavidraw', 'newsilver'], script=script6,
+         related_calcs=['hard-money-loan-calculator', 'house-flipping-profit-calculator'],
+         updated=('2026-12-03', 'December 3, 2026')),
 ]
 for p in PAGES:
     html = page(**p)

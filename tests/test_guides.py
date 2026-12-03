@@ -3,7 +3,7 @@ import sys, os, re, json, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
-GUIDES = ['how-much-do-house-flippers-make', 'cost-to-flip-a-house', 'hard-money-loan-payments', 'house-flipping-taxes', 'how-to-calculate-arv']
+GUIDES = ['how-much-do-house-flippers-make', 'cost-to-flip-a-house', 'hard-money-loan-payments', 'house-flipping-taxes', 'how-to-calculate-arv', 'fix-and-flip-loans']
 results = []
 def check(name, cond, extra=''):
     results.append(bool(cond)); print(('PASS ' if cond else 'FAIL ') + name, extra)
@@ -94,6 +94,34 @@ with sync_playwright() as pw:
     check('ARV guide 70% rule figure', '= $158,910' in pg.inner_text('main'))
     href = pg.get_attribute('a.cta', 'href'); pg.goto(base + href); pg.wait_for_timeout(900)
     check('ARV guide link loads ARV and rehab into analyzer', pg.input_value('#f-arv') == '291300' and pg.input_value('#r-other') == '45000')
+
+    # Fix and flip loans guide: calculator matches the worked example, and the analyzer agrees
+    pg.goto(base + '/fix-and-flip-loans')
+    main = pg.inner_text('main')
+    tiles = lambda: {k: pg.inner_text('#l-' + k) for k in ('loan', 'ltc', 'ltarv', 'down', 'pts', 'pay', 'int', 'tot')}
+    t = tiles()
+    check('loans guide calc: example loan', t == {'loan': '$189,000', 'ltc': '84.0%', 'ltarv': '65.2%', 'down': '$36,000', 'pts': '$3,780', 'pay': '$1,733', 'int': '$10,395', 'tot': '$14,175'}, t)
+    check('loans guide text matches calc', all(x in main for x in ('$144,000 + $45,000', '$189,000 ÷ $225,000', '84.0%', '65.2%', '$3,780', '$1,733', 'interest over 6 months is $10,395')))
+    pg.select_option('#l-method', 'drawn')
+    check('loans guide calc: interest only on drawn funds', pg.inner_text('#l-int') == '$9,158' and 'about $9,158' in main, pg.inner_text('#l-int'))
+    pg.select_option('#l-method', 'full'); pg.fill('#l-pp', '100')
+    t = tiles()
+    check('loans guide calc: ARV cap trims the loan', t['loan'] == '$217,500' and t['down'] == '$7,500' and t['ltarv'] == '75.0%' and '$217,500' in pg.inner_text('#l-note'), t)
+    pg.fill('#l-pp', '80'); pg.fill('#l-rp', '0')
+    t = tiles()
+    check('loans guide calc: purchase-only loan equals the shared example', t['loan'] == '$144,000' and t['int'] == '$7,920' and t['tot'] == '$10,800' and pg.inner_text('#l-note') == '', t)
+    check('loans guide comparison table', '<td>Net profit</td><td class="num">$25,800</td><td class="num">$22,425</td>' in pg.content() and '<td class="num">$99,900</td><td class="num">$58,275</td>' in pg.content())
+    check('loans guide carries the advice caveats', 'qualified professional' in main and 'not financial, tax or legal advice' in main and 'not a lender' in main)
+    check('loans guide links to lender pages and related guides', all(pg.locator('main a[href="%s"]' % h).count() >= 1 for h in ('/for-lenders', '/embed', '/hard-money-loan-payments', '/hard-money-loan-calculator', '/how-to-calculate-arv')))
+    check('loans guide lists four sources', pg.locator('.sources li').count() == 4)
+    href = pg.get_attribute('a.cta', 'href'); pg.goto(base + href); pg.wait_for_timeout(900)
+    check('loans guide link loads the financed-rehab loan into the analyzer', pg.input_value('#f-loan') == '189000' and pg.input_value('#f-points') == '2' and pg.input_value('#r-other') == '45000')
+    check('analyzer shows the same net profit as the loans guide ($22,425)', pg.inner_text('#m-profit') == '$22,425', pg.inner_text('#m-profit'))
+    check('analyzer gives the grade the loans guide states (D)', pg.inner_text('#score-badge') == 'D' and 'grades that D (thin)' in main, pg.inner_text('#score-badge'))
+    pg.goto(base + '/hard-money-loan-calculator')
+    check('hard money calculator links to the loans guide', pg.locator('a[href="/fix-and-flip-loans"]').count() >= 2)
+    pg.goto(base + '/')
+    check('home page has a tile for the loans guide', pg.locator('#guides .tiles a[href="/fix-and-flip-loans"]').count() == 1)
 
     # The "open this deal" link loads the example into the analyzer
     pg.goto(base + '/cost-to-flip-a-house')
