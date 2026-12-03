@@ -143,7 +143,7 @@ with sync_playwright() as pw:
     check('share link carries the points', 'pts=2' in link, link[-80:])
     if 'pts=2' in link:
         ctx2, pg2, errs2 = newpage(); pg2.goto(B+'/robots.txt'); pg2.evaluate("localStorage.setItem('flipiq_pro','1');localStorage.setItem('flipiq_tour_seen','1')")
-        pg2.goto(link.replace(link.split('/analyze')[0], B)); pg2.wait_for_timeout(900)
+        pg2.goto(B + '/analyze?' + link.split('?',1)[1]); pg2.wait_for_timeout(900)
         check('shared link restores the points', pg2.input_value('#f-points') == '2' and round(pg2.evaluate("lastCalc.points")) == 2880)
         ctx2.close()
     pg.fill('#f-points', '0'); pg.wait_for_timeout(200)

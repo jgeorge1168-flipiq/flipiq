@@ -42,3 +42,13 @@ Both Stripe payment links carry a 7-day trial (`subscription_data.trial_period_d
 subscription counts as Pro in `api/_pro.js` and `api/verify-session.js`. Every checkout button must sit
 next to the trial terms (card required, charged when the trial ends unless cancelled); `tests/test_core.py`
 checks that.
+
+    python3 tests/test_dealpage.py .  # shareable deal page: numbers match the analyzer, custom rehab lines, bad links, phone layout
+
+## Shareable deal page
+
+"Share this deal" copies a link to `/deal`, a read-only summary anyone can open without using a free
+analysis. The deal travels in the link (same parameters the analyzer reads, plus `cx` for custom rehab
+lines and `d` for the date); nothing is stored. `deal.html` repeats the analyzer's flip maths, and
+`test_dealpage.py` checks the two agree on several deals, so change them together. The page is
+`noindex` and is not in the sitemap. Older `/analyze?...` share links still open in the analyzer.

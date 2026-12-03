@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deal summary | FlipIQ</title>
+  <meta name="description" content="A fix-and-flip deal summary shared from FlipIQ: profit, return, costs and deal score." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="origin" />
+  <meta property="og:title" content="Fix &amp; flip deal summary" />
+  <meta property="og:description" content="Profit, return on cash, costs and deal score for a fix-and-flip deal, shared from FlipIQ." />
+  <meta property="og:site_name" content="FlipIQ" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7TY5V5RCS9"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    // The deal's numbers and address live in the query string; keep them out of analytics.
+    gtag('config', 'G-7TY5V5RCS9', { page_location: location.origin + location.pathname, page_title: 'Deal summary' });
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; color: #1e293b; background: #f1f5f9; line-height: 1.55; font-size: 15px; }
+    nav { background: #1e3a5f; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    nav a.brand { color: #fff; text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -0.3px; }
+    nav a.nav-cta { color: #1e3a5f; background: #fff; text-decoration: none; font-weight: 600; font-size: 13px; padding: 8px 14px; border-radius: 8px; white-space: nowrap; }
+    main { max-width: 860px; margin: 0 auto; padding: 28px 16px 40px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 28px; }
+    .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #2563eb; }
+    h1 { font-size: 1.6rem; letter-spacing: -0.4px; color: #1e3a5f; margin: 4px 0 4px; overflow-wrap: anywhere; }
+    .sub { color: #64748b; font-size: 13px; }
+    .score { display: flex; align-items: center; gap: 14px; margin: 22px 0 18px; padding: 14px 16px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; }
+    .badge { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; flex: none; }
+    .score-title { font-weight: 600; color: #1e3a5f; }
+    .score-desc { font-size: 13px; color: #64748b; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 22px; }
+    .metric { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+    .metric .label { font-size: 12px; color: #64748b; }
+    .metric .value { font-size: 1.3rem; font-weight: 700; margin-top: 2px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; font-weight: 600; margin-bottom: 8px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    .row span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .row.total { font-weight: 600; border-bottom: none; border-top: 1px solid #cbd5e1; }
+    .block { margin-top: 22px; }
+    .note { margin-top: 22px; font-size: 12.5px; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; }
+    .cta { margin-top: 18px; background: #1e3a5f; color: #fff; border-radius: 14px; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .cta h3 { font-size: 1.1rem; margin-bottom: 2px; }
+    .cta p { font-size: 13.5px; opacity: 0.85; }
+    .cta-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { display: inline-block; text-decoration: none; font-weight: 600; font-size: 14px; padding: 11px 16px; border-radius: 9px; white-space: nowrap; }
+    .btn.primary { background: #fff; color: #1e3a5f; }
+    .btn.ghost { color: #fff; border: 1px solid rgba(255,255,255,0.45); }
+    footer { text-align: center; font-size: 12.5px; color: #64748b; padding: 22px 16px 36px; }
+    footer a { color: #64748b; margin: 0 6px; }
+    .empty { text-align: center; padding: 36px 12px; }
+    .empty p { color: #64748b; margin: 8px 0 18px; }
+    .empty .btn { background: #1e3a5f; color: #fff; }
+    @media (max-width: 680px) {
+      .card { padding: 20px 16px; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .cols { grid-template-columns: 1fr; }
+      .cta { padding: 20px 16px; }
+      h1 { font-size: 1.3rem; }
+    }
+    @media print {
+      body { background: #fff; }
+      nav a.nav-cta, .cta-btns { display: none; }
+      .card { border: none; padding: 0; }
+      .cta { background: #fff; color: #1e293b; border: 1px solid #e2e8f0; }
+    }
+  </style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/">FlipIQ</a>
+  <a class="nav-cta" id="nav-cta" href="/analyze">Analyze your own deal</a>
+</nav>
+<main>
+  <div class="card" id="deal-card" style="display:none;">
+    <div class="eyebrow">Fix &amp; flip deal summary</div>
+    <h1 id="d-title">Deal summary</h1>
+    <div class="sub" id="d-sub"></div>
+
+    <div class="score">
+      <div class="badge" id="d-badge"></div>
+      <div>
+        <div class="score-title" id="d-score-title"></div>
+        <div class="score-desc" id="d-score-desc"></div>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="label">Net profit</div><div class="value" id="d-profit"></div></div>
+      <div class="metric"><div class="label">Profit margin</div><div class="value" id="d-margin"></div></div>
+      <div class="metric"><div class="label">Return on cash</div><div class="value" id="d-roi"></div></div>
+      <div class="metric"><div class="label">Annualized return</div><div class="value" id="d-aroi"></div></div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <h2>The deal</h2>
+        <div id="d-deal"></div>
+      </div>
+      <div>
+        <h2>Where the money goes</h2>
+        <div id="d-costs"></div>
+      </div>
+    </div>
+
+    <div class="block" id="d-rehab-block" style="display:none;">
+      <h2>Rehab budget</h2>
+      <div id="d-rehab"></div>
+    </div>
+
+    <div class="note" id="d-note"></div>
+  </div>
+
+  <div class="card empty" id="deal-empty" style="display:none;">
+    <h1>This link doesn't contain a deal</h1>
+    <p>The link may have been cut off when it was copied. Ask the sender for it again, or run your own numbers.</p>
+    <a class="btn" href="/analyze">Open the deal analyzer</a>
+  </div>
+
+  <div class="cta" id="deal-cta" style="display:none;">
+    <div>
+      <h3>Run your own numbers</h3>
+      <p>FlipIQ works out profit, return, a maximum offer and a deal score in about a minute. Free for 5 deals a month.</p>
+    </div>
+    <div class="cta-btns">
+      <a class="btn primary" id="cta-own" href="/analyze">Analyze a deal free</a>
+      <a class="btn ghost" id="cta-open" href="/analyze">Open this deal in the analyzer</a>
+    </div>
+  </div>
+</main>
+<footer>
+  <div>Made with <a href="/" style="margin:0;">FlipIQ</a>, a fix-and-flip deal analyzer.</div>
+  <div style="margin-top:6px;"><a href="/about">About</a>·<a href="/privacy">Privacy Policy</a>·<a href="/terms">Terms of Service</a></div>
+</footer>
+
+<script>
+// Read-only summary of a deal carried in the link. The maths here mirrors calc() in analyze.html;
+// tests/test_dealpage.py checks the two agree, so change them together.
+var REHAB_IDS = ['r-kitchen','r-bath','r-floor','r-roof','r-hvac','r-elec','r-plumb','r-paint','r-windows','r-other'];
+var REHAB_LABELS = { 'r-kitchen':'Kitchen', 'r-bath':'Bathrooms', 'r-floor':'Flooring', 'r-roof':'Roof', 'r-hvac':'HVAC',
+  'r-elec':'Electrical', 'r-plumb':'Plumbing', 'r-paint':'Paint & Drywall', 'r-windows':'Windows & Doors', 'r-other':'Other' };
+
+function el(id) { return document.getElementById(id); }
+function fmt(n) { return Math.round(Math.abs(n)).toLocaleString('en-US'); }
+function money(n) { return (Math.round(n) < 0 ? '-' : '') + '$' + fmt(n); }
+function pct(n) { return parseFloat(n).toFixed(1) + '%'; }
+function num(params, key) { return parseFloat(params.get(key)) || 0; }
+function trimNum(n) { return String(Math.round(n * 100) / 100); }
+
+function parseCustomItems(raw) {
+  var items = [];
+  (raw || '').split('|').forEach(function(part) {
+    var i = part.lastIndexOf('~');
+    if (i < 0) return;
+    var amount = parseFloat(part.slice(i + 1)) || 0;
+    var label = part.slice(0, i).trim().slice(0, 60) || 'Custom item';
+    if (amount > 0) items.push({ label: label, amount: amount });
+  });
+  return items.slice(0, 20);
+}
+
+function computeDeal(params) {
+  var d = {};
+  d.address  = (params.get('a') || '').trim().slice(0, 140);
+  d.purchase = num(params, 'p');
+  d.arv      = num(params, 'v');
+  d.months   = num(params, 'm') || 6;
+  d.taxes    = num(params, 't');
+  d.ins      = num(params, 'i');
+  d.loan     = num(params, 'l');
+  d.rate     = num(params, 'r');
+  d.pointsPct = Math.max(num(params, 'pts'), 0);
+  d.hoa      = num(params, 'hoa');
+  var cb = parseFloat(params.get('cb')), cs = parseFloat(params.get('cs'));
+  d.buyPct  = (isNaN(cb) || cb <= 0 ? 2.5 : cb);
+  d.sellPct = (isNaN(cs) || cs <= 0 ? 8.0 : cs);
+
+  d.rehabItems = [];
+  REHAB_IDS.forEach(function(id) {
+    var v = num(params, id);
+    if (v > 0) d.rehabItems.push({ label: REHAB_LABELS[id], amount: v });
+  });
+  d.rehabItems = d.rehabItems.concat(parseCustomItems(params.get('cx')));
+  d.rehab = 0;
+  REHAB_IDS.forEach(function(id) { d.rehab += num(params, id); });
+  parseCustomItems(params.get('cx')).forEach(function(it) { d.rehab += it.amount; });
+
+  d.closingBuy  = d.purchase * d.buyPct / 100;
+  d.closingSell = d.arv * d.sellPct / 100;
+  d.monthlyInt  = d.loan * (d.rate / 100 / 12);
+  d.carrying    = (d.monthlyInt + d.taxes + d.ins + d.hoa) * d.months;
+  d.points      = d.loan * d.pointsPct / 100;
+  d.totalOut    = d.purchase + d.rehab + d.closingBuy + d.points + d.carrying + d.closingSell;
+  d.profit      = d.arv - d.totalOut;
+  d.margin      = d.arv > 0 ? (d.profit / d.arv * 100) : 0;
+  d.cashIn      = Math.max((d.purchase - d.loan) + d.rehab + d.closingBuy + d.points, 1);
+  d.roi         = d.profit / d.cashIn * 100;
+  d.aroi        = d.months > 0 ? (d.roi / d.months * 12) : 0;
+  d.mao         = d.arv * 0.7 - d.rehab;
+  d.score       = d.margin >= 20 ? 'A' : d.margin >= 15 ? 'B' : d.margin >= 10 ? 'C' : 'D';
+  return d;
+}
+
+function rowHtml(label, value, total, color) {
+  var row = document.createElement('div');
+  row.className = 'row' + (total ? ' total' : '');
+  if (color) row.style.color = color;
+  var a = document.createElement('span'); a.textContent = label;
+  var b = document.createElement('span'); b.textContent = value;
+  row.appendChild(a); row.appendChild(b);
+  return row;
+}
+
+function fillRows(target, rows) {
+  rows.forEach(function(r) { target.appendChild(rowHtml(r[0], r[1], r[2], r[3])); });
+}
+
+function formatSharedDate(raw) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw || '');
+  if (!m) return '';
+  var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var mo = parseInt(m[2], 10), day = parseInt(m[3], 10);
+  if (mo < 1 || mo > 12 || day < 1 || day > 31) return '';
+  return months[mo - 1] + ' ' + day + ', ' + m[1];
+}
+
+function render() {
+  var params = new URLSearchParams(window.location.search);
+  var d = computeDeal(params);
+  if (!(d.purchase > 0) || !(d.arv > 0)) {
+    el('deal-empty').style.display = '';
+    if (typeof gtag !== 'undefined') gtag('event', 'deal_page_empty', { event_category: 'share' });
+    return;
+  }
+  window.__deal = d;
+
+  var title = d.address || 'Deal summary';
+  el('d-title').textContent = title;
+  document.title = (d.address ? d.address + ' — deal summary' : 'Deal summary') + ' | FlipIQ';
+  var when = formatSharedDate(params.get('d'));
+  el('d-sub').textContent = (when ? 'Shared ' + when + '. ' : '') + 'Figures entered by the person who shared this page.';
+
+  var styles = { A: ['#ecfdf5', '#047857', 'Excellent deal'], B: ['#eff6ff', '#1d4ed8', 'Good deal'],
+                 C: ['#fffbeb', '#b45309', 'Fair deal'], D: ['#fef2f2', '#b91c1c', 'Poor deal'] };
+  var s = styles[d.score];
+  var badge = el('d-badge');
+  badge.textContent = d.score; badge.style.background = s[0]; badge.style.color = s[1];
+  el('d-score-title').textContent = 'Deal score ' + d.score + ': ' + s[2];
+  el('d-score-desc').textContent = 'Profit is ' + pct(d.margin) + ' of the after-repair value. A is 20% or more, B 15%, C 10%, D below 10%.';
+
+  var pc = d.profit >= 0 ? '#059669' : '#dc2626';
+  el('d-profit').textContent = money(d.profit); el('d-profit').style.color = pc;
+  el('d-margin').textContent = pct(d.margin);
+  el('d-roi').textContent = pct(d.roi);
+  el('d-aroi').textContent = pct(d.aroi);
+
+  var dealRows = [
+    ['Purchase price', money(d.purchase)],
+    ['Rehab budget', money(d.rehab)],
+    ['After-repair value (ARV)', money(d.arv)],
+    ['Hold period', trimNum(d.months) + (d.months === 1 ? ' month' : ' months')]
+  ];
+  if (d.loan > 0) {
+    dealRows.push(['Loan amount', money(d.loan)]);
+    dealRows.push(['Interest rate', trimNum(d.rate) + '%']);
+    if (d.pointsPct > 0) dealRows.push(['Loan points', trimNum(d.pointsPct) + '%']);
+  } else {
+    dealRows.push(['Financing', 'All cash']);
+  }
+  dealRows.push(['Cash needed', money(d.cashIn)]);
+  dealRows.push(['Max offer by the 70% rule', money(d.mao)]);
+  fillRows(el('d-deal'), dealRows);
+
+  var costRows = [
+    ['Purchase price', money(d.purchase)],
+    ['Rehab budget', money(d.rehab)],
+    ['Closing costs, buying (' + trimNum(d.buyPct) + '%)', money(d.closingBuy)],
+    ['Carrying costs (' + trimNum(d.months) + ' mo)', money(d.carrying)]
+  ];
+  if (d.points > 0) costRows.push(['Loan points (' + trimNum(d.pointsPct) + '%)', money(d.points)]);
+  costRows.push(['Selling costs (' + trimNum(d.sellPct) + '%)', money(d.closingSell)]);
+  costRows.push(['Total cost', money(d.totalOut), true]);
+  costRows.push(['Sale at ARV', money(d.arv), false, '#059669']);
+  costRows.push(['Net profit', money(d.profit), true, pc]);
+  fillRows(el('d-costs'), costRows);
+
+  if (d.rehabItems.length > 1) {
+    el('d-rehab-block').style.display = '';
+    var rr = d.rehabItems.map(function(it) { return [it.label, money(it.amount)]; });
+    rr.push(['Total rehab', money(d.rehab), true]);
+    fillRows(el('d-rehab'), rr);
+  }
+
+  el('d-note').textContent = 'These are estimates calculated from the numbers the sender entered. FlipIQ has not verified the property, '
+    + 'the prices or the rehab budget, and this page is not an appraisal or financial, tax, legal or lending advice. '
+    + 'Carrying costs are loan interest plus property taxes, insurance and HOA dues for the hold period.';
+
+  // "Open this deal" keeps the numbers; the date stays behind.
+  var open = new URLSearchParams(window.location.search);
+  open.delete('d');
+  el('cta-open').href = '/analyze?' + open.toString();
+
+  el('deal-card').style.display = '';
+  el('deal-cta').style.display = '';
+  if (typeof gtag !== 'undefined') gtag('event', 'deal_page_view', { event_category: 'share', deal_score: d.score });
+}
+
+function trackClick(id, name) {
+  var a = el(id);
+  if (!a) return;
+  a.addEventListener('click', function() {
+    if (typeof gtag !== 'undefined') gtag('event', name, { event_category: 'share' });
+  });
+}
+
+render();
+trackClick('cta-own', 'deal_page_cta_own');
+trackClick('nav-cta', 'deal_page_cta_own');
+trackClick('cta-open', 'deal_page_cta_open');
+</script>
+</body>
+</html>
