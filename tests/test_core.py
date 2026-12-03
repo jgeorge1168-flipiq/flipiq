@@ -104,7 +104,7 @@ with sync_playwright() as pw:
     pg.goto(B+'/terms'); check('terms describe the free trial', 'Free trial.' in pg.inner_text('body') and 'charged for the plan you chose when the trial ends' in pg.inner_text('body'))
     pg.goto(B+'/'); pg.wait_for_timeout(400)
     check('home page leads with lender-ready report', 'lender-ready report' in pg.inner_text('h1'), pg.inner_text('h1'))
-    check('home page shows both sample documents', pg.locator('#sample-reports img').count() == 2 and pg.locator('#sample-reports a[href$=".pdf"]').count() == 2)
+    check('home page shows both sample documents', pg.locator('#sample-reports img').count() == 2 and pg.locator('#sample-reports a[href$="sample-lender-report.pdf"]').count() >= 1 and pg.locator('#sample-reports a[href$="sample-deal-memo.pdf"]').count() >= 1)
     pg.evaluate("setBilling('annual')")
     check('annual toggle discloses annual trial terms', '7 days free, then $228/year' in pg.inner_text('#pro-desc') and pg.get_attribute('#pro-cta','href').endswith('4AU04'))
     pg.set_viewport_size({'width': 375, 'height': 800}); pg.wait_for_timeout(200)

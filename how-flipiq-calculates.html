@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How FlipIQ Calculates Profit, ROI and Deal Score | FlipIQ</title>
+  <meta name="description" content="The formulas and default assumptions behind FlipIQ: flip profit, return on cash, the A–D deal score, max offer, break-even ARV, rental and BRRRR." />
+  <link rel="canonical" href="https://reflipiq.com/how-flipiq-calculates" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; color: #1e293b; background: #f8fafc; line-height: 1.7; font-size: 16px; }
+    nav { background: #1e3a5f; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    nav a { color: white; text-decoration: none; font-weight: 600; }
+    nav a.back { font-weight: 500; font-size: 14px; opacity: 0.8; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 24px 72px; }
+    h1 { font-size: 2rem; letter-spacing: -0.5px; color: #1e3a5f; margin-bottom: 6px; }
+    .updated { color: #64748b; font-size: 14px; margin-bottom: 32px; }
+    h2 { font-size: 1.15rem; color: #1e3a5f; margin: 32px 0 10px; }
+    p, li { margin-bottom: 10px; }
+    ul { padding-left: 22px; margin-bottom: 10px; }
+    a { color: #2563eb; }
+    footer { border-top: 1px solid #e2e8f0; padding: 24px; text-align: center; font-size: 14px; color: #64748b; }
+    footer a { color: #64748b; margin: 0 8px; }
+    .lede { font-size: 1.1rem; color: #475569; margin-bottom: 8px; }
+    .formula { background: #f1f5f9; border-left: 4px solid #1e3a5f; border-radius: 6px; padding: 12px 16px; margin: 12px 0 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14.5px; color: #0f172a; overflow-x: auto; white-space: pre-wrap; }
+    .tbl-wrap { overflow-x: auto; margin: 12px 0 16px; }
+    table { border-collapse: collapse; width: 100%; font-size: 15px; background: #fff; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #e2e8f0; }
+    th { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; background: #f8fafc; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tr.total td { font-weight: 700; border-top: 2px solid #cbd5e1; }
+    .callout { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 14px 16px; margin: 16px 0; font-size: 15px; }
+    .toc { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; margin: 20px 0 8px; font-size: 15px; }
+    .toc a { display: inline-block; padding: 6px 0; margin-right: 16px; }
+    .cta-box { background: #1e3a5f; color: #fff; border-radius: 14px; padding: 24px; margin-top: 36px; }
+    .cta-box h2 { color: #fff; margin: 0 0 6px; }
+    .cta-box p { color: #cbd5e1; }
+    .cta-box a.btn { display: inline-block; margin-top: 8px; background: #f59e0b; color: #1e293b; font-weight: 700; text-decoration: none; padding: 13px 20px; border-radius: 10px; }
+  </style>
+  <link rel="stylesheet" href="/site.css" />
+  <meta property="og:title" content="How FlipIQ Calculates Profit, ROI and Deal Score | FlipIQ" />
+  <meta property="og:description" content="The formulas and default assumptions behind FlipIQ: flip profit, return on cash, the A–D deal score, max offer, break-even ARV, rental and BRRRR." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FlipIQ" />
+  <meta property="og:image" content="https://reflipiq.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://reflipiq.com/og-image.png" />
+</head>
+<body>
+<!-- fq:header -->
+<header class="fq-header">
+  <div class="fq-wrap">
+    <a class="fq-logo" href="/"><img src="/favicon.svg" alt="" width="32" height="32" /><span>FlipIQ</span></a>
+    <div class="fq-links" role="navigation" aria-label="Main">
+      <a class="fq-link fq-wide" href="/#how">How it works</a>
+      <a class="fq-link fq-wide" href="/#calculators">Calculators</a>
+      <a class="fq-link fq-wide" href="/#guides">Guides</a>
+      <a class="fq-link" href="/pricing">Pricing</a>
+      <a class="fq-cta" href="/analyze">Open the analyzer</a>
+    </div>
+  </div>
+</header>
+<!-- /fq:header -->
+<main>
+<h1>How FlipIQ calculates</h1>
+<p class="updated">Every formula and default behind the numbers. Last updated: December 2, 2026</p>
+<p class="lede">FlipIQ does arithmetic on the figures you enter. Nothing is estimated for you, pulled from a database or adjusted behind the scenes. This page shows each formula so you, your partner or your lender can check any number by hand.</p>
+
+<div class="toc"><strong>On this page:</strong><br />
+<a href="#inputs">Inputs</a><a href="#flip">Flip profit</a><a href="#returns">Returns</a><a href="#score">Deal score</a><a href="#mao">Max offer</a><a href="#example">Worked example</a><a href="#risk">Risk scenarios</a><a href="#rental">Rental and BRRRR</a><a href="#tax">Tax estimate</a><a href="#limits">What it doesn't do</a></div>
+
+<h2 id="inputs">What you enter</h2>
+<div class="tbl-wrap"><table>
+<tr><th>Input</th><th>Used for</th><th>Default if left blank</th></tr>
+<tr><td>Purchase price</td><td>Cost, buying costs, cash needed</td><td>Required</td></tr>
+<tr><td>After-repair value (ARV)</td><td>Sale price, selling costs, margin, max offer</td><td>Required</td></tr>
+<tr><td>Rehab budget</td><td>Sum of the line items you enter</td><td>$0</td></tr>
+<tr><td>Hold period</td><td>Months of carrying costs</td><td>6 months</td></tr>
+<tr><td>Loan amount, interest rate</td><td>Interest-only monthly interest</td><td>$0 (all cash)</td></tr>
+<tr><td>Loan points</td><td>Upfront lender fee, a percentage of the loan</td><td>0%</td></tr>
+<tr><td>Property taxes, insurance, HOA</td><td>Monthly carrying costs</td><td>$0</td></tr>
+<tr><td>Buying closing costs</td><td>Percentage of the purchase price</td><td>2.5%</td></tr>
+<tr><td>Selling costs</td><td>Percentage of the ARV (agent commissions and seller closing costs)</td><td>8%</td></tr>
+</table></div>
+<p>The two percentages are editable in the analyzer. They are starting points, not quotes; use your own title company's and agent's figures when you have them.</p>
+
+<h2 id="flip">Flip profit</h2>
+<div class="formula">Buying costs    = Purchase price × buying %
+Monthly interest = Loan amount × annual rate ÷ 12        (interest-only)
+Carrying costs  = (Monthly interest + taxes + insurance + HOA) × months held
+Loan points     = Loan amount × points %
+Selling costs   = ARV × selling %
+
+Total cost = Purchase price + Rehab + Buying costs + Loan points + Carrying costs + Selling costs
+Net profit = ARV − Total cost</div>
+<p>Interest is charged on the full loan amount for the whole hold period. If your lender releases rehab money in draws and charges interest only on what has been drawn, your real interest will be somewhat lower than FlipIQ's figure.</p>
+
+<h2 id="returns">Returns</h2>
+<div class="formula">Profit margin = Net profit ÷ ARV
+Cash needed   = (Purchase price − Loan amount) + Rehab + Buying costs + Loan points
+Return on cash (ROI) = Net profit ÷ Cash needed
+Annualized ROI = ROI ÷ months held × 12</div>
+<p>Cash needed treats the rehab as paid from your own money and leaves out carrying costs, which are paid month by month. Annualized ROI is a simple scaling, not a compounded rate; it lets you compare a four-month flip with a nine-month one, and it overstates what you would earn if you can't redeploy the cash immediately.</p>
+
+<h2 id="score">Deal score</h2>
+<p>The grade depends on one thing only: profit margin, meaning net profit as a share of ARV.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Grade</th><th>Profit margin</th></tr>
+<tr><td><strong>A</strong> · Excellent</td><td>20% or more</td></tr>
+<tr><td><strong>B</strong> · Good</td><td>15% to under 20%</td></tr>
+<tr><td><strong>C</strong> · Fair</td><td>10% to under 15%</td></tr>
+<tr><td><strong>D</strong> · Poor</td><td>Under 10%</td></tr>
+</table></div>
+<p>The scale is deliberately strict, because margin is the cushion that absorbs a low sale price or a rehab overrun. A deal can show a healthy dollar profit and a high return on cash and still grade D if that cushion is thin. The grade is a screen, not a verdict: it does not know your market, your contractor or your experience.</p>
+
+<h2 id="mao">Maximum offer (70% rule)</h2>
+<div class="formula">Max allowable offer = ARV × 70% − Rehab</div>
+<p>This is the common rule of thumb, shown for reference next to your actual purchase price. It ignores financing and holding time, which is why FlipIQ also shows the full profit calculation.</p>
+
+<h2 id="example">Worked example</h2>
+<p>An illustrative deal: bought for $180,000, $45,000 of rehab, expected to sell for $290,000 after six months. The loan is $144,000 at 11% with 2 points. Taxes are $350 a month and insurance $250. Buying costs are 2.5% and selling costs 7%.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Line</th><th>How</th><th class="num">Amount</th></tr>
+<tr><td>Purchase price</td><td></td><td class="num">$180,000</td></tr>
+<tr><td>Rehab</td><td></td><td class="num">$45,000</td></tr>
+<tr><td>Buying costs</td><td>$180,000 × 2.5%</td><td class="num">$4,500</td></tr>
+<tr><td>Loan points</td><td>$144,000 × 2%</td><td class="num">$2,880</td></tr>
+<tr><td>Carrying costs</td><td>($1,320 interest + $350 + $250) × 6</td><td class="num">$11,520</td></tr>
+<tr><td>Selling costs</td><td>$290,000 × 7%</td><td class="num">$20,300</td></tr>
+<tr class="total"><td>Total cost</td><td></td><td class="num">$264,200</td></tr>
+<tr class="total"><td>Net profit</td><td>$290,000 − $264,200</td><td class="num">$25,800</td></tr>
+</table></div>
+<div class="tbl-wrap"><table>
+<tr><th>Result</th><th>How</th><th class="num">Value</th></tr>
+<tr><td>Profit margin</td><td>$25,800 ÷ $290,000</td><td class="num">8.9%</td></tr>
+<tr><td>Deal score</td><td>Margin under 10%</td><td class="num">D</td></tr>
+<tr><td>Cash needed</td><td>$36,000 down + $45,000 + $4,500 + $2,880</td><td class="num">$88,380</td></tr>
+<tr><td>Return on cash</td><td>$25,800 ÷ $88,380</td><td class="num">29.2%</td></tr>
+<tr><td>Annualized ROI</td><td>29.2% ÷ 6 × 12</td><td class="num">58.4%</td></tr>
+<tr><td>Max offer, 70% rule</td><td>$290,000 × 70% − $45,000</td><td class="num">$158,000</td></tr>
+<tr><td>Break-even ARV</td><td>$243,900 ÷ (1 − 7%)</td><td class="num">$262,258</td></tr>
+</table></div>
+<div class="callout">This deal makes $25,800 and returns 29% on cash, yet grades D, because the profit is only 8.9% of the sale price and the purchase is $22,000 above the 70% rule. That is the scale working as intended. <a href="/analyze?src=calc&amp;from=method&amp;p=180000&amp;v=290000&amp;r-other=45000&amp;m=6&amp;l=144000&amp;r=11&amp;cb=2.5&amp;cs=7&amp;t=350&amp;i=250&amp;pts=2">Open this example in the analyzer</a> and you will see the same figures.</div>
+
+<h2 id="risk">Risk scenarios and break-even</h2>
+<p>The sensitivity table and the deal memo re-run the same formulas with one thing changed: a lower ARV, a higher rehab budget, or a longer hold. Selling costs stay at the same percentage of the new ARV, and extra months add carrying costs at the same monthly rate.</p>
+<div class="formula">Break-even ARV = (Purchase price + Rehab + Buying costs + Loan points + Carrying costs) ÷ (1 − selling %)</div>
+<p>Break-even ARV is the sale price at which the flip makes exactly nothing.</p>
+
+<h2 id="rental">Rental hold and BRRRR</h2>
+<p>These tabs answer a different question: what if you kept the house? They use the monthly rent you enter and these defaults, which you can change in the analyzer:</p>
+<div class="tbl-wrap"><table>
+<tr><th>Assumption</th><th>Default</th></tr>
+<tr><td>Vacancy</td><td>5% of rent</td></tr>
+<tr><td>Property management</td><td>8% of collected rent</td></tr>
+<tr><td>Maintenance</td><td>1% of the property's value a year</td></tr>
+<tr><td>Capital reserves</td><td>1% of the property's value a year</td></tr>
+<tr><td>Long-term mortgage</td><td>30 years at 7.5%</td></tr>
+<tr><td>Rental hold loan</td><td>80% of the purchase price</td></tr>
+<tr><td>BRRRR refinance loan</td><td>75% of the ARV</td></tr>
+</table></div>
+<div class="formula">Net operating income = Rent − vacancy − taxes − insurance − HOA − management − maintenance − reserves
+Monthly cash flow    = Net operating income − mortgage payment
+Cap rate             = Annual net operating income ÷ purchase price
+DSCR                 = Net operating income ÷ mortgage payment
+
+BRRRR cash left in   = (Purchase price + Rehab + Buying costs + Carrying costs + Loan points) − Refinance loan
+BRRRR cash-on-cash   = Annual cash flow ÷ Cash left in</div>
+<p>The interest rate and refinance percentage are assumptions, not offers. Actual terms depend on the lender, your credit and the appraisal.</p>
+
+<h2 id="tax">Tax estimate (Pro)</h2>
+<p>The tax tile is a rough guide to the size of the bill, not a calculation of what you owe. It applies a flat 22% to the profit for a hold under 12 months and a flat 15% for 12 months or more. It does not account for your other income, state taxes, or self-employment tax, and many active flippers are taxed as dealers at ordinary rates however long they hold. See <a href="/house-flipping-taxes">how house flips are taxed</a>, and ask a tax professional about your situation.</p>
+
+<h2 id="limits">What FlipIQ doesn't do</h2>
+<ul>
+  <li><strong>It doesn't verify your inputs.</strong> The ARV and rehab budget are yours. A report built on an optimistic ARV is an optimistic report. See <a href="/how-to-calculate-arv">how to calculate ARV</a>.</li>
+  <li><strong>It doesn't look up property data.</strong> No automated valuations, comps or tax records are pulled in.</li>
+  <li><strong>It isn't an appraisal, a loan approval or advice.</strong> Results are estimates for your own analysis. Confirm the numbers with your lender, contractor, agent and tax professional before committing to a deal.</li>
+  <li><strong>It leaves some costs to you.</strong> Utilities, staging, permits and contingency belong in your rehab or carrying figures if you want them counted.</li>
+</ul>
+<p>Found something that looks wrong? Email <a href="mailto:support@reflipiq.com">support@reflipiq.com</a>. We reply within one business day.</p>
+
+<div class="cta-box">
+  <h2>Check it against your own deal</h2>
+  <p>Run a deal in the analyzer and compare each line with the formulas above.</p>
+  <a class="btn" href="/analyze">Open the deal analyzer</a>
+</div>
+</main>
+<!-- fq:footer -->
+<div class="fq-footer" role="contentinfo">
+  <div class="fq-wrap">
+    <div class="fq-cols">
+      <div>
+        <p class="fq-brand">FlipIQ</p>
+        <p>Fix-and-flip deal analysis with lender-ready reports. Based in New Jersey.</p>
+        <p><a href="mailto:support@reflipiq.com">support@reflipiq.com</a></p>
+      </div>
+      <div>
+        <p class="fq-h">Product</p>
+        <ul>
+          <li><a href="/analyze">Deal analyzer</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/how-flipiq-calculates">How FlipIQ calculates</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/referral">Refer a friend</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fq-h">Free calculators</p>
+        <ul>
+          <li><a href="/fix-and-flip-calculator">Fix &amp; flip calculator</a></li>
+          <li><a href="/house-flipping-calculator">House flipping calculator</a></li>
+          <li><a href="/house-flipping-profit-calculator">Profit calculator</a></li>
+          <li><a href="/70-rule-calculator">70% rule calculator</a></li>
+          <li><a href="/arv-calculator">ARV calculator</a></li>
+          <li><a href="/hard-money-loan-calculator">Hard money loan calculator</a></li>
+          <li><a href="/house-flipping-cost-estimator">Rehab cost estimator</a></li>
+          <li><a href="/real-estate-roi-calculator">ROI calculator</a></li>
+          <li><a href="/brrrr-calculator">BRRRR calculator</a></li>
+          <li><a href="/rental-cash-flow-calculator">Rental cash flow calculator</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fq-h">Guides</p>
+        <ul>
+          <li><a href="/how-much-do-house-flippers-make">How much flippers make</a></li>
+          <li><a href="/cost-to-flip-a-house">Cost to flip a house</a></li>
+          <li><a href="/hard-money-loan-payments">Hard money loan payments</a></li>
+          <li><a href="/house-flipping-taxes">House flipping taxes</a></li>
+          <li><a href="/how-to-calculate-arv">How to calculate ARV</a></li>
+        </ul>
+        <p class="fq-h" style="margin-top:20px;">Legal</p>
+        <ul>
+          <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms of Service</a></li>
+          <li><a href="https://billing.stripe.com/p/login/eVq5kCa42crE2sM92R4AU00" target="_blank" rel="noopener">Manage subscription</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fq-legal">
+      <span>&copy; 2026 FlipIQ. All rights reserved.</span>
+      <span>FlipIQ's results are estimates from the numbers you enter. They are not financial, tax, legal or lending advice.</span>
+    </div>
+  </div>
+</div>
+<!-- /fq:footer -->
+</body>
+</html>

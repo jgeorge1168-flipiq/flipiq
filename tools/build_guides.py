@@ -900,5 +900,8 @@ for p in PAGES:
     with open(os.path.join(REPO, p['slug'] + '.html'), 'w') as f:
         f.write(html)
     print('wrote', p['slug'], len(html))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import apply_chrome
+apply_chrome.main(REPO)
 print(json.dumps({k: (round(v, 2) if isinstance(v, float) else v) for k, v in EX.items()}))
 print('implied', round(implied_purchase), round(implied_resale), 'apr', round(apr_like, 2), 'draw', round(draw_full), round(draw_avg))

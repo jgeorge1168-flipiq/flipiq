@@ -52,3 +52,22 @@ analysis. The deal travels in the link (same parameters the analyzer reads, plus
 lines and `d` for the date); nothing is stored. `deal.html` repeats the analyzer's flip maths, and
 `test_dealpage.py` checks the two agree on several deals, so change them together. The page is
 `noindex` and is not in the sitemap. Older `/analyze?...` share links still open in the analyzer.
+
+    python3 tests/test_site.py .      # shared header/footer, link previews, home page calculator, checklist signup, FAQ, methodology page
+
+## Shared header and footer
+
+Every marketing page carries the same header and footer, written by `python3 tools/apply_chrome.py .`
+between `<!-- fq:header -->` / `<!-- fq:footer -->` markers and styled by `/site.css`. Edit the markup
+in that script (not in the pages) and re-run it; `tools/build_guides.py` runs it automatically. A new
+guide must be added to `GUIDES` in `apply_chrome.py` so the footer lists it (a test checks this). The
+analyzer and the shared deal page keep their own headers. The script also adds link-preview tags
+(`og-image.png`) to any page missing them.
+
+## Home page
+
+The quick calculator on the home page assumes an all-cash deal with 2.5% buying and 8% selling costs,
+and its "Run the full analysis" link opens the analyzer with those same assumptions, so both show the
+same profit (tested). `how-flipiq-calculates.html` documents the analyzer's formulas with a worked
+example; `test_site.py` compares every figure on it with the analyzer, so update the page when the
+maths changes.

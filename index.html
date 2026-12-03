@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FlipIQ — Fix &amp; Flip Deal Analyzer with Lender-Ready Reports</title>
   <meta name="description" content="Analyze a fix and flip in minutes, then download a lender-ready report and deal memo to send to your lender or partner. Free to start." />
+  <link rel="canonical" href="https://reflipiq.com/" />
   <meta name="google-site-verification" content="jb0tfyVXkNQhBQ8G3wNq6fF6LYXwsT-4jGIjz0IQTXw" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="manifest" href="/manifest.json" />
@@ -13,6 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FlipIQ" />
+  <meta property="og:url" content="https://reflipiq.com/" />
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-7TY5V5RCS9"></script>
   <script>
@@ -23,856 +25,621 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"FlipIQ","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://reflipiq.com/","description":"Fix-and-flip deal analyzer that produces lender-ready reports.","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Pro monthly","price":"29","priceCurrency":"USD"},{"@type":"Offer","name":"Pro annual","price":"228","priceCurrency":"USD"}]}
+  </script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How accurate are the numbers?", "acceptedAnswer": {"@type": "Answer", "text": "The arithmetic is exact: FlipIQ adds up the costs you enter and subtracts them from your after-repair value. Every formula and default is published on How FlipIQ calculates, so you or your lender can check it. What it can't do is verify your inputs. A profit figure is only as good as the ARV and rehab budget behind it, and FlipIQ is not an appraisal."}}, {"@type": "Question", "name": "What does my lender actually receive?", "acceptedAnswer": {"@type": "Answer", "text": "A one-page PDF with the deal score, profit, return on cash, the 70% rule check and a full cost breakdown, plus a two-page deal memo with the rehab scope, risk scenarios and exit alternatives. You can also send a link to a read-only summary page. Open the sample report and sample memo to see exactly what they'd get."}}, {"@type": "Question", "name": "What's free, and what do I pay for?", "acceptedAnswer": {"@type": "Answer", "text": "The free plan gives you 5 analyses a month with the full cost breakdown, the flip, rental and BRRRR comparison, 5 saved deals and a shareable page for each. Pro removes the limits and adds the PDF lender report, the deal memo, ARV comps, sensitivity analysis, the tax estimate, the deal pipeline and CSV export."}}, {"@type": "Question", "name": "How does the 7-day trial work?", "acceptedAnswer": {"@type": "Answer", "text": "Both Pro plans start with 7 days free. You enter a card at checkout and aren't charged during the trial. Cancel before it ends and you pay nothing. If you don't cancel, the plan you chose ($29 a month or $228 a year) starts and renews until you cancel."}}, {"@type": "Question", "name": "Can I get a refund?", "acceptedAnswer": {"@type": "Answer", "text": "No, except where the law requires one. Payments are otherwise final, which is why every plan starts with 7 free days to decide. You can cancel online at any time, and you keep Pro until the end of the period you've paid for. The full policy is in the Terms of Service."}}, {"@type": "Question", "name": "Where is my deal data kept?", "acceptedAnswer": {"@type": "Answer", "text": "In your own browser, unless you create a free account, in which case your saved deals are stored with the account so you can reach them from any device. Card payments go through Stripe and FlipIQ never sees your card number. We don't sell personal information. Details are in the Privacy Policy."}}, {"@type": "Question", "name": "Who is behind FlipIQ, and how do I reach you?", "acceptedAnswer": {"@type": "Answer", "text": "FlipIQ is an independent software business based in New Jersey. Email support@reflipiq.com and we reply within one business day. Our mailing address is on the About page."}}]}
+  </script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --navy: #1e3a5f;
-      --navy-dark: #152d4a;
-      --navy-light: #2a4f7c;
-      --blue: #2563eb;
-      --blue-50: #eff6ff;
-      --blue-100: #dbeafe;
-      --blue-600: #2563eb;
-      --blue-700: #1d4ed8;
-      --green: #059669;
-      --green-50: #ecfdf5;
-      --green-100: #d1fae5;
-      --green-600: #059669;
-      --amber: #d97706;
-      --gray-50: #f8fafc;
-      --gray-100: #f1f5f9;
-      --gray-200: #e2e8f0;
-      --gray-300: #cbd5e1;
-      --gray-400: #94a3b8;
-      --gray-500: #64748b;
-      --gray-600: #475569;
-      --gray-700: #334155;
-      --gray-800: #1e293b;
-      --gray-900: #0f172a;
-      --white: #ffffff;
-      --r-sm: 6px;
-      --r-md: 8px;
-      --r-lg: 12px;
-      --r-xl: 16px;
-      --r-2xl: 24px;
-    }
-    body {
-      font-family: 'Inter', sans-serif;
-      font-size: 16px;
-      color: var(--gray-800);
-      background: var(--white);
-      line-height: 1.6;
-    }
-    a { color: inherit; text-decoration: none; }
-
-    /* Nav */
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--gray-200);
-      padding: 0 2rem;
-      height: 60px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .logo-icon {
-      width: 34px;
-      height: 34px;
-      background: var(--navy);
-      border-radius: var(--r-md);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .logo-icon i { font-size: 18px; color: white; }
-    .logo-name { font-size: 18px; font-weight: 700; color: var(--navy); }
-    .nav-links { display: flex; align-items: center; gap: 8px; }
-    .nav-link {
-      font-size: 14px;
-      color: var(--gray-600);
-      padding: 6px 14px;
-      border-radius: var(--r-md);
-      transition: background 0.15s;
-    }
-    .nav-link:hover { background: var(--gray-100); }
-    .btn-nav {
-      font-size: 14px;
-      font-weight: 500;
-      padding: 8px 18px;
-      border-radius: var(--r-md);
-      border: none;
-      cursor: pointer;
-      font-family: 'Inter', sans-serif;
-      transition: background 0.15s;
-    }
-    .btn-nav.primary { background: var(--navy); color: white; }
-    .btn-nav.primary:hover { background: var(--navy-dark); }
-    .btn-nav.secondary { background: transparent; color: var(--gray-700); border: 1px solid var(--gray-200); margin-right: 4px; }
-    .btn-nav.secondary:hover { background: var(--gray-100); }
+    :root { --navy:#1e3a5f; --navy-dark:#152d4a; --ink:#0f172a; --body:#475569; --line:#e2e8f0; --tint:#f3f6fb; --amber:#f59e0b; --gray-600:#475569; }
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+    body { font-family: 'Inter', system-ui, sans-serif; font-size: 16px; color: #1e293b; background: #fff; line-height: 1.6; overflow-x: hidden; }
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: #1d4ed8; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+    .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    h1, h2, h3 { color: var(--ink); letter-spacing: -0.02em; line-height: 1.15; }
+    h2 { font-size: 34px; font-weight: 800; }
+    .btn { display: inline-block; text-decoration: none; font-weight: 700; font-size: 16px; padding: 15px 24px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; font-family: inherit; text-align: center; transition: transform .12s, box-shadow .12s, background .12s; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-amber { background: var(--amber); color: #1e293b; box-shadow: 0 6px 16px rgba(245,158,11,0.3); }
+    .btn-amber:hover { background: #fbbf24; }
+    .btn-ghost { background: #fff; color: var(--navy); border-color: #cbd5e1; }
+    .btn-ghost:hover { border-color: var(--navy); }
 
     /* Hero */
-    .hero {
-      background: linear-gradient(180deg, #f0f6ff 0%, #ffffff 100%);
-      padding: 5rem 2rem 4rem;
-      text-align: center;
-    }
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--blue-700);
-      background: var(--blue-50);
-      border: 1px solid var(--blue-100);
-      padding: 5px 14px;
-      border-radius: 20px;
-      margin-bottom: 1.5rem;
-    }
-    .hero h1 {
-      font-size: 52px;
-      font-weight: 700;
-      color: var(--gray-900);
-      line-height: 1.15;
-      max-width: 760px;
-      margin: 0 auto 1.25rem;
-      letter-spacing: -0.02em;
-    }
-    .hero h1 span { color: var(--navy); }
-    .hero-sub {
-      font-size: 19px;
-      color: var(--gray-500);
-      max-width: 560px;
-      margin: 0 auto 2.5rem;
-      line-height: 1.6;
-    }
-    .hero-ctas {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .btn-hero-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--navy);
-      color: white;
-      font-size: 16px;
-      font-weight: 600;
-      padding: 14px 28px;
-      border-radius: var(--r-lg);
-      border: none;
-      cursor: pointer;
-      font-family: 'Inter', sans-serif;
-      transition: background 0.15s;
-    }
-    .btn-hero-primary:hover { background: var(--navy-dark); }
-    .btn-hero-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: white;
-      color: var(--gray-700);
-      font-size: 16px;
-      font-weight: 500;
-      padding: 14px 28px;
-      border-radius: var(--r-lg);
-      border: 1px solid var(--gray-200);
-      cursor: pointer;
-      font-family: 'Inter', sans-serif;
-      transition: background 0.15s;
-    }
-    .btn-hero-secondary:hover { background: var(--gray-50); }
-    .hero-note {
-      margin-top: 1.25rem;
-      font-size: 13px;
-      color: var(--gray-400);
-    }
+    .hero { background: var(--tint); }
+    .hero .wrap { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-end; padding-top: 72px; }
+    .hero-copy { flex: 1 1 440px; min-width: 0; padding-bottom: 72px; }
+    .pill { display: inline-block; color: #1d4ed8; background: #dbeafe; padding: 6px 12px; border-radius: 999px; font-size: 12px; }
+    .hero h1 { margin-top: 18px; font-size: 54px; line-height: 1.06; letter-spacing: -1.6px; font-weight: 800; }
+    .hero h1 span { color: var(--navy); background: linear-gradient(transparent 62%, #fcd34d 62%); }
+    .hero-sub { margin-top: 20px; font-size: 18px; color: var(--body); max-width: 520px; }
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+    .hero-note { margin-top: 16px; font-size: 13.5px; color: var(--body); }
+    .hero-art { flex: 1 1 420px; min-width: 0; position: relative; height: 520px; overflow: hidden; }
+    .hero-art img { position: absolute; left: 60px; top: 24px; width: 430px; max-width: none; border-radius: 10px; box-shadow: 0 30px 60px rgba(15,23,42,0.22); transform: rotate(3deg); border: 1px solid var(--line); background: #fff; }
+    .chip { position: absolute; border-radius: 14px; box-shadow: 0 18px 40px rgba(15,23,42,0.18); }
+    .chip-grade { left: 0; top: 92px; background: #fff; padding: 16px 18px; display: flex; gap: 14px; align-items: center; border: 1px solid var(--line); }
+    .chip-grade b { width: 52px; height: 52px; border-radius: 12px; background: #dbeafe; color: #1d4ed8; font-weight: 800; font-size: 26px; display: flex; align-items: center; justify-content: center; }
+    .chip-grade strong { display: block; color: var(--ink); }
+    .chip-grade small { font-size: 13px; color: var(--body); }
+    .chip-profit { left: 20px; top: 330px; background: var(--navy); color: #fff; padding: 14px 18px; }
+    .chip-profit small { display: block; font-size: 12px; opacity: .8; }
+    .chip-profit strong { font-size: 26px; font-weight: 800; color: #6ee7b7; }
 
-    /* Preview card */
-    .hero-preview {
-      max-width: 820px;
-      margin: 3rem auto 0;
-      background: white;
-      border: 1px solid var(--gray-200);
-      border-radius: var(--r-2xl);
-      padding: 1.5rem;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.07);
-    }
-    .preview-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 1rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--gray-100);
-    }
-    .dot { width: 10px; height: 10px; border-radius: 50%; }
-    .dot.red { background: #fc5753; }
-    .dot.amber { background: #fdbc40; }
-    .dot.green { background: #34c84a; }
-    .preview-url {
-      flex: 1;
-      background: var(--gray-50);
-      border: 1px solid var(--gray-200);
-      border-radius: var(--r-sm);
-      padding: 4px 12px;
-      font-size: 12px;
-      color: var(--gray-500);
-      text-align: center;
-    }
-    .preview-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr 1fr;
-      gap: 10px;
-    }
-    .preview-metric {
-      background: var(--gray-50);
-      border-radius: var(--r-lg);
-      padding: 14px 16px;
-    }
-    .preview-metric-label { font-size: 11px; color: var(--gray-400); margin-bottom: 4px; }
-    .preview-metric-val { font-size: 22px; font-weight: 700; }
-    .preview-score {
-      grid-column: span 2;
-      background: var(--green-50);
-      border: 1px solid var(--green-100);
-      border-radius: var(--r-lg);
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .score-circle {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: var(--green-600);
-      color: white;
-      font-size: 26px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+    /* Facts */
+    .facts { border-bottom: 1px solid var(--line); }
+    .facts .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-top: 26px; padding-bottom: 26px; }
+    .fact { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; color: #334155; }
+    .fact svg { flex: none; width: 22px; height: 22px; color: #047857; margin-top: 1px; }
+    .fact strong { color: var(--ink); display: block; }
 
-    /* Social proof */
-    .social-proof {
-      padding: 2rem;
-      border-top: 1px solid var(--gray-100);
-      border-bottom: 1px solid var(--gray-100);
-      background: var(--gray-50);
-    }
-    .social-proof-inner {
-      max-width: 900px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 3rem;
-      flex-wrap: wrap;
-    }
-    .stat { text-align: center; }
-    .stat-val { font-size: 28px; font-weight: 700; color: var(--navy); }
-    .stat-label { font-size: 13px; color: var(--gray-500); margin-top: 2px; }
+    /* Try it */
+    .try { background: var(--navy); color: #fff; }
+    .try .wrap { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; padding-top: 56px; padding-bottom: 56px; }
+    .try-left { flex: 1 1 460px; min-width: 0; }
+    .try h2 { color: #fff; font-size: 32px; margin: 8px 0 6px; }
+    .try p.sub { color: #cbd5e1; font-size: 15.5px; margin-bottom: 22px; }
+    .try-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .try-inputs label { font-size: 13px; color: #cbd5e1; display: flex; flex-direction: column; gap: 6px; }
+    .try-inputs input { height: 48px; border-radius: 9px; border: 1px solid #5b7aa3; background: #2a4a72; color: #fff; font-size: 17px; font-weight: 600; padding: 0 12px; width: 100%; font-family: inherit; }
+    .try-inputs input:focus { outline: 2px solid #fcd34d; outline-offset: 1px; }
+    .try-note { margin-top: 12px; font-size: 12.5px; color: #cbd5e1; }
+    .try-card { flex: 1 1 380px; min-width: 0; background: #fff; color: #1e293b; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .try-score { display: flex; gap: 16px; align-items: center; }
+    #t-grade { width: 76px; height: 76px; border-radius: 16px; font-size: 40px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; transition: background .2s, color .2s; }
+    #t-grade-label { font-size: 20px; font-weight: 700; color: var(--ink); }
+    #t-grade-sub { font-size: 14px; color: var(--body); }
+    .try-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .try-metrics div { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .try-metrics small { font-size: 12.5px; color: var(--body); display: block; }
+    .try-metrics strong { font-size: 26px; font-weight: 800; color: var(--ink); }
 
-    /* Features */
-    .section {
-      padding: 5rem 2rem;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-    .section-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--blue-600);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-    .section-title {
-      font-size: 36px;
-      font-weight: 700;
-      color: var(--gray-900);
-      line-height: 1.2;
-      margin-bottom: 1rem;
-      letter-spacing: -0.01em;
-    }
-    .section-sub {
-      font-size: 17px;
-      color: var(--gray-500);
-      max-width: 520px;
-      line-height: 1.65;
-    }
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      margin-top: 3rem;
-    }
-    .feature-card {
-      background: var(--gray-50);
-      border: 1px solid var(--gray-200);
-      border-radius: var(--r-xl);
-      padding: 1.5rem;
-    }
-    .feature-icon {
-      width: 44px;
-      height: 44px;
-      background: var(--navy);
-      border-radius: var(--r-lg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 1rem;
-    }
-    .feature-icon i { font-size: 22px; color: white; }
-    .feature-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; color: var(--gray-900); }
-    .feature-desc { font-size: 14px; color: var(--gray-500); line-height: 1.65; }
+    /* Rows */
+    .rows { display: flex; flex-direction: column; gap: 96px; padding-top: 88px; padding-bottom: 24px; }
+    .row { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; }
+    .row.flip { flex-wrap: wrap-reverse; }
+    .row-copy { flex: 1 1 380px; min-width: 0; }
+    .row-copy h2 { margin: 10px 0 12px; }
+    .row-copy p { font-size: 16.5px; color: var(--body); line-height: 1.65; }
+    .row-art { flex: 1 1 440px; min-width: 0; border-radius: 20px; }
+    .grades { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+    .grades span { font-weight: 700; padding: 8px 14px; border-radius: 9px; font-size: 14px; }
+    .art-green { background: #ecfdf5; padding: 32px; }
+    .cost-card { background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 16px 36px rgba(6,95,70,0.14); display: flex; flex-direction: column; gap: 12px; }
+    .cost-card .cap { font-size: 13px; font-weight: 600; color: var(--body); text-transform: uppercase; letter-spacing: 0.06em; }
+    .cost-line { display: flex; justify-content: space-between; font-size: 15px; gap: 12px; }
+    .cost-line b { font-weight: 600; }
+    .bar { height: 8px; border-radius: 4px; background: var(--line); }
+    .bar i { display: block; height: 8px; border-radius: 4px; }
+    .cost-total { display: flex; justify-content: space-between; font-size: 17px; font-weight: 800; color: #047857; border-top: 1px solid var(--line); padding-top: 12px; }
+    .art-blue { background: #eff6ff; height: 440px; overflow: hidden; position: relative; display: block; }
+    .art-blue a { position: absolute; display: block; border-radius: 8px; border: 1px solid var(--line); overflow: hidden; background: #fff; transition: transform .15s; }
+    .art-blue a:hover { transform: translateY(-4px); }
+    .art-blue a.memo { right: 5%; top: 72px; width: 47%; box-shadow: 0 16px 36px rgba(30,64,175,0.18); }
+    .art-blue a.report { left: 5%; top: 32px; width: 47%; box-shadow: 0 20px 44px rgba(30,64,175,0.24); }
+    .row-links { display: flex; gap: 18px; margin-top: 20px; flex-wrap: wrap; font-weight: 600; font-size: 15px; }
+    .row-links a { padding: 12px 0; }
+    .art-amber { background: #fffbeb; padding: 32px 32px 0; height: 420px; overflow: hidden; }
+    .art-amber img { width: 100%; border-radius: 12px 12px 0 0; box-shadow: 0 16px 36px rgba(146,64,14,0.16); border: 1px solid var(--line); }
 
-    /* How it works */
-    .how-section {
-      background: var(--gray-50);
-      padding: 5rem 2rem;
-      border-top: 1px solid var(--gray-200);
-      border-bottom: 1px solid var(--gray-200);
-    }
-    .how-inner {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2rem;
-      margin-top: 3rem;
-      position: relative;
-    }
-    .step { text-align: center; }
-    .step-num {
-      width: 48px;
-      height: 48px;
-      background: var(--navy);
-      color: white;
-      font-size: 20px;
-      font-weight: 700;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 1rem;
-    }
-    .step-title { font-size: 17px; font-weight: 600; margin-bottom: 8px; color: var(--gray-900); }
-    .step-desc { font-size: 14px; color: var(--gray-500); line-height: 1.65; }
+    /* Also */
+    .also { padding-top: 72px; padding-bottom: 88px; }
+    .also-box { background: var(--tint); border-radius: 20px; padding: 36px 40px; display: flex; flex-wrap: wrap; gap: 32px; }
+    .also-box h2 { flex: 1 1 240px; min-width: 0; font-size: 26px; }
+    .also-grid { flex: 3 1 560px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 28px; font-size: 15.5px; color: #334155; }
+    .also-grid strong { color: var(--ink); display: block; }
+    .tag { font-size: 11px; font-weight: 700; color: #1d4ed8; background: #dbeafe; padding: 2px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
 
     /* Pricing */
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      margin-top: 3rem;
-      align-items: start;
-    }
-    .pricing-card {
-      background: white;
-      border: 1px solid var(--gray-200);
-      border-radius: var(--r-xl);
-      padding: 1.75rem;
-    }
-    .pricing-card.featured {
-      border: 2px solid var(--navy);
-      position: relative;
-    }
-    .popular-badge {
-      position: absolute;
-      top: -13px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--navy);
-      color: white;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 14px;
-      border-radius: 20px;
-      white-space: nowrap;
-    }
-    .plan-name { font-size: 14px; font-weight: 600; color: var(--gray-500); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
-    .plan-price { font-size: 40px; font-weight: 700; color: var(--gray-900); line-height: 1; }
-    .plan-price span { font-size: 16px; font-weight: 400; color: var(--gray-400); }
-    .plan-desc { font-size: 14px; color: var(--gray-500); margin: 12px 0 20px; }
-    .plan-features { list-style: none; margin-bottom: 1.5rem; }
-    .plan-features li {
-      font-size: 14px;
-      color: var(--gray-600);
-      padding: 6px 0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      border-top: 1px solid var(--gray-100);
-    }
-    .plan-features li:first-child { border-top: none; }
-    .plan-features li i { font-size: 16px; color: var(--green-600); flex-shrink: 0; }
-    .btn-plan {
-      display: block;
-      width: 100%;
-      text-align: center;
-      padding: 11px;
-      border-radius: var(--r-lg);
-      font-size: 15px;
-      font-weight: 500;
-      font-family: 'Inter', sans-serif;
-      cursor: pointer;
-      border: none;
-      transition: background 0.15s;
-    }
-    .btn-plan.primary { background: var(--navy); color: white; }
-    .btn-plan.primary:hover { background: var(--navy-dark); }
-    .btn-plan.outline { background: white; color: var(--gray-700); border: 1px solid var(--gray-200); }
-    .btn-plan.outline:hover { background: var(--gray-50); }
+    .pricing { background: var(--navy); color: #fff; }
+    .pricing .wrap { max-width: 1000px; padding-top: 80px; padding-bottom: 80px; }
+    .pricing h2 { color: #fff; font-size: 36px; text-align: center; }
+    .pricing p.sub { margin: 10px auto 22px; text-align: center; color: #cbd5e1; font-size: 16.5px; max-width: 560px; }
+    .billing-toggle { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 30px; font-size: 14.5px; }
+    .billing-toggle-label { cursor: pointer; color: #cbd5e1; font-weight: 500; background: none; border: 0; font-family: inherit; font-size: inherit; padding: 10px 4px; }
+    .billing-toggle-label.active { color: #fff; font-weight: 700; }
+    .billing-toggle-track { width: 46px; height: 26px; border-radius: 13px; background: #5b7aa3; position: relative; cursor: pointer; border: 0; padding: 0; }
+    .billing-toggle-thumb { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+    .billing-toggle-track.annual { background: var(--amber); }
+    .billing-toggle-track.annual .billing-toggle-thumb { left: 23px; }
+    .billing-save-badge { background: #d1fae5; color: #065f46; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 4px; }
+    .plans { display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch; }
+    .plan { flex: 1 1 320px; min-width: 0; border-radius: 18px; padding: 30px; display: flex; flex-direction: column; gap: 14px; }
+    .plan-free { background: #2a4a72; border: 1px solid #5b7aa3; }
+    .plan-pro { background: #fff; color: #1e293b; box-shadow: 0 24px 50px rgba(0,0,0,0.25); }
+    .plan-name { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #cbd5e1; display: flex; justify-content: space-between; align-items: center; }
+    .plan-pro .plan-name { color: #1d4ed8; }
+    .trial-badge { background: #fef3c7; color: #92400e; font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; letter-spacing: 0; text-transform: none; }
+    .plan-price { font-size: 44px; font-weight: 800; line-height: 1.1; }
+    .plan-pro .plan-price { color: var(--ink); }
+    .plan-price span { font-size: 16px; font-weight: 500; color: var(--body); }
+    .plan-desc { font-size: 14.5px; color: #334155; }
+    .plan ul { list-style: none; font-size: 15.5px; display: flex; flex-direction: column; gap: 9px; }
+    .plan-free ul { color: #e2e8f0; }
+    .plan-pro ul { color: #334155; }
+    .plan li { padding-left: 26px; position: relative; }
+    .plan li::before { content: ''; position: absolute; left: 2px; top: 6px; width: 12px; height: 7px; border-left: 2.5px solid #34d399; border-bottom: 2.5px solid #34d399; transform: rotate(-45deg); }
+    .plan-pro li::before { border-color: #047857; }
+    .plan .btn { margin-top: auto; }
+    .btn-outline { background: transparent; color: #fff; border-color: #cbd5e1; }
+    .plan-fine { font-size: 12.5px; color: var(--body); text-align: center; }
+    .pricing-more { text-align: center; margin-top: 26px; font-size: 14.5px; }
+    .pricing-more a { color: #fcd34d; font-weight: 600; padding: 10px 4px; display: inline-block; }
 
-    /* Billing toggle */
-    .billing-toggle { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 1.5rem auto 0; }
-    .billing-toggle-track { position: relative; width: 48px; height: 26px; background: var(--gray-200); border-radius: 13px; cursor: pointer; transition: background 0.2s; }
-    .billing-toggle-track.annual { background: var(--navy); }
-    .billing-toggle-thumb { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
-    .billing-toggle-track.annual .billing-toggle-thumb { transform: translateX(22px); }
-    .billing-toggle-label { font-size: 14px; color: var(--gray-500); font-weight: 500; cursor: pointer; }
-    .billing-toggle-label.active { color: var(--gray-900); font-weight: 600; }
-    .billing-save-badge { background: #dcfce7; color: #16a34a; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-left: 4px; }
+    /* FAQ */
+    .faq { padding-top: 88px; padding-bottom: 40px; max-width: 860px; }
+    .faq h2 { margin-bottom: 8px; }
+    .faq > p { color: var(--body); margin-bottom: 24px; }
+    .faq details { border-bottom: 1px solid var(--line); }
+    .faq summary { cursor: pointer; list-style: none; padding: 18px 36px 18px 0; font-weight: 600; font-size: 17px; color: var(--ink); position: relative; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: '+'; position: absolute; right: 6px; top: 12px; font-size: 26px; font-weight: 400; color: var(--navy); }
+    .faq details[open] summary::after { content: '\2212'; }
+    .faq details p { padding: 0 0 20px; color: #334155; font-size: 16px; max-width: 760px; }
+    .link-btn { background: none; border: 0; color: #1d4ed8; font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
 
-    /* CTA Banner */
-    .cta-banner {
-      background: var(--navy);
-      padding: 4.5rem 2rem;
-      text-align: center;
-    }
-    .cta-banner h2 {
-      font-size: 36px;
-      font-weight: 700;
-      color: white;
-      margin-bottom: 1rem;
-      letter-spacing: -0.01em;
-    }
-    .cta-banner p { font-size: 17px; color: rgba(255,255,255,0.7); margin-bottom: 2rem; }
-    .btn-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: white;
-      color: var(--navy);
-      font-size: 16px;
-      font-weight: 600;
-      padding: 14px 30px;
-      border-radius: var(--r-lg);
-      border: none;
-      cursor: pointer;
-      font-family: 'Inter', sans-serif;
-      transition: opacity 0.15s;
-    }
-    .btn-cta:hover { opacity: 0.92; }
+    /* Checklist */
+    .checklist { padding-top: 48px; padding-bottom: 88px; }
+    .checklist-box { border: 1px solid var(--line); border-radius: 20px; padding: 32px 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: center; background: linear-gradient(120deg, #ffffff 55%, #fffbeb); }
+    .checklist-copy { flex: 1 1 380px; min-width: 0; }
+    .checklist-copy h2 { font-size: 26px; margin: 6px 0 8px; }
+    .checklist-copy p { color: var(--body); font-size: 15.5px; }
+    .checklist-form { flex: 1 1 360px; min-width: 0; }
+    .checklist-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .checklist-row input { flex: 1 1 200px; min-width: 0; height: 52px; border: 1px solid #94a3b8; border-radius: 10px; padding: 0 14px; font-size: 16px; font-family: inherit; }
+    .checklist-row input:focus { outline: 2px solid var(--navy); outline-offset: 1px; }
+    .checklist-row .btn { background: var(--navy); color: #fff; padding: 14px 20px; }
+    .checklist-form small { display: block; margin-top: 10px; font-size: 12.5px; color: var(--body); }
+    #checklist-thanks { display: none; font-weight: 600; color: #047857; }
 
-    /* Footer */
-    footer {
-      background: var(--gray-900);
-      padding: 2.5rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-    .footer-logo { display: flex; align-items: center; gap: 8px; color: white; }
-    .footer-logo-icon {
-      width: 28px;
-      height: 28px;
-      background: rgba(255,255,255,0.1);
-      border-radius: var(--r-sm);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .footer-logo-icon i { font-size: 15px; color: white; }
-    .footer-logo-name { font-size: 15px; font-weight: 600; }
-    .footer-right { font-size: 13px; color: var(--gray-500); }
+    /* Learn */
+    .learn { background: var(--tint); }
+    .learn .wrap { padding-top: 80px; padding-bottom: 80px; }
+    .learn h2 { font-size: 30px; margin-bottom: 6px; }
+    .learn p.sub { color: var(--body); margin-bottom: 24px; }
+    .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+    .tiles a { text-decoration: none; border-radius: 14px; padding: 20px; font-weight: 700; font-size: 16px; line-height: 1.35; background: #fff; border: 1px solid var(--line); transition: transform .12s, box-shadow .12s; }
+    .tiles a:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15,23,42,0.08); }
+    .calc-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .calc-chips a { font-size: 14.5px; font-weight: 600; color: var(--navy); background: #fff; border: 1px solid #cbd5e1; padding: 11px 16px; border-radius: 999px; text-decoration: none; }
+    .calc-chips a:hover { border-color: var(--navy); }
+    .learn h3 { font-size: 20px; margin: 44px 0 16px; }
 
-    /* Try-it calculator section */
-    .tryit-section { background: var(--navy); padding: 4rem 2rem; }
-    .tryit-inner { max-width: 900px; margin: 0 auto; }
-    .tryit-label { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; }
-    .tryit-headline { font-size: 28px; font-weight: 700; color: white; margin-bottom: 8px; line-height: 1.2; }
-    .tryit-sub { font-size: 15px; color: rgba(255,255,255,0.65); margin-bottom: 2rem; }
-    .tryit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
-    .tryit-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .tryit-field label { font-size: 12px; color: rgba(255,255,255,0.6); display: block; margin-bottom: 5px; }
-    .tryit-field input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid rgba(255,255,255,0.2); border-radius: var(--r-md); background: rgba(255,255,255,0.1); color: white; font-size: 15px; font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.15s; }
-    .tryit-field input::placeholder { color: rgba(255,255,255,0.35); }
-    .tryit-field input:focus { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.15); }
-    .tryit-btn { margin-top: 16px; width: 100%; height: 46px; background: white; color: var(--navy); border: none; border-radius: var(--r-lg); font-size: 15px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.15s; }
-    .tryit-btn:hover { background: var(--gray-100); }
-    .tryit-results { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: var(--r-xl); padding: 1.5rem; display: none; }
-    .tryit-results.show { display: block; }
-    .tryit-score-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .tryit-grade { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; flex-shrink: 0; }
-    .tryit-grade-label { font-size: 17px; font-weight: 600; color: white; }
-    .tryit-grade-sub { font-size: 13px; color: rgba(255,255,255,0.6); }
-    .tryit-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .tryit-metric { background: rgba(255,255,255,0.08); border-radius: var(--r-md); padding: 10px 12px; }
-    .tryit-metric-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 3px; }
-    .tryit-metric-value { font-size: 20px; font-weight: 700; color: white; }
-    .tryit-cta-link { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--blue); color: white; font-size: 14px; font-weight: 600; padding: 12px 20px; border-radius: var(--r-lg); text-decoration: none; transition: background 0.15s; }
-    .tryit-cta-link:hover { background: var(--blue-700); }
-    .tryit-placeholder { text-align: center; padding: 2.5rem 1rem; color: rgba(255,255,255,0.35); font-size: 14px; }
-    .tryit-placeholder i { font-size: 36px; display: block; margin-bottom: 10px; opacity: 0.4; }
-
-    @media (max-width: 768px) {
-      .hero h1 { font-size: 32px; }
-      .hero-sub { font-size: 15px; }
-      .features-grid, .steps, .pricing-grid { grid-template-columns: 1fr; }
-      .preview-grid { grid-template-columns: 1fr 1fr; }
-      .preview-score { grid-column: span 2; }
-      nav { padding: 0 1rem; }
-      .nav-link { display: none; }
-      .section { padding: 3rem 1.25rem; }
-      .tryit-section { padding: 3rem 1.25rem; }
-      .tryit-grid { grid-template-columns: 1fr; }
-      .tryit-inputs { grid-template-columns: 1fr 1fr; }
-      .tryit-headline { font-size: 22px; }
-    }
-    @media (max-width: 480px) {
-      .hero h1 { font-size: 26px; }
-      .hero-sub { font-size: 14px; }
-      .tryit-inputs { grid-template-columns: 1fr; }
-      .pricing-grid { grid-template-columns: 1fr !important; }
-    }
+    /* Final */
+    .final .wrap { padding-top: 72px; padding-bottom: 72px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+    .final h2 { font-size: 32px; }
+    .final p { color: var(--body); margin-top: 8px; }
 
     /* Support modal */
-    .s-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 1rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
-    .s-backdrop.open { opacity: 1; pointer-events: all; }
-    .s-modal { background: var(--white); border-radius: 16px; padding: 2rem; max-width: 460px; width: 100%; position: relative; transform: translateY(12px); transition: transform 0.2s; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
-    .s-backdrop.open .s-modal { transform: translateY(0); }
-    .s-close { position: absolute; top: 14px; right: 14px; background: none; border: none; cursor: pointer; color: var(--gray-400); font-size: 20px; line-height: 1; padding: 4px; border-radius: 6px; }
-    .s-close:hover { color: var(--gray-700); background: var(--gray-100); }
-    .s-icon { width: 48px; height: 48px; background: var(--blue-50); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; }
-    .s-icon i { font-size: 24px; color: var(--blue-600); }
-    .s-modal h2 { font-size: 20px; font-weight: 600; margin-bottom: 6px; color: var(--gray-900); }
-    .s-modal .s-sub { font-size: 14px; color: var(--gray-500); margin-bottom: 1.5rem; }
-    .s-email-row { display: flex; align-items: center; gap: 10px; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 8px; padding: 12px 16px; margin-bottom: 1.5rem; }
-    .s-email-row i { font-size: 18px; color: var(--gray-400); }
-    .s-email-row a { font-size: 14px; font-weight: 500; color: var(--navy); text-decoration: none; }
-    .s-email-row a:hover { text-decoration: underline; }
-    .s-divider { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; }
-    .s-divider::before, .s-divider::after { content:''; flex:1; height:1px; background:var(--gray-200); }
-    .s-divider span { font-size: 12px; color: var(--gray-400); white-space: nowrap; }
-    .s-label { font-size: 12px; color: var(--gray-500); display: block; margin-bottom: 4px; }
-    .s-input { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 14px; font-family: 'Inter', sans-serif; color: var(--gray-900); outline: none; margin-bottom: 10px; transition: border-color 0.15s; }
-    .s-input:focus { border-color: var(--blue-600); box-shadow: 0 0 0 3px var(--blue-100); }
-    .s-textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 14px; font-family: 'Inter', sans-serif; color: var(--gray-900); outline: none; margin-bottom: 12px; transition: border-color 0.15s; resize: vertical; min-height: 100px; }
-    .s-textarea:focus { border-color: var(--blue-600); box-shadow: 0 0 0 3px var(--blue-100); }
-    .s-submit { width: 100%; height: 44px; background: var(--navy); color: white; font-size: 14px; font-weight: 500; font-family: 'Inter', sans-serif; border: none; border-radius: 10px; cursor: pointer; transition: background 0.15s; }
-    .s-submit:hover { background: var(--navy-dark); }
-    .s-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-    .s-success { text-align: center; padding: 1rem 0; }
-    .s-success i { font-size: 40px; color: var(--green-600); display: block; margin-bottom: 12px; }
-    .s-success h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
-    .s-success p { font-size: 13px; color: var(--gray-500); }
+    .s-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 500; align-items: center; justify-content: center; padding: 16px; }
+    .s-backdrop.open { display: flex; }
+    .s-modal { background: #fff; border-radius: 16px; padding: 28px; width: 100%; max-width: 440px; position: relative; max-height: 92vh; overflow-y: auto; }
+    .s-close { position: absolute; top: 10px; right: 12px; background: none; border: 0; font-size: 26px; color: #64748b; cursor: pointer; width: 44px; height: 44px; }
+    .s-modal h2 { font-size: 22px; margin-bottom: 6px; }
+    .s-sub { font-size: 14px; color: var(--body); margin-bottom: 14px; }
+    .s-email-row { font-size: 15px; margin-bottom: 14px; font-weight: 600; }
+    .s-divider { text-align: center; font-size: 12.5px; color: #64748b; margin: 6px 0 12px; }
+    .s-label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    .s-input, .s-textarea { width: 100%; border: 1px solid #94a3b8; border-radius: 9px; padding: 11px 12px; font-size: 15px; font-family: inherit; margin-bottom: 12px; }
+    .s-textarea { min-height: 96px; resize: vertical; }
+    .s-submit { width: 100%; background: var(--navy); color: #fff; border: 0; border-radius: 10px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .s-success { text-align: center; padding: 20px 0; }
+    .s-success h3 { margin-bottom: 6px; }
+
+    @media (max-width: 900px) {
+      .hero .wrap { padding-top: 48px; gap: 24px; }
+      .hero-copy { padding-bottom: 8px; }
+      .hero h1 { font-size: 40px; letter-spacing: -1px; }
+      .hero-art { height: 380px; flex-basis: 100%; }
+      .hero-art img { left: 50%; margin-left: -150px; width: 320px; }
+      .chip-grade { left: 8px; top: 60px; } .chip-profit { left: 8px; top: 250px; }
+      .facts .wrap { grid-template-columns: 1fr; gap: 14px; }
+      h2 { font-size: 28px; }
+      .rows { gap: 64px; padding-top: 64px; }
+      .row { gap: 28px; }
+      .art-blue { height: 340px; } .art-amber { height: 300px; padding: 20px 20px 0; } .art-green { padding: 20px; }
+      .also-box { padding: 28px 22px; }
+      .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .checklist-box { padding: 26px 22px; }
+    }
+    @media (max-width: 560px) {
+      .hero h1 { font-size: 34px; }
+      .try-inputs { grid-template-columns: 1fr; }
+      .try-metrics strong { font-size: 22px; }
+      .pricing h2 { font-size: 28px; }
+      .plan { padding: 24px 20px; }
+      .plan-price { font-size: 38px; }
+    }
   </style>
+  <link rel="stylesheet" href="/site.css" />
+  <meta property="og:title" content="FlipIQ — Fix &amp; Flip Deal Analyzer with Lender-Ready Reports" />
+  <meta property="og:description" content="Analyze a fix and flip in minutes, then download a lender-ready report and deal memo to send to your lender or partner. Free to start." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FlipIQ" />
+  <meta property="og:image" content="https://reflipiq.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://reflipiq.com/og-image.png" />
 </head>
 <body>
-
-<nav>
-  <div class="logo">
-    <div class="logo-icon"><i class="ti ti-home-dollar" aria-hidden="true"></i></div>
-    <span class="logo-name">FlipIQ</span>
-  </div>
-  <div class="nav-links">
-    <a href="#features" class="nav-link">Features</a>
-    <a href="/pricing" class="nav-link">Pricing</a>
-    <a href="#" class="nav-link" onclick="openSupportModal();return false;">Support</a>
-    <a href="/analyze" class="btn-nav secondary">Open App</a>
-    <a href="/analyze" class="btn-nav primary">Start free</a>
-  </div>
-</nav>
-
-<section class="hero">
-  <div class="hero-badge">
-    <i class="ti ti-bolt" aria-hidden="true"></i>
-    Built for fix &amp; flip investors
-  </div>
-  <h1>From rough numbers to a <span>lender-ready report</span> in minutes</h1>
-  <p class="hero-sub">Run the numbers on any fix and flip, see what happens if the plan slips, and download a report and deal memo your lender or partner can read in two minutes.</p>
-  <div class="hero-ctas">
-    <a href="/analyze" class="btn-hero-primary">
-      <i class="ti ti-calculator" aria-hidden="true"></i>
-      Analyze a deal free
-    </a>
-    <a href="/sample-lender-report.pdf" target="_blank" rel="noopener" class="btn-hero-secondary" onclick="if(typeof gtag!=='undefined'){gtag('event','sample_report_view',{event_category:'funnel',report:'lender',placement:'home_hero'});}">
-      See a sample lender report
-    </a>
-  </div>
-  <p class="hero-note">Free to start &nbsp;·&nbsp; No credit card required &nbsp;·&nbsp; 5 free analyses per month</p>
-
-  <div class="hero-preview">
-    <div class="preview-bar">
-      <div class="dot red"></div>
-      <div class="dot amber"></div>
-      <div class="dot green"></div>
-      <div class="preview-url">reflipiq.com/analyze</div>
+<!-- fq:header -->
+<header class="fq-header">
+  <div class="fq-wrap">
+    <a class="fq-logo" href="/"><img src="/favicon.svg" alt="" width="32" height="32" /><span>FlipIQ</span></a>
+    <div class="fq-links" role="navigation" aria-label="Main">
+      <a class="fq-link fq-wide" href="/#how">How it works</a>
+      <a class="fq-link fq-wide" href="/#calculators">Calculators</a>
+      <a class="fq-link fq-wide" href="/#guides">Guides</a>
+      <a class="fq-link" href="/pricing">Pricing</a>
+      <a class="fq-cta" href="/analyze">Open the analyzer</a>
     </div>
-    <div class="preview-grid">
-      <div class="preview-score">
-        <div class="score-circle">B</div>
-        <div>
-          <div style="font-size:16px;font-weight:600;color:#047857;">Good deal</div>
-          <div style="font-size:13px;color:#059669;margin-top:2px;">Solid margins with acceptable risk</div>
-        </div>
+  </div>
+</header>
+<!-- /fq:header -->
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-copy">
+      <div class="pill eyebrow">For fix &amp; flip investors</div>
+      <h1>From rough numbers to a <span>lender-ready report</span> in minutes</h1>
+      <p class="hero-sub">Run the numbers on any flip, see what happens if the plan slips, and send your lender or partner a report they can read in two minutes.</p>
+      <div class="hero-btns">
+        <a class="btn btn-amber" href="/analyze" data-cta="hero_analyze">Analyze a deal free</a>
+        <a class="btn btn-ghost" href="#sample-reports" data-cta="hero_sample">See a sample report</a>
       </div>
-      <div class="preview-metric">
-        <div class="preview-metric-label">Net profit</div>
-        <div class="preview-metric-val" style="color:#059669;">$48,967</div>
-      </div>
-      <div class="preview-metric">
-        <div class="preview-metric-label">Profit margin</div>
-        <div class="preview-metric-val" style="color:#059669;">18.8%</div>
-      </div>
-      <div class="preview-metric">
-        <div class="preview-metric-label">Cash-on-cash ROI</div>
-        <div class="preview-metric-val">68.5%</div>
-      </div>
-      <div class="preview-metric">
-        <div class="preview-metric-label">Annualized ROI</div>
-        <div class="preview-metric-val">164%</div>
-      </div>
+      <p class="hero-note">5 free analyses a month. No card needed to start.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <img src="/sample-lender-report.png" alt="" width="430" height="517" />
+      <div class="chip chip-grade"><b>B</b><div><strong>Good deal</strong><small>Example: 18.9% margin</small></div></div>
+      <div class="chip chip-profit"><small>Net profit, example deal</small><strong>$49,992</strong></div>
     </div>
   </div>
 </section>
 
-<div class="social-proof">
-  <div class="social-proof-inner">
-    <div class="stat"><div class="stat-val">60s</div><div class="stat-label">Average analysis time</div></div>
-    <div class="stat"><div class="stat-val">A–D</div><div class="stat-label">Instant deal scoring</div></div>
-    <div class="stat"><div class="stat-val">PDF</div><div class="stat-label">Lender-ready reports</div></div>
-    <div class="stat"><div class="stat-val">70%</div><div class="stat-label">Rule built in</div></div>
+<section class="facts" aria-label="How FlipIQ handles your money and data">
+  <div class="wrap">
+    <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><div><strong>Payments handled by Stripe</strong>FlipIQ never sees or stores your card number.</div></div>
+    <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><strong>Your numbers stay with you</strong>Deals live in your browser unless you create an account.</div></div>
+    <div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg><div><strong>Cancel online, any time</strong>No contract, no phone call, no email needed.</div></div>
+  </div>
+</section>
+
+<section class="try" id="try">
+  <div class="wrap">
+    <div class="try-left">
+      <div class="eyebrow" style="color:#fcd34d;">Try it now, no signup</div>
+      <h2>Three numbers. One answer.</h2>
+      <p class="sub">Change any figure and watch the grade move.</p>
+      <div class="try-inputs">
+        <label for="t-purchase">Purchase price ($)<input type="number" id="t-purchase" value="148000" min="0" inputmode="numeric" oninput="quickCalc(true)" /></label>
+        <label for="t-rehab">Rehab budget ($)<input type="number" id="t-rehab" value="35000" min="0" inputmode="numeric" oninput="quickCalc(true)" /></label>
+        <label for="t-arv">After-repair value ($)<input type="number" id="t-arv" value="265000" min="0" inputmode="numeric" oninput="quickCalc(true)" /></label>
+      </div>
+      <p class="try-note">This quick version assumes an all-cash purchase with 2.5% buying and 8% selling costs. The full analyzer adds your loan, points and carrying costs.</p>
+    </div>
+    <div class="try-card" aria-live="polite">
+      <div class="try-score">
+        <div id="t-grade"></div>
+        <div><p id="t-grade-label"></p><p id="t-grade-sub"></p></div>
+      </div>
+      <div class="try-metrics">
+        <div><small>Net profit</small><strong id="t-profit"></strong></div>
+        <div><small>Max offer, 70% rule</small><strong id="t-mao"></strong></div>
+      </div>
+      <a class="btn btn-amber" id="t-full" href="/analyze" data-cta="try_full">Run the full analysis</a>
+    </div>
+  </div>
+</section>
+
+<div class="wrap rows" id="how">
+  <div class="row">
+    <div class="row-copy">
+      <div class="eyebrow" style="color:#047857;">1 · Analyze</div>
+      <h2>Know if it's a deal before you call the seller</h2>
+      <p>Enter the price, rehab budget and ARV. FlipIQ counts closing costs, loan interest, points and carrying costs, then gives you profit, return on cash, a maximum offer and a grade from A to D.</p>
+      <div class="grades">
+        <span style="background:#d1fae5;color:#065f46;">A · 20%+</span>
+        <span style="background:#dbeafe;color:#1e40af;">B · 15%</span>
+        <span style="background:#fef3c7;color:#92400e;">C · 10%</span>
+        <span style="background:#fee2e2;color:#991b1b;">D · under 10%</span>
+      </div>
+      <div class="row-links"><a href="/how-flipiq-calculates">See exactly how it's calculated</a></div>
+    </div>
+    <div class="row-art art-green">
+      <div class="cost-card">
+        <div class="cap">Where the money goes · example deal</div>
+        <div class="cost-line"><span>Purchase price</span><b>$148,000</b></div>
+        <div class="bar"><i style="width:56%;background:#1e3a5f;"></i></div>
+        <div class="cost-line"><span>Rehab budget</span><b>$35,000</b></div>
+        <div class="bar"><i style="width:13%;background:#1d4ed8;"></i></div>
+        <div class="cost-line"><span>Closing, carrying &amp; selling costs</span><b>$32,008</b></div>
+        <div class="bar"><i style="width:12%;background:#b45309;"></i></div>
+        <div class="cost-total"><span>Net profit on a $265,000 sale</span><span>$49,992</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row flip" id="sample-reports">
+    <div class="row-art art-blue">
+      <a class="memo" href="/sample-deal-memo.pdf" target="_blank" rel="noopener"><img src="/sample-deal-memo.png" alt="Sample FlipIQ deal memo, page one" loading="lazy" width="935" height="1125" /></a>
+      <a class="report" href="/sample-lender-report.pdf" target="_blank" rel="noopener"><img src="/sample-lender-report.png" alt="Sample FlipIQ lender report" loading="lazy" width="935" height="1125" /></a>
+    </div>
+    <div class="row-copy">
+      <div class="eyebrow" style="color:#1d4ed8;">2 · Report</div>
+      <h2>Hand your lender something they can say yes to</h2>
+      <p>One click turns the analysis into a one-page lender report and a two-page deal memo showing what happens if the ARV comes in low, the rehab runs over or the sale takes longer. These are real samples from an example deal.</p>
+      <div class="row-links">
+        <a href="/sample-lender-report.pdf" target="_blank" rel="noopener">Open the sample report (PDF)</a>
+        <a href="/sample-deal-memo.pdf" target="_blank" rel="noopener">Open the sample memo (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="row-copy">
+      <div class="eyebrow" style="color:#b45309;">3 · Share</div>
+      <h2>Send the deal as a link, not a spreadsheet</h2>
+      <p>Every deal has a clean summary page your partner, lender or agent can open on a phone. No account, no login, and it doesn't use one of their free analyses.</p>
+    </div>
+    <div class="row-art art-amber">
+      <img src="/sample-deal-page.png" alt="A shared FlipIQ deal summary page showing the score, profit and cost breakdown" width="828" height="712" />
+    </div>
   </div>
 </div>
 
-<section class="section" id="features">
-  <p class="section-label">Features</p>
-  <h2 class="section-title">Everything a lender or partner wants to see</h2>
-  <p class="section-sub">Stop rebuilding spreadsheets for every deal. FlipIQ runs the numbers and lays them out the way the people funding your deal expect.</p>
-  <div class="features-grid">
-    <div class="feature-card">
-      <div class="feature-icon"><i class="ti ti-trophy" aria-hidden="true"></i></div>
-      <p class="feature-title">Instant deal scoring</p>
-      <p class="feature-desc">Every deal gets an A through D grade with a plain-English explanation. Know in seconds whether to pursue or pass.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon"><i class="ti ti-file-analytics" aria-hidden="true"></i></div>
-      <p class="feature-title">Lender-ready PDF reports</p>
-      <p class="feature-desc">Generate professional reports in one click. Send to hard money lenders and partners without building anything in Word.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon"><i class="ti ti-calculator" aria-hidden="true"></i></div>
-      <p class="feature-title">Max allowable offer</p>
-      <p class="feature-desc">The 70% rule is built in. Know your max offer price before you call the seller and never overpay for a deal again.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon"><i class="ti ti-tools" aria-hidden="true"></i></div>
-      <p class="feature-title">Itemized rehab breakdown</p>
-      <p class="feature-desc">Break down rehab costs by category — kitchen, roof, HVAC, electrical, plumbing, and more. No more guessing at a single number.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon"><i class="ti ti-arrows-split" aria-hidden="true"></i></div>
-      <p class="feature-title">Exit strategy comparison</p>
-      <p class="feature-desc">Run Flip &amp; Sell, Rental Hold, and BRRRR side by side on the same deal. Pick the exit that puts the most money in your pocket.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon"><i class="ti ti-chart-line" aria-hidden="true"></i></div>
-      <p class="feature-title">ROI and annualized returns</p>
-      <p class="feature-desc">See cash-on-cash ROI and annualized return so you can compare deals across different timelines and rehab scopes.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon"><i class="ti ti-coin" aria-hidden="true"></i></div>
-      <p class="feature-title">Full cost breakdown</p>
-      <p class="feature-desc">Closing costs, carrying costs, rehab, loan interest and points — every dollar accounted for so your profit number is actually accurate.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon"><i class="ti ti-share" aria-hidden="true"></i></div>
-      <p class="feature-title">Shareable deal page</p>
-      <p class="feature-desc">Send any deal to your partner, lender, or mentor as a clean summary page. They open the link and see the score, profit and full cost breakdown, with no account needed.</p>
+<div class="wrap also">
+  <div class="also-box">
+    <h2>Also in the analyzer</h2>
+    <div class="also-grid">
+      <div><strong>Flip, rent or BRRRR</strong>Compare three exits on one deal.</div>
+      <div><strong>Itemized rehab budget</strong>Kitchen, roof, HVAC and your own lines.</div>
+      <div><strong>ARV from comps<span class="tag">Pro</span></strong>Price per square foot, averaged.</div>
+      <div><strong>Sensitivity table<span class="tag">Pro</span></strong>Nine ARV and rehab scenarios.</div>
+      <div><strong>Deal pipeline<span class="tag">Pro</span></strong>Track deals from analyzing to sold.</div>
+      <div><strong>Tax estimate<span class="tag">Pro</span></strong>Short-term versus long-term.</div>
     </div>
   </div>
-</section>
+</div>
 
-<section class="how-section" id="how-it-works">
-  <div class="how-inner">
-    <div style="text-align:center;">
-      <p class="section-label">How it works</p>
-      <h2 class="section-title">Three steps from deal to lender</h2>
-    </div>
-    <div class="steps">
-      <div class="step">
-        <div class="step-num">1</div>
-        <p class="step-title">Enter property details</p>
-        <p class="step-desc">Address, purchase price, rehab budget, financing terms, and hold period. Takes under a minute.</p>
-      </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <p class="step-title">Get your deal score</p>
-        <p class="step-desc">FlipIQ instantly calculates profit, ROI, margin, max offer, and scores the deal A through D.</p>
-      </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <p class="step-title">Send the report</p>
-        <p class="step-desc">Download the lender report and deal memo as PDFs and send them to your lender or partner, or keep them in your deal file.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- What you hand your lender -->
-<section class="section" id="sample-reports" style="padding-top:1rem;">
-  <p class="section-label">The output</p>
-  <h2 class="section-title">What you hand your lender</h2>
-  <p class="section-sub">Two documents from one set of numbers. These are real samples generated by FlipIQ from an example deal.</p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;max-width:860px;margin:0 auto;">
-    <a href="/sample-lender-report.pdf" target="_blank" rel="noopener" onclick="if(typeof gtag!=='undefined'){gtag('event','sample_report_view',{event_category:'funnel',report:'lender',placement:'home_samples'});}" style="display:block;text-decoration:none;color:inherit;border:1px solid var(--gray-200);border-radius:14px;overflow:hidden;background:white;">
-      <img src="/sample-lender-report.png" alt="Sample FlipIQ lender report showing deal score, net profit, ROI and cost breakdown" width="935" height="1125" loading="lazy" style="width:100%;height:auto;display:block;border-bottom:1px solid var(--gray-200);" />
-      <span style="display:block;padding:16px 18px;"><strong style="display:block;font-size:16px;color:var(--navy);">Lender report</strong><span style="font-size:14px;color:var(--gray-500);">One page: deal score, profit, ROI, the 70% rule check and a full cost breakdown. Open the PDF →</span></span>
-    </a>
-    <a href="/sample-deal-memo.pdf" target="_blank" rel="noopener" onclick="if(typeof gtag!=='undefined'){gtag('event','sample_report_view',{event_category:'funnel',report:'memo',placement:'home_samples'});}" style="display:block;text-decoration:none;color:inherit;border:1px solid var(--gray-200);border-radius:14px;overflow:hidden;background:white;">
-      <img src="/sample-deal-memo.png" alt="Page two of a sample FlipIQ deal memo showing rehab scope, downside scenarios and exit alternatives" width="935" height="1125" loading="lazy" style="width:100%;height:auto;display:block;border-bottom:1px solid var(--gray-200);" />
-      <span style="display:block;padding:16px 18px;"><strong style="display:block;font-size:16px;color:var(--navy);">Deal memo</strong><span style="font-size:14px;color:var(--gray-500);">Two pages for partners and private lenders: the thesis, rehab scope, what happens if the plan slips, and exit alternatives. Open the PDF →</span></span>
-    </a>
-  </div>
-</section>
-
-<!-- Try it calculator -->
-<section class="tryit-section">
-  <div class="tryit-inner">
-    <p class="tryit-label">Try it free — no signup</p>
-    <h2 class="tryit-headline">Run a deal in 10 seconds</h2>
-    <p class="tryit-sub">Enter 4 numbers. Get your deal score, profit, and ROI instantly.</p>
-    <div class="tryit-grid">
-      <div>
-        <div class="tryit-inputs">
-          <div class="tryit-field">
-            <label for="t-purchase">Purchase price ($)</label>
-            <input type="number" id="t-purchase" placeholder="140,000" oninput="quickCalc()" />
-          </div>
-          <div class="tryit-field">
-            <label for="t-arv">ARV ($)</label>
-            <input type="number" id="t-arv" placeholder="260,000" oninput="quickCalc()" />
-          </div>
-          <div class="tryit-field">
-            <label for="t-rehab">Rehab cost ($)</label>
-            <input type="number" id="t-rehab" placeholder="45,000" oninput="quickCalc()" />
-          </div>
-          <div class="tryit-field">
-            <label for="t-months">Hold months</label>
-            <input type="number" id="t-months" placeholder="6" oninput="quickCalc()" />
-          </div>
-        </div>
-        <button class="tryit-btn" onclick="quickCalcFull()"><i class="ti ti-calculator"></i> Calculate</button>
-      </div>
-      <div id="tryit-results-panel">
-        <div class="tryit-results" id="tryit-results">
-          <div class="tryit-score-row">
-            <div class="tryit-grade" id="t-grade"></div>
-            <div><p class="tryit-grade-label" id="t-grade-label"></p><p class="tryit-grade-sub" id="t-grade-sub"></p></div>
-          </div>
-          <div class="tryit-metrics">
-            <div class="tryit-metric"><p class="tryit-metric-label">Net profit</p><p class="tryit-metric-value" id="t-profit"></p></div>
-            <div class="tryit-metric"><p class="tryit-metric-label">Cash-on-cash ROI</p><p class="tryit-metric-value" id="t-roi"></p></div>
-          </div>
-          <a href="/analyze" class="tryit-cta-link"><i class="ti ti-chart-bar"></i> Get the full analysis — free</a>
-        </div>
-        <div class="tryit-placeholder" id="tryit-placeholder">
-          <i class="ti ti-home-dollar"></i>
-          Enter your numbers above to see the deal score
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="pricing">
-  <div style="text-align:center;">
-    <p class="section-label">Pricing</p>
-    <h2 class="section-title">Start free. Upgrade when you're ready.</h2>
-    <p class="section-sub" style="margin: 0 auto;">No contracts. Cancel any time. One good deal pays for years of the subscription.</p>
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <h2>Start free. Try Pro for 7 days.</h2>
+    <p class="sub">No contracts. Cancel online any time.</p>
     <div class="billing-toggle" id="billing-toggle">
-      <span class="billing-toggle-label active" id="lbl-monthly" onclick="setBilling('monthly')">Monthly</span>
-      <div class="billing-toggle-track" id="toggle-track" onclick="toggleBilling()">
-        <div class="billing-toggle-thumb"></div>
+      <button type="button" class="billing-toggle-label active" id="lbl-monthly" onclick="setBilling('monthly')">Monthly</button>
+      <button type="button" class="billing-toggle-track" id="toggle-track" onclick="toggleBilling()" aria-label="Switch between monthly and annual billing"><span class="billing-toggle-thumb"></span></button>
+      <button type="button" class="billing-toggle-label" id="lbl-annual" onclick="setBilling('annual')">Annual <span class="billing-save-badge">Save $120</span></button>
+    </div>
+    <div class="plans">
+      <div class="plan plan-free">
+        <div class="plan-name">Free</div>
+        <div class="plan-price">$0</div>
+        <ul>
+          <li>5 deal analyses per month</li>
+          <li>Deal score, profit, ROI and max offer</li>
+          <li>Full cost breakdown with loan points</li>
+          <li>Flip, rental and BRRRR comparison</li>
+          <li>Save up to 5 deals</li>
+          <li>Shareable summary page for any deal</li>
+        </ul>
+        <a class="btn btn-outline" href="/analyze" data-cta="pricing_free">Start free</a>
       </div>
-      <span class="billing-toggle-label" id="lbl-annual" onclick="setBilling('annual')">Annual <span class="billing-save-badge">Save 35%</span></span>
+      <div class="plan plan-pro">
+        <div class="plan-name">Pro <span class="trial-badge">7 days free</span></div>
+        <p class="plan-price" id="pro-price">$29 <span>/ month</span></p>
+        <p class="plan-desc" id="pro-desc">7 days free, then $29/month. Cancel before the trial ends and you pay nothing.</p>
+        <ul>
+          <li>Everything in Free, with unlimited analyses and saves</li>
+          <li>Lender-ready PDF report</li>
+          <li>Deal memo for partners and private lenders</li>
+          <li>ARV comps, sensitivity analysis and tax estimate</li>
+          <li>Deal pipeline, flip timeline and CSV export</li>
+          <li>Priority email support</li>
+        </ul>
+        <a href="https://buy.stripe.com/14AdR8dgedvI2sMcf34AU03" class="btn btn-amber" id="pro-cta" data-cta="pricing_trial">Start 7-day free trial</a>
+        <p class="plan-fine">Card required. You're charged when the trial ends unless you cancel first. No refunds after that, so use the 7 days.</p>
+      </div>
+    </div>
+    <p class="pricing-more"><a href="/pricing">Compare every feature on the pricing page</a></p>
+  </div>
+</section>
+
+<section class="wrap faq" id="faq">
+  <h2>Questions people ask before they pay</h2>
+  <p>Straight answers. If yours isn't here, <button type="button" class="link-btn" onclick="openSupportModal()">ask us</button>.</p>
+  <details>
+    <summary>How accurate are the numbers?</summary>
+    <p>The arithmetic is exact: FlipIQ adds up the costs you enter and subtracts them from your after-repair value. Every formula and default is published on <a href="/how-flipiq-calculates">How FlipIQ calculates</a>, so you or your lender can check it. What it can't do is verify your inputs. A profit figure is only as good as the ARV and rehab budget behind it, and FlipIQ is not an appraisal.</p>
+  </details>
+  <details>
+    <summary>What does my lender actually receive?</summary>
+    <p>A one-page PDF with the deal score, profit, return on cash, the 70% rule check and a full cost breakdown, plus a two-page deal memo with the rehab scope, risk scenarios and exit alternatives. You can also send a link to a read-only summary page. Open the <a href="/sample-lender-report.pdf" target="_blank" rel="noopener">sample report</a> and <a href="/sample-deal-memo.pdf" target="_blank" rel="noopener">sample memo</a> to see exactly what they'd get.</p>
+  </details>
+  <details>
+    <summary>What's free, and what do I pay for?</summary>
+    <p>The free plan gives you 5 analyses a month with the full cost breakdown, the flip, rental and BRRRR comparison, 5 saved deals and a shareable page for each. Pro removes the limits and adds the PDF lender report, the deal memo, ARV comps, sensitivity analysis, the tax estimate, the deal pipeline and CSV export.</p>
+  </details>
+  <details>
+    <summary>How does the 7-day trial work?</summary>
+    <p>Both Pro plans start with 7 days free. You enter a card at checkout and aren't charged during the trial. Cancel before it ends and you pay nothing. If you don't cancel, the plan you chose ($29 a month or $228 a year) starts and renews until you cancel.</p>
+  </details>
+  <details>
+    <summary>Can I get a refund?</summary>
+    <p>No, except where the law requires one. Payments are otherwise final, which is why every plan starts with 7 free days to decide. You can cancel online at any time, and you keep Pro until the end of the period you've paid for. The full policy is in the <a href="/terms">Terms of Service</a>.</p>
+  </details>
+  <details>
+    <summary>Where is my deal data kept?</summary>
+    <p>In your own browser, unless you create a free account, in which case your saved deals are stored with the account so you can reach them from any device. Card payments go through Stripe and FlipIQ never sees your card number. We don't sell personal information. Details are in the <a href="/privacy">Privacy Policy</a>.</p>
+  </details>
+  <details>
+    <summary>Who is behind FlipIQ, and how do I reach you?</summary>
+    <p>FlipIQ is an independent software business based in New Jersey. Email <a href="mailto:support@reflipiq.com">support@reflipiq.com</a> and we reply within one business day. Our mailing address is on the <a href="/about">About page</a>.</p>
+  </details>
+</section>
+
+<div class="wrap checklist" id="checklist">
+  <div class="checklist-box">
+    <div class="checklist-copy">
+      <div class="eyebrow" style="color:#b45309;">Free download</div>
+      <h2>The Fix &amp; Flip Deal Checklist</h2>
+      <p>What to check before you make an offer, on one printable page. We'll also send three short emails on using FlipIQ.</p>
+    </div>
+    <div class="checklist-form">
+      <form id="checklist-form" onsubmit="return submitChecklist(event)" novalidate>
+        <div class="checklist-row">
+          <label for="checklist-email" style="position:absolute;left:-9999px;">Email address</label>
+          <input type="email" id="checklist-email" placeholder="you@email.com" autocomplete="email" required />
+          <button type="submit" class="btn">Email me the checklist</button>
+        </div>
+        <small>Unsubscribe with one click. We don't share your address.</small>
+      </form>
+      <p id="checklist-thanks">Your download has started, and a copy is on its way to your inbox.</p>
     </div>
   </div>
-  <div class="pricing-grid" style="max-width:780px;margin:0 auto;grid-template-columns:1fr 1fr;">
-    <div class="pricing-card">
-      <p class="plan-name">Free</p>
-      <p class="plan-price">$0</p>
-      <p class="plan-desc">5 analyses/month. No credit card required.</p>
-      <ul class="plan-features">
-        <li><i class="ti ti-check" aria-hidden="true"></i>5 deal analyses per month</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Instant deal score A–D with narrative</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Profit, ROI, annualized ROI &amp; MAO</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Itemized rehab estimator + scope templates</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>BRRRR &amp; rental hold exit comparison</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Customizable closing cost percentages</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Save up to 5 deals</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Shareable summary page for any deal</li>
-      </ul>
-      <a href="/analyze" class="btn-plan outline">Start free</a>
+</div>
+
+<section class="learn">
+  <div class="wrap">
+    <div id="guides">
+      <h2>Learn the math</h2>
+      <p class="sub">Free guides, each built around a worked example with its sources listed.</p>
+      <div class="tiles">
+        <a href="/how-much-do-house-flippers-make" style="color:#065f46;border-top:4px solid #34d399;">How much do house flippers make?</a>
+        <a href="/cost-to-flip-a-house" style="color:#1e40af;border-top:4px solid #60a5fa;">What it costs to flip a house</a>
+        <a href="/hard-money-loan-payments" style="color:#92400e;border-top:4px solid #fbbf24;">Hard money loan payments</a>
+        <a href="/house-flipping-taxes" style="color:#991b1b;border-top:4px solid #f87171;">How house flips are taxed</a>
+        <a href="/how-to-calculate-arv" style="color:#1e3a5f;border-top:4px solid #1e3a5f;">How to calculate ARV</a>
+      </div>
     </div>
-    <div class="pricing-card featured">
-      <div class="popular-badge">Most popular</div>
-      <p class="plan-name">Pro</p>
-      <p class="plan-price" id="pro-price">$29 <span>/ month</span></p>
-      <p class="plan-desc" id="pro-desc">7 days free, then $29/month. Cancel before the trial ends and you pay nothing.</p>
-      <ul class="plan-features">
-        <li><i class="ti ti-check" aria-hidden="true"></i>Everything in Free</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i><strong>Unlimited</strong> deal analyses &amp; saves</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>ARV comp calculator</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Sensitivity analysis (9-scenario table)</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Capital gains tax estimate</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Deal pipeline stage tracking</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Flip timeline tracker — milestone to close</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Deal comparison — side-by-side analysis</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Lender-ready PDF report — one click</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Deal memo for partners and private lenders</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Send deal summary to lender via email</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Export all saved deals to CSV</li>
-        <li><i class="ti ti-check" aria-hidden="true"></i>Priority email support</li>
-      </ul>
-      <a href="https://buy.stripe.com/14AdR8dgedvI2sMcf34AU03" class="btn-plan primary" id="pro-cta">Start 7-day free trial</a>
-      <p style="font-size:12px;color:var(--gray-400);text-align:center;margin-top:8px;">Card required. Renews automatically after the trial until cancelled. No refunds.</p>
+    <div id="calculators">
+      <h3>Free calculators, no signup</h3>
+      <div class="calc-chips">
+        <a href="/fix-and-flip-calculator">Fix and flip calculator</a>
+        <a href="/house-flipping-calculator">House flipping calculator</a>
+        <a href="/house-flipping-profit-calculator">Profit calculator</a>
+        <a href="/70-rule-calculator">70% rule calculator</a>
+        <a href="/arv-calculator">ARV calculator</a>
+        <a href="/hard-money-loan-calculator">Hard money loan calculator</a>
+        <a href="/house-flipping-cost-estimator">House flipping cost estimator</a>
+        <a href="/real-estate-roi-calculator">ROI calculator</a>
+        <a href="/brrrr-calculator">BRRRR calculator</a>
+        <a href="/rental-cash-flow-calculator">Rental cash flow calculator</a>
+      </div>
     </div>
   </div>
 </section>
+
+<section class="final">
+  <div class="wrap">
+    <div>
+      <h2>Your next deal, analyzed in about a minute</h2>
+      <p>Free for 5 deals a month. No card needed.</p>
+    </div>
+    <a class="btn btn-amber" href="/analyze" data-cta="final_analyze">Analyze a deal free</a>
+  </div>
+</section>
+
+<!-- fq:footer -->
+<div class="fq-footer" role="contentinfo">
+  <div class="fq-wrap">
+    <div class="fq-cols">
+      <div>
+        <p class="fq-brand">FlipIQ</p>
+        <p>Fix-and-flip deal analysis with lender-ready reports. Based in New Jersey.</p>
+        <p><a href="mailto:support@reflipiq.com">support@reflipiq.com</a></p>
+      </div>
+      <div>
+        <p class="fq-h">Product</p>
+        <ul>
+          <li><a href="/analyze">Deal analyzer</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/how-flipiq-calculates">How FlipIQ calculates</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/referral">Refer a friend</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fq-h">Free calculators</p>
+        <ul>
+          <li><a href="/fix-and-flip-calculator">Fix &amp; flip calculator</a></li>
+          <li><a href="/house-flipping-calculator">House flipping calculator</a></li>
+          <li><a href="/house-flipping-profit-calculator">Profit calculator</a></li>
+          <li><a href="/70-rule-calculator">70% rule calculator</a></li>
+          <li><a href="/arv-calculator">ARV calculator</a></li>
+          <li><a href="/hard-money-loan-calculator">Hard money loan calculator</a></li>
+          <li><a href="/house-flipping-cost-estimator">Rehab cost estimator</a></li>
+          <li><a href="/real-estate-roi-calculator">ROI calculator</a></li>
+          <li><a href="/brrrr-calculator">BRRRR calculator</a></li>
+          <li><a href="/rental-cash-flow-calculator">Rental cash flow calculator</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fq-h">Guides</p>
+        <ul>
+          <li><a href="/how-much-do-house-flippers-make">How much flippers make</a></li>
+          <li><a href="/cost-to-flip-a-house">Cost to flip a house</a></li>
+          <li><a href="/hard-money-loan-payments">Hard money loan payments</a></li>
+          <li><a href="/house-flipping-taxes">House flipping taxes</a></li>
+          <li><a href="/how-to-calculate-arv">How to calculate ARV</a></li>
+        </ul>
+        <p class="fq-h" style="margin-top:20px;">Legal</p>
+        <ul>
+          <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms of Service</a></li>
+          <li><a href="https://billing.stripe.com/p/login/eVq5kCa42crE2sM92R4AU00" target="_blank" rel="noopener">Manage subscription</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fq-legal">
+      <span>&copy; 2026 FlipIQ. All rights reserved.</span>
+      <span>FlipIQ's results are estimates from the numbers you enter. They are not financial, tax, legal or lending advice.</span>
+    </div>
+  </div>
+</div>
+<!-- /fq:footer -->
+
+<!-- Support modal -->
+<div class="s-backdrop" id="support-modal" onclick="if(event.target===this)closeSupportModal()" role="dialog" aria-modal="true" aria-labelledby="s-title">
+  <div class="s-modal">
+    <button class="s-close" onclick="closeSupportModal()" aria-label="Close">&times;</button>
+    <div id="s-body">
+      <h2 id="s-title">Support</h2>
+      <p class="s-sub">We reply within one business day. Pro subscribers get priority.</p>
+      <div class="s-email-row"><a href="mailto:support@reflipiq.com">support@reflipiq.com</a></div>
+      <div class="s-divider">or send a message</div>
+      <label class="s-label" for="s-name">Your name</label>
+      <input class="s-input" type="text" id="s-name" autocomplete="name" />
+      <label class="s-label" for="s-email">Your email</label>
+      <input class="s-input" type="email" id="s-email" placeholder="you@email.com" autocomplete="email" />
+      <label class="s-label" for="s-message">Message</label>
+      <textarea class="s-textarea" id="s-message" placeholder="Tell us what you need help with"></textarea>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray-600);margin-bottom:14px;cursor:pointer;">
+        <input type="checkbox" id="s-pro" style="width:16px;height:16px;accent-color:var(--navy);cursor:pointer;" />
+        I'm a Pro subscriber
+      </label>
+      <button class="s-submit" id="s-submit-btn" onclick="submitSupportForm()">Send message</button>
+    </div>
+    <div class="s-success" id="s-success" style="display:none;">
+      <h3>Message sent</h3>
+      <p>We'll get back to you at the email you provided. Thanks for reaching out.</p>
+    </div>
+  </div>
+</div>
 
 <script>
+// ── Billing toggle ────────────────────────────────────────────────────────────
 var billingMode = 'monthly';
 var MONTHLY_LINK = 'https://buy.stripe.com/14AdR8dgedvI2sMcf34AU03';
 var ANNUAL_LINK  = 'https://buy.stripe.com/14AcN46RQajw2sMgvj4AU04';
 
-function toggleBilling() {
-  setBilling(billingMode === 'monthly' ? 'annual' : 'monthly');
-}
+function toggleBilling() { setBilling(billingMode === 'monthly' ? 'annual' : 'monthly'); }
 
 function setBilling(mode) {
   billingMode = mode;
@@ -881,128 +648,91 @@ function setBilling(mode) {
   document.getElementById('lbl-monthly').classList.toggle('active', !isAnnual);
   document.getElementById('lbl-annual').classList.toggle('active', isAnnual);
   document.getElementById('pro-price').innerHTML = isAnnual
-    ? '$19 <span>/ month <span style="font-size:12px;color:var(--gray-400);">billed $228/yr</span></span>'
+    ? '$19 <span>/ month, billed $228 a year</span>'
     : '$29 <span>/ month</span>';
   document.getElementById('pro-desc').textContent = isAnnual
     ? '7 days free, then $228/year (save $120). Cancel before the trial ends and you pay nothing.'
     : '7 days free, then $29/month. Cancel before the trial ends and you pay nothing.';
   document.getElementById('pro-cta').href = isAnnual ? ANNUAL_LINK : MONTHLY_LINK;
-  document.getElementById('pro-cta').textContent = 'Start 7-day free trial';
 }
-</script>
 
-<section class="cta-banner">
-  <h2>Stop leaving deals on the table</h2>
-  <p>Analyze your first deal in 60 seconds — free.</p>
-  <a href="/analyze" class="btn-cta">
-    <i class="ti ti-calculator" aria-hidden="true"></i>
-    Analyze a deal now
-  </a>
-</section>
+// ── Quick deal calculator ─────────────────────────────────────────────────────
+// All-cash, no carrying costs, 2.5% buying and 8% selling costs. The "full analysis" link opens the
+// analyzer with the same assumptions, so the profit shown here is the profit shown there.
+var quickCalcTracked = false;
+function quickCalc(fromInput) {
+  var purchase = parseFloat(document.getElementById('t-purchase').value) || 0;
+  var arv      = parseFloat(document.getElementById('t-arv').value) || 0;
+  var rehab    = parseFloat(document.getElementById('t-rehab').value) || 0;
+  var profit   = arv - (purchase + rehab + purchase * 0.025 + arv * 0.08);
+  var margin   = arv > 0 ? (profit / arv * 100) : 0;
+  var ready    = purchase > 0 && arv > 0;
 
-<!-- Referral / share section -->
-<section style="background:var(--navy);padding:3rem 2rem;text-align:center;">
-  <div style="max-width:540px;margin:0 auto;">
-    <p style="font-size:13px;font-weight:600;letter-spacing:0.07em;color:rgba(255,255,255,0.5);text-transform:uppercase;margin-bottom:10px;">Know a fellow investor?</p>
-    <h2 style="font-size:24px;font-weight:700;color:white;margin-bottom:10px;">Share FlipIQ with your network</h2>
-    <p style="font-size:15px;color:rgba(255,255,255,0.65);margin-bottom:1.5rem;">Most investors are still doing deal math in spreadsheets. Send them a better way.</p>
-    <button onclick="shareFlipIQ()" style="display:inline-flex;align-items:center;gap:8px;background:white;color:var(--navy);font-size:14px;font-weight:600;padding:12px 28px;border-radius:var(--r-lg);border:none;cursor:pointer;font-family:'Inter',sans-serif;transition:opacity 0.15s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
-      <i class="ti ti-share"></i> Copy share message
-    </button>
-    <div id="share-confirm" style="display:none;margin-top:12px;font-size:13px;color:#6ee7b7;display:none;align-items:center;justify-content:center;gap:5px;">
-      <i class="ti ti-circle-check"></i> Copied! Paste it anywhere.
-    </div>
-  </div>
-</section>
+  var grade, glabel, gbg, gtxt;
+  if      (margin >= 20) { grade='A'; glabel='Excellent deal'; gbg='#d1fae5'; gtxt='#065f46'; }
+  else if (margin >= 15) { grade='B'; glabel='Good deal';      gbg='#dbeafe'; gtxt='#1e40af'; }
+  else if (margin >= 10) { grade='C'; glabel='Fair deal';      gbg='#fef3c7'; gtxt='#92400e'; }
+  else                   { grade='D'; glabel='Poor deal';      gbg='#fee2e2'; gtxt='#991b1b'; }
+  var money = function(n) { return (Math.round(n) < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US'); };
 
+  var gEl = document.getElementById('t-grade');
+  gEl.textContent = ready ? grade : '–';
+  gEl.style.background = ready ? gbg : '#f1f5f9'; gEl.style.color = ready ? gtxt : '#64748b';
+  document.getElementById('t-grade-label').textContent = ready ? glabel : 'Enter a price and ARV';
+  document.getElementById('t-grade-sub').textContent = ready ? 'Profit is ' + margin.toFixed(1) + '% of the after-repair value' : 'The grade appears as you type';
+  var pEl = document.getElementById('t-profit');
+  pEl.textContent = ready ? money(profit) : '–';
+  pEl.style.color = !ready ? '#0f172a' : profit >= 0 ? '#047857' : '#b91c1c';
+  document.getElementById('t-mao').textContent = arv > 0 ? money(arv * 0.7 - rehab) : '–';
 
-<!-- SEO 2026-06-16: Free calculators internal-link section -->
-<section class="section" style="padding-top:0;">
-  <div style="background:#f8faff;border:1px solid var(--gray-200);border-radius:var(--r-xl);padding:2rem;">
-    <p class="section-label">Free Tools</p>
-    <h2 class="section-title" style="font-size:28px;margin-bottom:0.5rem;">Free real estate investing calculators</h2>
-    <p class="section-sub" style="margin-bottom:1.5rem;">No signup required. Run the numbers on any deal with FlipIQ's free calculators.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;">
-      <a href="/fix-and-flip-calculator" style="font-size:14px;font-weight:500;color:#1d4ed8;background:#eff6ff;border:1px solid #dbeafe;padding:8px 16px;border-radius:8px;">Fix and flip calculator</a>
-      <a href="/house-flipping-calculator" style="font-size:14px;font-weight:500;color:#1d4ed8;background:#eff6ff;border:1px solid #dbeafe;padding:8px 16px;border-radius:8px;">House flipping calculator</a>
-      <a href="/brrrr-calculator" style="font-size:14px;font-weight:500;color:#1d4ed8;background:#eff6ff;border:1px solid #dbeafe;padding:8px 16px;border-radius:8px;">BRRRR calculator</a>
-      <a href="/arv-calculator" style="font-size:14px;font-weight:500;color:#1d4ed8;background:#eff6ff;border:1px solid #dbeafe;padding:8px 16px;border-radius:8px;">ARV calculator</a>
-      <a href="/70-rule-calculator" style="font-size:14px;font-weight:500;color:#1d4ed8;background:#eff6ff;border:1px solid #dbeafe;padding:8px 16px;border-radius:8px;">70% rule calculator</a>
-      <a href="/hard-money-loan-calculator" style="font-size:14px;font-weight:500;color:#1d4ed8;background:#eff6ff;border:1px solid #dbeafe;padding:8px 16px;border-radius:8px;">Hard money loan calculator</a>
-      <a href="/house-flipping-cost-estimator" style="font-size:14px;font-weight:500;color:#1d4ed8;background:#eff6ff;border:1px solid #dbeafe;padding:8px 16px;border-radius:8px;">House flipping cost estimator</a>
-    </div>
-  </div>
-</section>
+  document.getElementById('t-full').href = ready
+    ? '/analyze?src=calc&from=home&p=' + encodeURIComponent(purchase) + '&v=' + encodeURIComponent(arv)
+      + '&r-other=' + encodeURIComponent(rehab) + '&m=6&t=0&i=0&l=0&r=0&cb=2.5&cs=8'
+    : '/analyze';
 
-<footer>
-  <div class="footer-logo">
-    <div class="footer-logo-icon"><i class="ti ti-home-dollar" aria-hidden="true"></i></div>
-    <span class="footer-logo-name">FlipIQ</span>
-  </div>
-  <div class="footer-right" style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:16px;align-items:center;">
-    <a href="/pricing" style="color:inherit;opacity:0.7;">Pricing</a>
-    <a href="/pricing#faq" style="color:inherit;opacity:0.7;">FAQ</a>
-    <a href="/referral" style="color:inherit;opacity:0.7;">Refer a Friend</a>
-    <a href="/fix-and-flip-calculator" style="color:inherit;opacity:0.7;">Fix &amp; Flip Calculator</a>
-    <a href="/house-flipping-calculator" style="color:inherit;opacity:0.7;">House Flipping Calculator</a>
-    <a href="/70-rule-calculator" style="color:inherit;opacity:0.7;">70% Rule Calculator</a>
-    <a href="/house-flipping-profit-calculator" style="color:inherit;opacity:0.7;">Profit Calculator</a>
-    <a href="/arv-calculator" style="color:inherit;opacity:0.7;">ARV Calculator</a>
-    <a href="/real-estate-roi-calculator" style="color:inherit;opacity:0.7;">ROI Calculator</a>
-    <a href="/rental-cash-flow-calculator" style="color:inherit;opacity:0.7;">Rental Cash Flow</a>
-    <a href="/how-much-do-house-flippers-make" style="color:inherit;opacity:0.7;">How Much Flippers Make</a>
-    <a href="/cost-to-flip-a-house" style="color:inherit;opacity:0.7;">Cost to Flip a House</a>
-    <a href="/hard-money-loan-payments" style="color:inherit;opacity:0.7;">Hard Money Loan Payments</a>
-    <a href="/house-flipping-taxes" style="color:inherit;opacity:0.7;">House Flipping Taxes</a>
-    <a href="/how-to-calculate-arv" style="color:inherit;opacity:0.7;">How to Calculate ARV</a>
-    <span>© 2026 FlipIQ. All rights reserved.</span>
-    <a href="mailto:support@reflipiq.com" style="color:inherit;opacity:0.7;">support@reflipiq.com</a>
-  </div>
-  <div style="flex-basis:100%;width:100%;text-align:center;font-size:12px;margin-top:8px;color:rgba(255,255,255,0.6);"><a href="/about" style="color:rgba(255,255,255,0.6);">About</a> · <a href="/privacy" style="color:rgba(255,255,255,0.6);">Privacy Policy</a> · <a href="/terms" style="color:rgba(255,255,255,0.6);">Terms of Service</a> · <a href="https://billing.stripe.com/p/login/eVq5kCa42crE2sM92R4AU00" target="_blank" rel="noopener" style="color:rgba(255,255,255,0.6);">Manage subscription</a></div>
-</footer>
+  if (fromInput && !quickCalcTracked && typeof gtag !== 'undefined') {
+    quickCalcTracked = true;
+    gtag('event', 'quick_calc_used', { event_category: 'engagement' });
+  }
+}
+quickCalc(false);
 
-<!-- Support modal -->
-<div class="s-backdrop" id="support-modal" onclick="if(event.target===this)closeSupportModal()">
-  <div class="s-modal">
-    <button class="s-close" onclick="closeSupportModal()">&times;</button>
-    <div id="s-body">
-      <div class="s-icon"><i class="ti ti-headset"></i></div>
-      <h2>Support</h2>
-      <p class="s-sub">We typically respond within a few hours. Pro subscribers get priority.</p>
-      <div class="s-email-row">
-        <i class="ti ti-mail"></i>
-        <a href="mailto:support@reflipiq.com">support@reflipiq.com</a>
-      </div>
-      <div class="s-divider"><span>or send a message</span></div>
-      <label class="s-label" for="s-name">Your name</label>
-      <input class="s-input" type="text" id="s-name" placeholder="Your name" autocomplete="off" />
-      <label class="s-label" for="s-email">Your email</label>
-      <input class="s-input" type="email" id="s-email" placeholder="you@email.com" autocomplete="off" />
-      <label class="s-label" for="s-message">Message</label>
-      <textarea class="s-textarea" id="s-message" placeholder="Tell us what you need help with..."></textarea>
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray-600);margin-bottom:14px;cursor:pointer;">
-        <input type="checkbox" id="s-pro" style="width:15px;height:15px;accent-color:var(--navy);cursor:pointer;" />
-        I'm a Pro subscriber
-      </label>
-      <button class="s-submit" id="s-submit-btn" onclick="submitSupportForm()">Send message</button>
-    </div>
-    <div class="s-success" id="s-success" style="display:none;">
-      <i class="ti ti-circle-check"></i>
-      <h3>Message sent!</h3>
-      <p>We'll get back to you at the email you provided. Thanks for reaching out.</p>
-    </div>
-  </div>
-</div>
+// ── Checklist signup ──────────────────────────────────────────────────────────
+function submitChecklist(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  var input = document.getElementById('checklist-email');
+  var email = input.value.trim();
+  if (!email || email.indexOf('@') < 1 || email.indexOf('.') < 0) {
+    input.focus(); input.style.borderColor = '#dc2626';
+    setTimeout(function() { input.style.borderColor = ''; }, 1500);
+    return false;
+  }
+  fetch('/api/subscribe', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email, source: 'checklist_bar' })
+  }).catch(function() {});
+  document.getElementById('checklist-form').style.display = 'none';
+  document.getElementById('checklist-thanks').style.display = 'block';
+  if (typeof gtag !== 'undefined') { gtag('event', 'checklist_download', { event_category: 'lead', placement: 'home' }); }
+  var a = document.createElement('a'); a.href = '/flipiq-deal-checklist.pdf'; a.download = 'FlipIQ-Deal-Checklist.pdf';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  return false;
+}
 
-<script>
+// ── Button click tracking ─────────────────────────────────────────────────────
+document.addEventListener('click', function(e) {
+  var a = e.target && e.target.closest ? e.target.closest('[data-cta]') : null;
+  if (a && typeof gtag !== 'undefined') { gtag('event', 'home_cta_click', { event_category: 'engagement', cta: a.getAttribute('data-cta') }); }
+});
+
+// ── Support modal ─────────────────────────────────────────────────────────────
 function openSupportModal() {
   document.getElementById('support-modal').classList.add('open');
   document.getElementById('s-body').style.display = '';
   document.getElementById('s-success').style.display = 'none';
 }
-function closeSupportModal() {
-  document.getElementById('support-modal').classList.remove('open');
-}
+function closeSupportModal() { document.getElementById('support-modal').classList.remove('open'); }
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeSupportModal(); });
 function submitSupportForm() {
   var name    = document.getElementById('s-name').value.trim();
   var email   = document.getElementById('s-email').value.trim();
@@ -1034,70 +764,6 @@ function submitSupportForm() {
     btn.textContent = 'Send message';
   });
 }
-
-// ── Quick deal calculator ─────────────────────────────────────────────────────
-function quickCalc() {
-  var purchase = parseFloat(document.getElementById('t-purchase').value) || 0;
-  var arv      = parseFloat(document.getElementById('t-arv').value) || 0;
-  var rehab    = parseFloat(document.getElementById('t-rehab').value) || 0;
-  var months   = parseFloat(document.getElementById('t-months').value) || 6;
-
-  if (!purchase || !arv || !rehab) return;
-
-  var closingBuy  = purchase * 0.025;
-  var closingSell = arv * 0.08;
-  var carrying    = purchase * 0.008 * months; // ~0.8%/mo as proxy
-  var totalOut    = purchase + rehab + closingBuy + carrying + closingSell;
-  var profit      = arv - totalOut;
-  var cashIn      = Math.max(purchase + rehab + closingBuy, 1);
-  var roi         = profit / cashIn * 100;
-  var margin      = arv > 0 ? (profit / arv * 100) : 0;
-
-  var grade, glabel, gsub, gbg, gtxt;
-  if      (margin >= 20) { grade='A'; glabel='Excellent deal';   gsub='Strong margins — move forward';        gbg='#ecfdf5'; gtxt='#047857'; }
-  else if (margin >= 15) { grade='B'; glabel='Good deal';        gsub='Solid margins with acceptable risk';   gbg='#eff6ff'; gtxt='#1d4ed8'; }
-  else if (margin >= 10) { grade='C'; glabel='Fair deal';        gsub='Thin margins — try to negotiate down'; gbg='#fffbeb'; gtxt='#b45309'; }
-  else                   { grade='D'; glabel='Poor deal';        gsub='Numbers don\'t work at this price';    gbg='#fef2f2'; gtxt='#b91c1c'; }
-
-  var fmt = function(n) { return Math.abs(Math.round(n)).toLocaleString(); };
-  var pct = function(n) { return (n >= 0 ? '' : '-') + Math.abs(Math.round(n * 10) / 10) + '%'; };
-
-  var gEl = document.getElementById('t-grade');
-  gEl.textContent = grade; gEl.style.background = gbg; gEl.style.color = gtxt;
-  document.getElementById('t-grade-label').textContent = glabel;
-  document.getElementById('t-grade-sub').textContent = gsub;
-  document.getElementById('t-profit').textContent = (profit < 0 ? '-' : '') + '$' + fmt(profit);
-  document.getElementById('t-profit').style.color = profit >= 0 ? '#6ee7b7' : '#fca5a5';
-  document.getElementById('t-roi').textContent = pct(roi);
-  document.getElementById('t-roi').style.color = roi >= 15 ? '#6ee7b7' : roi >= 0 ? '#fcd34d' : '#fca5a5';
-
-  document.getElementById('tryit-results').classList.add('show');
-  document.getElementById('tryit-placeholder').style.display = 'none';
-
-  if (typeof gtag !== 'undefined') { gtag('event', 'quick_calc_used', {event_category:'engagement'}); }
-}
-
-function shareFlipIQ() {
-  var msg = "Just found this — FlipIQ lets you analyze fix-and-flip deals in 60 seconds. Profit, ROI, deal score, and a lender-ready PDF report. Free to try: https://reflipiq.com";
-  try {
-    navigator.clipboard.writeText(msg).then(function() {
-      var confirm = document.getElementById('share-confirm');
-      if (confirm) { confirm.style.display = 'flex'; setTimeout(function() { confirm.style.display = 'none'; }, 3000); }
-    });
-  } catch(e) {
-    // Fallback
-    var ta = document.createElement('textarea');
-    ta.value = msg; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-    var confirm = document.getElementById('share-confirm');
-    if (confirm) { confirm.style.display = 'flex'; setTimeout(function() { confirm.style.display = 'none'; }, 3000); }
-  }
-  if (typeof gtag !== 'undefined') { gtag('event', 'referral_share', {event_category:'engagement'}); }
-}
-
-function quickCalcFull() {
-  quickCalc();
-}
 </script>
-
 </body>
 </html>
