@@ -1347,7 +1347,7 @@ var compIdCounter = 0;
 
 function toggleArvCalc() {
   if (!isPro()) {
-    showToast('ARV comp calculator is a Pro feature — upgrade at $29/mo.');
+    showToast('ARV comp calculator is a Pro feature — try Pro free for 7 days.');
     return;
   }
   var section = el('arv-calc-section');
@@ -1695,10 +1695,10 @@ function calc() {
   var rows = [
     ['Purchase price', purchase, false, ''],
     ['Rehab budget', rehab, false, ''],
-    ['Closing costs — buy (2.5%)', closingBuy, false, ''],
+    ['Closing costs — buy (' + (Math.round(_cp.buy * 10000) / 100) + '%)', closingBuy, false, ''],
     ['Carrying costs (' + Math.round(months) + ' mo' + (hoa > 0 ? ', incl. HOA' : '') + ')', carrying, false, ''],
     ['Loan points (' + pointsPct + '%)', points, false, ''],
-    ['Selling costs (8%)', closingSell, false, ''],
+    ['Selling costs (' + (Math.round(_cp.sell * 10000) / 100) + '%)', closingSell, false, ''],
     ['ARV', arv, true, '#059669'],
     ['Net profit', profit, true, pc]
   ];
@@ -2183,9 +2183,9 @@ function generatePDF() {
     var tableRows = [
       {label:'Purchase Price',              value:'$'+fmt(d.purchase),          bold:false},
       {label:'Rehab Budget',                value:'$'+fmt(d.rehab),             bold:false},
-      {label:'Closing Costs — Buy (2.5%)',  value:'$'+fmt(d.closingBuy),        bold:false},
+      {label:'Closing Costs — Buy (' + (d.purchase > 0 ? Math.round(d.closingBuy / d.purchase * 10000) / 100 : 2.5) + '%)',  value:'$'+fmt(d.closingBuy),        bold:false},
       {label:'Carrying Costs ('+Math.round(d.months)+' mo'+(d.hoa>0?' incl. HOA':'')+')' , value:'$'+fmt(d.carrying), bold:false},
-      {label:'Selling Costs (8%)',          value:'$'+fmt(d.closingSell),       bold:false},
+      {label:'Selling Costs (' + (d.arv > 0 ? Math.round(d.closingSell / d.arv * 10000) / 100 : 8) + '%)',          value:'$'+fmt(d.closingSell),       bold:false},
       {label:'Loan Points ('+(d.pointsPct||0)+'%)', value:'$'+fmt(d.points||0),  bold:false, skip:!(d.points>0)},
       {label:'Total Cost',                  value:'$'+fmt(d.totalOut),          bold:true,  color:null},
       {label:'ARV',                         value:'$'+fmt(d.arv),               bold:true,  color:[5,150,105]},
