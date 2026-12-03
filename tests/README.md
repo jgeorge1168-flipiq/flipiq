@@ -24,7 +24,7 @@ sent by Supabase Auth through Resend from support@reflipiq.com. To hide accounts
 event, which starts the welcome series built in Resend -> Automations. It needs `RESEND_API_KEY`
 in Vercel; without it the function only adds the address to Mailchimp, as before.
 
-    python3 tests/test_guides.py .    # guide pages: figures, calculators, links, analyzer handoff
+    python3 tests/test_guides.py .    # guide pages and about page: figures, calculators, links, analyzer handoff
 
 ## Guide pages
 

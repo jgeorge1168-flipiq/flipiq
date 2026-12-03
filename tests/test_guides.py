@@ -108,5 +108,17 @@ with sync_playwright() as pw:
 
 sm = open(os.path.join(ROOT, 'sitemap.xml')).read()
 check('guides are in the sitemap', all('https://reflipiq.com/' + g + '<' in sm for g in GUIDES))
+
+# About page
+import glob as _glob
+about = open(os.path.join(ROOT, 'about.html')).read()
+check('about page is in the sitemap', 'https://reflipiq.com/about<' in sm)
+check('about page has the mailing address', '152 Washington Street, Unit B' in about and 'Morristown, NJ 07960' in about)
+check('about page has the support email', 'mailto:support@reflipiq.com' in about)
+check('about page names no person', not any(w in about for w in ('Jeff', 'George', 'founder', 'Founder')))
+check('about page makes no customer claims', not any(w in about.lower() for w in ('testimonial', 'trusted by', 'investors use', 'customers')))
+check('about page states the trial and prices', '$29 per month' in about and '$228 per year' in about and '7-day free trial' in about)
+_pages = [p for p in _glob.glob(os.path.join(ROOT, '*.html'))]
+check('every page links to the about page', all('href="/about"' in open(p).read() for p in _pages))
 print('\n%d/%d passed' % (sum(results), len(results)))
 sys.exit(0 if all(results) else 1)
