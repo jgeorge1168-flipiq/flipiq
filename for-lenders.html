@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Lenders: How to Read a FlipIQ Deal Report | FlipIQ</title>
+  <meta name="description" content="What a FlipIQ lender report, deal memo and deal summary show, how each figure is calculated, and what FlipIQ does and does not verify." />
+  <link rel="canonical" href="https://reflipiq.com/for-lenders" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; color: #1e293b; background: #f8fafc; line-height: 1.7; font-size: 16px; }
+    nav { background: #1e3a5f; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    nav a { color: white; text-decoration: none; font-weight: 600; }
+    nav a.back { font-weight: 500; font-size: 14px; opacity: 0.8; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 24px 72px; }
+    h1 { font-size: 2rem; letter-spacing: -0.5px; color: #1e3a5f; margin-bottom: 6px; }
+    .updated { color: #64748b; font-size: 14px; margin-bottom: 32px; }
+    h2 { font-size: 1.15rem; color: #1e3a5f; margin: 32px 0 10px; }
+    p, li { margin-bottom: 10px; }
+    ul { padding-left: 22px; margin-bottom: 10px; }
+    a { color: #2563eb; }
+    footer { border-top: 1px solid #e2e8f0; padding: 24px; text-align: center; font-size: 14px; color: #64748b; }
+    footer a { color: #64748b; margin: 0 8px; }
+    main { max-width: 860px; }
+    .lede { font-size: 1.12rem; color: #475569; margin-bottom: 10px; }
+    .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #1d4ed8; margin-bottom: 6px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 18px 0 8px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; }
+    .card h3 { font-size: 1.02rem; color: #0f172a; margin-bottom: 6px; }
+    .card p { font-size: 0.95rem; color: #475569; margin: 0; }
+    .btn { display: inline-block; background: #f59e0b; color: #1e293b; font-weight: 700; text-decoration: none; padding: 13px 20px; border-radius: 10px; border: 0; cursor: pointer; font-family: inherit; font-size: 15px; }
+    .btn.navy { background: #1e3a5f; color: #fff; }
+    .btn.ghost { background: #fff; color: #1e3a5f; border: 1px solid #cbd5e1; }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 18px 0 6px; }
+    .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 14px 16px; margin: 18px 0; font-size: 15px; }
+    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+    .shots a { display: block; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #fff; }
+    .shots img { width: 100%; height: auto; display: block; }
+    .shots span { display: block; padding: 10px 12px; font-size: 14px; font-weight: 600; }
+    @media (max-width: 560px) { .shots { grid-template-columns: 1fr; } }
+  </style>
+  <link rel="stylesheet" href="/site.css" />
+  <meta property="og:title" content="For Lenders: How to Read a FlipIQ Deal Report | FlipIQ" />
+  <meta property="og:description" content="What a FlipIQ lender report, deal memo and deal summary show, how each figure is calculated, and what FlipIQ does and does not verify." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FlipIQ" />
+  <meta property="og:image" content="https://reflipiq.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://reflipiq.com/og-image.png" />
+  <script src="/notrack.js"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7TY5V5RCS9"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-7TY5V5RCS9');
+  </script>
+</head>
+<body>
+<!-- fq:header -->
+<header class="fq-header">
+  <div class="fq-wrap">
+    <a class="fq-logo" href="/"><img src="/favicon.svg" alt="" width="32" height="32" /><span>FlipIQ</span></a>
+    <div class="fq-links" role="navigation" aria-label="Main">
+      <a class="fq-link fq-wide" href="/#how">How it works</a>
+      <a class="fq-link fq-wide" href="/#calculators">Calculators</a>
+      <a class="fq-link fq-wide" href="/#guides">Guides</a>
+      <a class="fq-link" href="/pricing">Pricing</a>
+      <a class="fq-cta" href="/analyze">Open the analyzer</a>
+    </div>
+  </div>
+</header>
+<!-- /fq:header -->
+<main>
+<p class="eyebrow">For lenders and brokers</p>
+<h1>When a borrower sends you a FlipIQ report</h1>
+<p class="lede">FlipIQ is a deal analyzer that fix-and-flip investors use to work out a deal's numbers and present them. This page explains what you're looking at, how each figure is calculated, and what FlipIQ does and doesn't check.</p>
+
+<h2>What you may receive</h2>
+<div class="cards">
+  <div class="card"><h3>Lender report (PDF, one page)</h3><p>Deal score, net profit, margin, return on cash, the 70% rule check and a line-by-line cost breakdown.</p></div>
+  <div class="card"><h3>Deal memo (PDF, two pages)</h3><p>The deal structure and rehab scope, what happens to profit if the ARV comes in low or the rehab runs over, and rental and BRRRR alternatives.</p></div>
+  <div class="card"><h3>Deal summary link</h3><p>A read-only web page with the same headline numbers. It opens on any device with no account or sign-in.</p></div>
+</div>
+<div class="shots">
+  <a href="/sample-lender-report.pdf" target="_blank" rel="noopener"><img src="/sample-lender-report.png" alt="Sample FlipIQ lender report" width="935" height="1125" loading="lazy" /><span>Open the sample lender report (PDF)</span></a>
+  <a href="/sample-deal-memo.pdf" target="_blank" rel="noopener"><img src="/sample-deal-memo.png" alt="Sample FlipIQ deal memo" width="935" height="1125" loading="lazy" /><span>Open the sample deal memo (PDF)</span></a>
+</div>
+<p>These samples were generated by FlipIQ from an example deal.</p>
+
+<h2>How to read the numbers</h2>
+<ul>
+  <li><strong>Net profit</strong> is the after-repair value minus every cost the borrower entered: purchase, rehab, buying and selling costs, loan interest, points, taxes, insurance and HOA dues for the hold period.</li>
+  <li><strong>Profit margin</strong> is net profit as a share of the ARV. It is the cushion against a lower sale price or a rehab overrun.</li>
+  <li><strong>Deal score</strong> follows the margin only: A is 20% or more, B is 15%, C is 10%, D is 5% and F is anything below or a loss.</li>
+  <li><strong>Return on cash</strong> is net profit divided by the borrower's cash in the deal: down payment, rehab, buying costs and points.</li>
+  <li><strong>Break-even ARV</strong>, on the memo, is the sale price at which the deal makes nothing.</li>
+</ul>
+<p>Interest is calculated as interest-only on the full loan amount for the whole hold period. If you fund rehab in draws and charge interest only on drawn funds, your borrower's actual interest will be somewhat lower than the report shows.</p>
+<div class="btn-row">
+  <a class="btn" href="/how-flipiq-calculates">See every formula and default</a>
+</div>
+
+<h2>What FlipIQ does not do</h2>
+<ul>
+  <li><strong>It does not verify anything.</strong> The purchase price, ARV and rehab budget are the borrower's own figures. FlipIQ does the arithmetic on them and nothing more.</li>
+  <li><strong>It is not an appraisal or a valuation.</strong> No property records, comparable sales or automated values are pulled in. Any comps shown were typed in by the borrower.</li>
+  <li><strong>It is not a credit decision or advice.</strong> A report is a clear presentation of a borrower's assumptions, to be checked against your own underwriting.</li>
+</ul>
+<div class="note">A good first question for any report: where did the ARV come from? It drives the profit, the margin and the grade.</div>
+
+<h2>Useful for your own borrowers</h2>
+<div class="cards">
+  <div class="card"><h3>Ask for the deal link</h3><p>If a borrower already uses FlipIQ, the "Share this deal" button gives them a summary link they can send with a loan request.</p></div>
+  <div class="card"><h3>Put the calculator on your site</h3><p>A free flip calculator your visitors can use on your own page, with no cookies or tracking. <a href="/embed">Get the code</a>.</p></div>
+  <div class="card"><h3>Point them to the analyzer</h3><p>Borrowers can run 5 deals a month free, with the full cost breakdown. <a href="/analyze">Open the analyzer</a>.</p></div>
+</div>
+<p>Questions about a report you've received, or about how a figure was calculated? Email <a href="mailto:support@reflipiq.com">support@reflipiq.com</a>. We reply within one business day.</p>
+</main>
+<!-- fq:footer -->
+<div class="fq-footer" role="contentinfo">
+  <div class="fq-wrap">
+    <div class="fq-cols">
+      <div>
+        <p class="fq-brand">FlipIQ</p>
+        <p>Fix-and-flip deal analysis with lender-ready reports. Based in New Jersey.</p>
+        <p><a href="mailto:support@reflipiq.com">support@reflipiq.com</a></p>
+      </div>
+      <div>
+        <p class="fq-h">Product</p>
+        <ul>
+          <li><a href="/analyze">Deal analyzer</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/how-flipiq-calculates">How FlipIQ calculates</a></li>
+          <li><a href="/for-lenders">For lenders</a></li>
+          <li><a href="/embed">Embed the calculator</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/referral">Refer a friend</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fq-h">Free calculators</p>
+        <ul>
+          <li><a href="/fix-and-flip-calculator">Fix &amp; flip calculator</a></li>
+          <li><a href="/house-flipping-calculator">House flipping calculator</a></li>
+          <li><a href="/house-flipping-profit-calculator">Profit calculator</a></li>
+          <li><a href="/70-rule-calculator">70% rule calculator</a></li>
+          <li><a href="/arv-calculator">ARV calculator</a></li>
+          <li><a href="/hard-money-loan-calculator">Hard money loan calculator</a></li>
+          <li><a href="/house-flipping-cost-estimator">Rehab cost estimator</a></li>
+          <li><a href="/real-estate-roi-calculator">ROI calculator</a></li>
+          <li><a href="/brrrr-calculator">BRRRR calculator</a></li>
+          <li><a href="/rental-cash-flow-calculator">Rental cash flow calculator</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fq-h">Guides</p>
+        <ul>
+          <li><a href="/how-much-do-house-flippers-make">How much flippers make</a></li>
+          <li><a href="/cost-to-flip-a-house">Cost to flip a house</a></li>
+          <li><a href="/hard-money-loan-payments">Hard money loan payments</a></li>
+          <li><a href="/house-flipping-taxes">House flipping taxes</a></li>
+          <li><a href="/how-to-calculate-arv">How to calculate ARV</a></li>
+        </ul>
+        <p class="fq-h" style="margin-top:20px;">Legal</p>
+        <ul>
+          <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms of Service</a></li>
+          <li><a href="https://billing.stripe.com/p/login/eVq5kCa42crE2sM92R4AU00" target="_blank" rel="noopener">Manage subscription</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fq-legal">
+      <span>&copy; 2026 FlipIQ. All rights reserved.</span>
+      <span>FlipIQ's results are estimates from the numbers you enter. They are not financial, tax, legal or lending advice.</span>
+    </div>
+  </div>
+</div>
+<!-- /fq:footer -->
+</body>
+</html>

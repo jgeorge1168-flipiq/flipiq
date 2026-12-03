@@ -16,7 +16,7 @@ res=[]
 def check(name, cond, detail=''):
     res.append((name, bool(cond), detail)); print(('PASS' if cond else 'FAIL'), name, detail)
 
-OWN = {'analyze.html', 'deal.html'}
+OWN = {'analyze.html', 'deal.html', 'embed-calculator.html'}
 pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(root, '*.html')))
 src = {p: open(os.path.join(root, p), encoding='utf-8').read() for p in pages}
 marketing = [p for p in pages if p not in OWN]
@@ -29,12 +29,15 @@ check('header and footer are identical on every page', len({head(src[p]).group(0
 check('no page still carries an old <nav> or <footer> block', not [p for p in marketing if re.search(r'<nav\b|<footer\b', src[p])], str([p for p in marketing if re.search(r'<nav\b|<footer\b', src[p])]))
 check('every marketing page loads the shared stylesheet', all('href="/site.css"' in src[p] for p in marketing))
 check('every page has a link preview image', all('og:image' in src[p] and 'twitter:card' in src[p] for p in pages), str([p for p in pages if 'og:image' not in src[p]]))
+ga = [p for p in pages if 'googletagmanager.com/gtag/js' in src[p]]
+check('every page with analytics loads the owner opt-out first', all('/notrack.js' in src[p] and src[p].index('/notrack.js') < src[p].index('googletagmanager.com/gtag/js') for p in ga), str([p for p in ga if '/notrack.js' not in src[p]]))
+check('every page except the embedded widget reports to analytics', [p for p in pages if 'googletagmanager.com/gtag/js' not in src[p]] == ['embed-calculator.html'], str([p for p in pages if 'googletagmanager.com/gtag/js' not in src[p]]))
 check('preview image file exists', os.path.getsize(os.path.join(root, 'og-image.png')) > 20000)
 f = foot(src['index.html']).group(0)
 links = set(re.findall(r'href="/([a-z0-9-]*)"', f))
 check('footer links all resolve to pages', all((l + '.html') in pages for l in links if l), str([l for l in links if l and (l + '.html') not in pages]))
 sm = open(os.path.join(root, 'sitemap.xml')).read()
-guides = [u.rsplit('/', 1)[1] for u in re.findall(r'<loc>(.*?)</loc>', sm) if (u.rsplit('/', 1)[1] + '.html') in pages and 'Guide' in src[u.rsplit('/', 1)[1] + '.html'][:6000] and 'calculator' not in u and u.rsplit('/',1)[1] not in ('about','pricing','privacy','terms','referral','analyze','how-flipiq-calculates')]
+guides = [u.rsplit('/', 1)[1] for u in re.findall(r'<loc>(.*?)</loc>', sm) if (u.rsplit('/', 1)[1] + '.html') in pages and 'Guide' in src[u.rsplit('/', 1)[1] + '.html'][:6000] and 'calculator' not in u and u.rsplit('/',1)[1] not in ('about','pricing','privacy','terms','referral','analyze','how-flipiq-calculates','for-lenders','embed')]
 check('footer lists every guide in the sitemap', all(g in links for g in guides), str([g for g in guides if g not in links]))
 check('footer has no personal name', not any(w in f for w in ('Jeff', 'George')))
 check('sitemap lists the methodology page but not the 404 or deal page', 'how-flipiq-calculates<' in sm and '/404' not in sm and '/deal<' not in sm)
@@ -63,6 +66,15 @@ with sync_playwright() as pw:
 
     ctx, pg, errs = newpage()
     pg.goto(B + '/'); pg.wait_for_timeout(500)
+    check('analytics is on by default', pg.evaluate("window['ga-disable-G-7TY5V5RCS9'] !== true"))
+    ctxn, np_, errsn = newpage()
+    np_.goto(B + '/?notrack=1'); np_.wait_for_timeout(300)
+    on1 = np_.evaluate("window['ga-disable-G-7TY5V5RCS9'] === true") and np_.is_visible('#notrack-note')
+    np_.goto(B + '/pricing'); np_.wait_for_timeout(200); on2 = np_.evaluate("window['ga-disable-G-7TY5V5RCS9'] === true")
+    np_.goto(B + '/analyze'); np_.wait_for_timeout(300); on3 = np_.evaluate("window['ga-disable-G-7TY5V5RCS9'] === true")
+    np_.goto(B + '/?notrack=0'); np_.wait_for_timeout(200); off = np_.evaluate("window['ga-disable-G-7TY5V5RCS9'] !== true")
+    check('?notrack=1 switches analytics off across the site for that browser, ?notrack=0 back on', on1 and on2 and on3 and off and not errsn, str([on1, on2, on3, off, errsn]))
+    ctxn.close()
     # quick calculator
     check('quick calculator shows a result on load', pg.inner_text('#t-grade') == 'A' and pg.inner_text('#t-profit') == '$57,100' and pg.inner_text('#t-mao') == '$150,500', pg.inner_text('#t-profit'))
     pg.fill('#t-purchase', '200000'); pg.fill('#t-rehab', '40000'); pg.fill('#t-arv', '290000'); pg.wait_for_timeout(100)

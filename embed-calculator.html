@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fix and flip deal calculator | FlipIQ</title>
+  <meta name="description" content="A free fix-and-flip deal calculator from FlipIQ, made to be embedded on lender, agent and investor websites." />
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href="https://reflipiq.com/embed" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <!-- This page is loaded inside other people's websites. It sets no cookies and runs no analytics. -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: transparent; }
+    body { font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #1e293b; line-height: 1.45; font-size: 15px; }
+    .w { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; overflow: hidden; max-width: 760px; margin: 0 auto; }
+    .w-head { background: #1e3a5f; color: #ffffff; padding: 14px 18px; }
+    .w-head h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+    .w-head p { font-size: 13px; color: #cbd5e1; margin-top: 2px; }
+    .w-body { padding: 16px 18px 18px; display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .w-fields { display: grid; gap: 12px; }
+    label { font-size: 13px; font-weight: 600; color: #334155; display: flex; flex-direction: column; gap: 5px; }
+    input { height: 46px; border: 1px solid #94a3b8; border-radius: 9px; padding: 0 12px; font-size: 16px; font-weight: 600; color: #0f172a; font-family: inherit; width: 100%; background: #fff; }
+    input:focus { outline: 2px solid #1e3a5f; outline-offset: 1px; }
+    .w-result { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; background: #f8fafc; }
+    .w-score { display: flex; gap: 12px; align-items: center; }
+    #e-grade { width: 58px; height: 58px; border-radius: 13px; font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; }
+    #e-label { font-size: 17px; font-weight: 700; color: #0f172a; }
+    #e-sub { font-size: 13px; color: #475569; }
+    .w-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .w-metrics div { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; }
+    .w-metrics small { font-size: 12px; color: #475569; display: block; }
+    .w-metrics strong { font-size: 21px; font-weight: 800; color: #0f172a; }
+    .w-cta { display: block; text-align: center; background: #f59e0b; color: #1e293b; font-weight: 700; text-decoration: none; padding: 13px; border-radius: 10px; font-size: 15px; }
+    .w-cta:hover { background: #fbbf24; }
+    .w-foot { border-top: 1px solid #e2e8f0; padding: 10px 18px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #475569; }
+    .w-foot a { color: #1e3a5f; font-weight: 700; text-decoration: none; }
+    .w-foot a:hover { text-decoration: underline; }
+    @media (min-width: 600px) { .w-body { grid-template-columns: 1fr 1.1fr; align-items: start; } }
+  </style>
+  <meta property="og:title" content="Fix and flip deal calculator | FlipIQ" />
+  <meta property="og:description" content="A free fix-and-flip deal calculator from FlipIQ, made to be embedded on lender, agent and investor websites." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FlipIQ" />
+  <meta property="og:image" content="https://reflipiq.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://reflipiq.com/og-image.png" />
+</head>
+<body>
+<div class="w">
+  <div class="w-head">
+    <h1>Fix &amp; flip deal calculator</h1>
+    <p>Three numbers in, a profit estimate and deal grade out.</p>
+  </div>
+  <div class="w-body">
+    <div class="w-fields">
+      <label for="e-purchase">Purchase price ($)<input type="number" id="e-purchase" value="150000" min="0" inputmode="numeric" /></label>
+      <label for="e-rehab">Rehab budget ($)<input type="number" id="e-rehab" value="40000" min="0" inputmode="numeric" /></label>
+      <label for="e-arv">After-repair value ($)<input type="number" id="e-arv" value="260000" min="0" inputmode="numeric" /></label>
+    </div>
+    <div class="w-result" aria-live="polite">
+      <div class="w-score">
+        <div id="e-grade"></div>
+        <div><p id="e-label"></p><p id="e-sub"></p></div>
+      </div>
+      <div class="w-metrics">
+        <div><small>Estimated profit</small><strong id="e-profit"></strong></div>
+        <div><small>Max offer, 70% rule</small><strong id="e-mao"></strong></div>
+      </div>
+      <a class="w-cta" id="e-full" href="https://reflipiq.com/analyze" target="_blank" rel="noopener">Add financing and see the full analysis</a>
+    </div>
+  </div>
+  <div class="w-foot">
+    <span>Estimate only. Assumes all cash, 2.5% buying and 8% selling costs.</span>
+    <span>Powered by <a id="e-brand" href="https://reflipiq.com/" target="_blank" rel="noopener">FlipIQ</a></span>
+  </div>
+</div>
+<script>
+// Same arithmetic as the home page's quick calculator and the analyzer with no loan or carrying costs.
+// tests/test_embed.py checks all three agree.
+(function() {
+  var ref = (new URLSearchParams(location.search).get('ref') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+  var SITE = 'https://reflipiq.com';
+  function val(id) { return parseFloat(document.getElementById(id).value) || 0; }
+  function money(n) { return (Math.round(n) < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US'); }
+  function calc() {
+    var purchase = val('e-purchase'), rehab = val('e-rehab'), arv = val('e-arv');
+    var profit = arv - (purchase + rehab + purchase * 0.025 + arv * 0.08);
+    var margin = arv > 0 ? profit / arv * 100 : 0;
+    var ready = purchase > 0 && arv > 0;
+    var g = margin >= 20 ? ['A', 'Excellent deal', '#d1fae5', '#065f46'] : margin >= 15 ? ['B', 'Good deal', '#dbeafe', '#1e40af']
+          : margin >= 10 ? ['C', 'Fair deal', '#fef3c7', '#92400e'] : margin >= 5 ? ['D', 'Thin deal', '#ffedd5', '#9a3412']
+          : ['F', profit < 0 ? 'Losing deal' : 'Poor deal', '#fee2e2', '#991b1b'];
+    var gEl = document.getElementById('e-grade');
+    gEl.textContent = ready ? g[0] : '–';
+    gEl.style.background = ready ? g[2] : '#f1f5f9'; gEl.style.color = ready ? g[3] : '#64748b';
+    document.getElementById('e-label').textContent = ready ? g[1] : 'Enter a price and ARV';
+    document.getElementById('e-sub').textContent = ready ? 'Profit is ' + margin.toFixed(1) + '% of the after-repair value' : 'The grade appears as you type';
+    var pEl = document.getElementById('e-profit');
+    pEl.textContent = ready ? money(profit) : '–';
+    pEl.style.color = !ready ? '#0f172a' : profit >= 0 ? '#047857' : '#b91c1c';
+    document.getElementById('e-mao').textContent = arv > 0 ? money(arv * 0.7 - rehab) : '–';
+    var from = 'embed' + (ref ? '-' + ref : '');
+    document.getElementById('e-full').href = ready
+      ? SITE + '/analyze?src=calc&from=' + from + '&p=' + encodeURIComponent(purchase) + '&v=' + encodeURIComponent(arv)
+        + '&r-other=' + encodeURIComponent(rehab) + '&m=6&t=0&i=0&l=0&r=0&cb=2.5&cs=8'
+      : SITE + '/analyze?from=' + from;
+    document.getElementById('e-brand').href = SITE + '/?from=' + from;
+    window.__embed = { profit: profit, margin: margin, grade: ready ? g[0] : null, ref: ref };
+  }
+  ['e-purchase', 'e-rehab', 'e-arv'].forEach(function(id) { document.getElementById(id).addEventListener('input', calc); });
+  calc();
+  // Tell the host page how tall the calculator is, so a site that listens can size the frame.
+  function post() { try { parent.postMessage({ flipiqEmbedHeight: document.documentElement.scrollHeight }, '*'); } catch (e) {} }
+  window.addEventListener('load', post); window.addEventListener('resize', post);
+})();
+</script>
+</body>
+</html>

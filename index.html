@@ -16,6 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="FlipIQ" />
   <meta property="og:url" content="https://reflipiq.com/" />
   <!-- Google tag (gtag.js) -->
+  <script src="/notrack.js"></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-7TY5V5RCS9"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -184,7 +185,7 @@
     .link-btn { background: none; border: 0; color: #1d4ed8; font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
 
     /* Checklist */
-    .checklist { padding-top: 48px; padding-bottom: 88px; }
+    .checklist { padding-top: 48px; padding-bottom: 32px; }
     .checklist-box { border: 1px solid var(--line); border-radius: 20px; padding: 32px 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: center; background: linear-gradient(120deg, #ffffff 55%, #fffbeb); }
     .checklist-copy { flex: 1 1 380px; min-width: 0; }
     .checklist-copy h2 { font-size: 26px; margin: 6px 0 8px; }
@@ -196,6 +197,13 @@
     .checklist-row .btn { background: var(--navy); color: #fff; padding: 14px 20px; }
     .checklist-form small { display: block; margin-top: 10px; font-size: 12.5px; color: var(--body); }
     #checklist-thanks { display: none; font-weight: 600; color: #047857; }
+
+    /* Partners */
+    .partners { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; padding-bottom: 80px; }
+    .partner-card { border: 1px solid var(--line); border-radius: 18px; padding: 28px; background: #fff; }
+    .partner-card h3 { font-size: 21px; margin: 8px 0 8px; }
+    .partner-card p { color: var(--body); font-size: 15.5px; margin-bottom: 12px; }
+    .partner-card a { font-weight: 700; display: inline-block; padding: 10px 0; }
 
     /* Learn */
     .learn { background: var(--tint); }
@@ -506,6 +514,21 @@
   </div>
 </div>
 
+<div class="wrap partners" id="partners">
+  <div class="partner-card">
+    <div class="eyebrow" style="color:#1d4ed8;">For lenders</div>
+    <h3>Got a FlipIQ report from a borrower?</h3>
+    <p>See what each number means, how it's calculated and what FlipIQ doesn't verify.</p>
+    <a href="/for-lenders" data-cta="partners_lenders">How to read a FlipIQ report</a>
+  </div>
+  <div class="partner-card">
+    <div class="eyebrow" style="color:#b45309;">For your website</div>
+    <h3>Put a flip calculator on your site</h3>
+    <p>Free for lenders, agents and investor sites. One line of code, no cookies, no tracking.</p>
+    <a href="/embed" data-cta="partners_embed">Get the embed code</a>
+  </div>
+</div>
+
 <section class="learn">
   <div class="wrap">
     <div id="guides">
@@ -562,6 +585,8 @@
           <li><a href="/analyze">Deal analyzer</a></li>
           <li><a href="/pricing">Pricing</a></li>
           <li><a href="/how-flipiq-calculates">How FlipIQ calculates</a></li>
+          <li><a href="/for-lenders">For lenders</a></li>
+          <li><a href="/embed">Embed the calculator</a></li>
           <li><a href="/about">About</a></li>
           <li><a href="/referral">Refer a friend</a></li>
         </ul>

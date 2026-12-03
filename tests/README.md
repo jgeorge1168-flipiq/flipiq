@@ -71,3 +71,18 @@ and its "Run the full analysis" link opens the analyzer with those same assumpti
 same profit (tested). `how-flipiq-calculates.html` documents the analyzer's formulas with a worked
 example; `test_site.py` compares every figure on it with the analyzer, so update the page when the
 maths changes.
+
+    python3 tests/test_embed.py .     # embeddable calculator, its instructions page, the page for lenders
+
+## Embeddable calculator and lender page
+
+`embed-calculator.html` is the widget other sites load in an iframe. It keeps its own layout (no shared
+header), is `noindex`, and deliberately runs no analytics and sets no cookies; a test enforces that.
+Usage shows up only when a visitor clicks through: the analyzer's `calculator_handoff` event carries
+`embed-<site name>`. `embed.html` gives the copy-paste code; `for-lenders.html` explains reports to lenders.
+
+## Keeping your own visits out of analytics
+
+Open `https://reflipiq.com/?notrack=1` once in a browser and Google Analytics is switched off for that
+browser on every page (`notrack.js`, loaded before the Google tag). `?notrack=0` turns it back on.
+`tools/apply_chrome.py` adds the Google tag and `notrack.js` to any marketing page missing them.

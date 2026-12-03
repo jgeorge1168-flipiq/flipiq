@@ -10,7 +10,7 @@ calls this after writing the guides. To change the header or footer, edit HEADER
 """
 import glob, html, os, re, sys
 
-OWN_CHROME = {'analyze.html', 'deal.html'}
+OWN_CHROME = {'analyze.html', 'deal.html', 'embed-calculator.html'}
 OG_IMAGE = 'https://reflipiq.com/og-image.png'
 
 CALCS = [('fix-and-flip-calculator', 'Fix &amp; flip calculator'), ('house-flipping-calculator', 'House flipping calculator'),
@@ -55,6 +55,8 @@ FOOTER = '''<!-- fq:footer -->
           <li><a href="/analyze">Deal analyzer</a></li>
           <li><a href="/pricing">Pricing</a></li>
           <li><a href="/how-flipiq-calculates">How FlipIQ calculates</a></li>
+          <li><a href="/for-lenders">For lenders</a></li>
+          <li><a href="/embed">Embed the calculator</a></li>
           <li><a href="/about">About</a></li>
           <li><a href="/referral">Refer a friend</a></li>
         </ul>
@@ -87,6 +89,16 @@ FOOTER = '''<!-- fq:footer -->
 <!-- /fq:footer -->''' % (_links(CALCS), _links(GUIDES))
 
 
+GA_SNIPPET = """  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7TY5V5RCS9"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-7TY5V5RCS9');
+  </script>
+"""
+
+
 def apply(path):
     name = os.path.basename(path)
     s = open(path, encoding='utf-8').read()
@@ -98,6 +110,12 @@ def apply(path):
             raise SystemExit('%s: header or footer not found' % name)
         if '/site.css' not in s:
             s = s.replace('</head>', '  <link rel="stylesheet" href="/site.css" />\n</head>', 1)
+    # Every marketing page reports to Google Analytics; the embedded widget never does.
+    if name not in ('embed-calculator.html',) and 'googletagmanager.com/gtag/js' not in s:
+        s = s.replace('</head>', GA_SNIPPET + '</head>', 1)
+    # Owner opt-out must load before the Google tag (see notrack.js).
+    if 'googletagmanager.com/gtag/js' in s and '/notrack.js' not in s:
+        s = re.sub(r'([ \t]*)(<script async src="https://www\.googletagmanager\.com/gtag/js)', r'\1<script src="/notrack.js"></script>\n\1\2', s, count=1)
     if 'og:image' not in s:
         t = re.search(r'<title>(.*?)</title>', s, re.S)
         d = re.search(r'<meta name="description" content="(.*?)"', s, re.S)

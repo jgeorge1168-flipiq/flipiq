@@ -118,7 +118,7 @@ check('about page has the support email', 'mailto:support@reflipiq.com' in about
 check('about page names no person', not any(w in about for w in ('Jeff', 'George', 'founder', 'Founder')))
 check('about page makes no customer claims', not any(w in about.lower() for w in ('testimonial', 'trusted by', 'investors use', 'customers')))
 check('about page states the trial and prices', '$29 per month' in about and '$228 per year' in about and '7-day free trial' in about)
-_pages = [p for p in _glob.glob(os.path.join(ROOT, '*.html'))]
+_pages = [p for p in _glob.glob(os.path.join(ROOT, '*.html')) if not p.endswith('embed-calculator.html')]
 check('every page links to the about page', all('href="/about"' in open(p).read() for p in _pages))
 print('\n%d/%d passed' % (sum(results), len(results)))
 sys.exit(0 if all(results) else 1)
