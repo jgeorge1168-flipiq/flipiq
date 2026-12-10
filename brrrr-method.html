@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The BRRRR Method Explained: Steps, Math and a Worked Example | FlipIQ</title>
+  <meta name="description" content="How the BRRRR method works: buy, rehab, rent, refinance, repeat. The formulas, one deal worked through, what refinance lenders check in 2026, and a BRRRR calculator." />
+  <link rel="canonical" href="https://reflipiq.com/brrrr-method" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <meta property="og:title" content="The BRRRR Method, Step by Step" />
+  <meta property="og:description" content="How the BRRRR method works: buy, rehab, rent, refinance, repeat. The formulas, one deal worked through, what refinance lenders check in 2026, and a BRRRR calculator." />
+  <meta property="og:url" content="https://reflipiq.com/brrrr-method" />
+  <meta property="og:type" content="article" />
+  <script src="/notrack.js"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7TY5V5RCS9"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-7TY5V5RCS9');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "The BRRRR Method, Step by Step", "description": "How the BRRRR method works: buy, rehab, rent, refinance, repeat. The formulas, one deal worked through, what refinance lenders check in 2026, and a BRRRR calculator.", "datePublished": "2026-12-10", "dateModified": "2026-12-10", "mainEntityOfPage": "https://reflipiq.com/brrrr-method", "author": {"@type": "Organization", "name": "FlipIQ", "url": "https://reflipiq.com/"}, "publisher": {"@type": "Organization", "name": "FlipIQ", "url": "https://reflipiq.com/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does BRRRR stand for?", "acceptedAnswer": {"@type": "Answer", "text": "Buy, Rehab, Rent, Refinance, Repeat. You buy a property that needs work, renovate it, rent it out, refinance into a long-term mortgage based on the new value, and use the cash the refinance returns to buy the next one."}}, {"@type": "Question", "name": "How do you calculate a BRRRR deal?", "acceptedAnswer": {"@type": "Answer", "text": "Add up the all-in cost (purchase, rehab, closing costs, points, interest and holding costs), subtract the refinance loan (appraised value times the lender's loan-to-value) to get the cash left in, then check that the rent covers the new mortgage payment and running costs. In the example on this page, a $243,900 all-in cost and a $217,500 refinance loan leave $26,400 in the deal."}}, {"@type": "Question", "name": "How much can you borrow on a BRRRR refinance?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on the lender and loan type. Fannie Mae's Eligibility Matrix (August 2026) allows a cash-out refinance of up to 75% of value on a one-unit investment property and 70% on two to four units. Kiavi's blog says DSCR cash-out loans are typically 70% to 75% of appraised value."}}, {"@type": "Question", "name": "How long do you have to wait to refinance a BRRRR property?", "acceptedAnswer": {"@type": "Answer", "text": "For a conventional loan, Fannie Mae requires at least one borrower to have been on title for six months, and a first mortgage being paid off to be at least 12 months old. Some private lenders are shorter: Kiavi says cash-out is available after 90 days of ownership. Ask the refinance lender before you buy, because the wait has to fit inside your short-term loan."}}, {"@type": "Question", "name": "What is a DSCR loan?", "acceptedAnswer": {"@type": "Answer", "text": "A rental property loan that qualifies on the property's rent instead of your personal income. The debt service coverage ratio is the monthly rent divided by the monthly payment including principal, interest, taxes, insurance and association dues. RCN Capital says most lenders prefer 1.1 or greater."}}, {"@type": "Question", "name": "Is BRRRR better than flipping?", "acceptedAnswer": {"@type": "Answer", "text": "They pay differently. A flip pays once, in cash, at the sale. BRRRR leaves you with a rental, equity and a monthly result that can be positive or negative. In the example on this page the flip nets $25,800, while the BRRRR leaves $26,400 in the deal with $72,500 of equity and about -$70 a month. Which is better depends on whether the rent carries the new loan and whether you want the cash now."}}]}]</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg: #ffffff; --surface: #f8fafc; --border: #e2e8f0; --text: #0f172a; --muted: #475569; --accent: #1e3a5f; --accent-light: #1d4ed8; --green: #047857; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    a { color: var(--accent-light); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    nav { background: #ffffff; border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 50; }
+    .nav-logo { font-size: 1.2rem; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+    .nav-logo span { color: var(--accent-light); }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a { font-size: 0.875rem; color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-cta { background: var(--accent); color: #fff !important; padding: 7px 16px; border-radius: 6px; font-weight: 600 !important; }
+    .nav-cta:hover { background: var(--accent-light); }
+    @media (max-width: 640px) { .nav-links a:not(.nav-cta) { display: none; } }
+    .hero { max-width: 800px; margin: 0 auto; padding: 56px 24px 24px; }
+    .hero-badge { display: inline-block; background: rgba(37,99,235,0.15); color: var(--accent-light); border: 1px solid rgba(37,99,235,0.3); border-radius: 20px; padding: 4px 14px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 18px; }
+    .hero h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); font-weight: 800; line-height: 1.15; letter-spacing: -1px; margin-bottom: 14px; }
+    .hero p.lede { font-size: 1.08rem; color: #334155; }
+    .hero p.meta { font-size: 0.82rem; color: var(--muted); margin-top: 14px; }
+    .content { max-width: 800px; margin: 0 auto; padding: 0 24px 64px; }
+    .content h2 { font-size: 1.45rem; font-weight: 700; margin: 40px 0 14px; letter-spacing: -0.3px; }
+    .content h3 { font-size: 1.08rem; font-weight: 700; margin: 26px 0 10px; color: var(--accent-light); }
+    .content p, .content li { color: #334155; font-size: 0.975rem; }
+    .content p { margin-bottom: 14px; }
+    .content ul, .content ol { margin: 0 0 14px 22px; }
+    .content li { margin-bottom: 6px; }
+    .answer { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 8px; padding: 18px 20px; margin: 8px 0 8px; }
+    .answer p { margin: 0; color: var(--text); font-size: 1rem; }
+    .formula-box { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 16px 20px; margin: 16px 0; font-family: monospace; font-size: 0.9rem; color: #1e3a5f; line-height: 1.8; overflow-x: auto; }
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    .example-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .example-table th { text-align: left; padding: 10px 14px; background: var(--surface); color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1px solid var(--border); }
+    .example-table td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #334155; }
+    .example-table td.num, .example-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .example-table tr.total td { font-weight: 700; color: var(--text); border-top: 1px solid var(--border); }
+    .calc-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 20px 0; }
+    .calc-card h3 { margin-top: 0; color: var(--text); }
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 0.74rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .form-group input, .form-group select { background: #ffffff; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; color: var(--text); font-size: 0.95rem; font-family: inherit; outline: none; width: 100%; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+    .calc-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+    .tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .tile .k { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .tile .v { font-size: 1.35rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .tile .v.good { color: #047857; } .tile .v.bad { color: #b91c1c; }
+    .cta { display: inline-block; background: var(--accent); color: #fff; padding: 12px 22px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; margin-top: 16px; }
+    .cta:hover { background: var(--accent-light); text-decoration: none; }
+    .faq-item { border-bottom: 1px solid var(--border); padding: 18px 0; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q { font-weight: 700; margin-bottom: 8px; font-size: 0.975rem; color: var(--text); }
+    .faq-a { color: #334155; font-size: 0.93rem; }
+    .sources { font-size: 0.85rem; }
+    .sources li { font-size: 0.85rem; color: var(--muted); }
+    .related { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .related a { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; color: var(--text); font-weight: 600; font-size: 0.92rem; }
+    .related a span { display: block; color: var(--muted); font-weight: 400; font-size: 0.82rem; margin-top: 4px; }
+    .related a:hover { border-color: var(--accent); text-decoration: none; }
+    .note { font-size: 0.85rem; color: var(--muted); }
+    footer { border-top: 1px solid var(--border); padding: 32px 24px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--text); }
+    .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 12px; flex-wrap: wrap; }
+  </style>
+  <link rel="stylesheet" href="/site.css" />
+  <meta property="og:site_name" content="FlipIQ" />
+  <meta property="og:image" content="https://reflipiq.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://reflipiq.com/og-image.png" />
+</head>
+<body>
+
+<!-- fq:header -->
+<header class="fq-header">
+  <div class="fq-wrap">
+    <a class="fq-logo" href="/"><img src="/favicon.svg" alt="" width="32" height="32" /><span>FlipIQ</span></a>
+    <div class="fq-links" role="navigation" aria-label="Main">
+      <a class="fq-link fq-wide" href="/#how">How it works</a>
+      <a class="fq-link fq-wide" href="/#calculators">Calculators</a>
+      <a class="fq-link fq-wide" href="/#guides">Guides</a>
+      <a class="fq-link" href="/pricing">Pricing</a>
+      <a class="fq-cta" href="/analyze">Open the analyzer</a>
+    </div>
+  </div>
+</header>
+<!-- /fq:header -->
+
+<header class="hero">
+  <div class="hero-badge">Guide · Rentals</div>
+  <h1>The BRRRR Method, Step by Step</h1>
+  <p class="lede">What each step involves, how to tell whether the refinance returns your cash and the rent carries the new loan, and one deal worked through.</p>
+  <p class="meta">Updated December 10, 2026 · Figures are sourced and dated below</p>
+</header>
+
+<main class="content">
+
+  <div class="answer"><p><strong>Short answer:</strong> BRRRR stands for Buy, Rehab, Rent, Refinance, Repeat. You buy a property that needs work, renovate it, rent it out, then replace the short-term purchase loan with a long-term mortgage sized on the new, higher value. If that mortgage is large enough it returns most or all of the cash you put in, and you use the cash for the next property. The deal works only if two numbers hold at once: the refinance has to cover most of your all-in cost, and the rent has to cover the new payment and the running costs.</p></div>
+
+  <h2>The five steps</h2>
+  <ol>
+    <li><strong>Buy</strong> below finished value, usually with cash or a short-term loan. The discount is what the refinance later turns back into cash. See <a href="/fix-and-flip-loans">how fix and flip loans work</a> for the short-term loan.</li>
+    <li><strong>Rehab</strong> to rentable condition. The work is what raises the appraised value, so the after-repair value (ARV) has to be supported by sold comparables. See <a href="/how-to-calculate-arv">how to calculate ARV</a>.</li>
+    <li><strong>Rent</strong> it. The rent, and often a signed lease, is what the long-term lender underwrites.</li>
+    <li><strong>Refinance</strong> into a long-term mortgage based on the appraised value. The new loan pays off the first one, and what is left over comes back to you.</li>
+    <li><strong>Repeat</strong> with the cash you recovered.</li>
+  </ol>
+
+  <h2>The math</h2>
+  <div class="formula-box">All-in cost = Purchase price + Rehab + Buying costs + Loan points + Interest and holding costs until the refinance<br>Refinance loan = Appraised value × Refinance loan-to-value %<br>Cash left in = All-in cost − Refinance loan<br>Monthly cash flow = Rent − vacancy − management − taxes − insurance − maintenance and reserves − new mortgage payment<br>Cash-on-cash return = Annual cash flow ÷ Cash left in</div>
+  <p>If cash left in is zero or negative, the refinance returned everything you put in. That is the outcome the method is known for, and it needs a purchase far enough below ARV. It is not the normal result of an average deal.</p>
+
+  <h2>Worked example</h2>
+  <p>An illustration, using the same deal as our other guides: buy at $180,000 with a $144,000 short-term loan at 11% and 2 points, spend $45,000 on rehab, and reach an appraised value of $290,000 after 6 months. Instead of selling, you rent it for an assumed $2,900 a month and refinance at 75% of value into a 30-year loan at 7.5%. The rent is an assumption for the example, not market data.</p>
+  <h3>Step 1: what you have in the deal</h3>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Line</th><th class="num">Amount</th></tr></thead>
+    <tbody><tr><td>Purchase price</td><td class="num">$180,000</td></tr><tr><td>Rehab</td><td class="num">$45,000</td></tr><tr><td>Buying closing costs (2.5% of purchase)</td><td class="num">$4,500</td></tr><tr><td>Loan points (2% of $144,000)</td><td class="num">$2,880</td></tr><tr><td>Loan interest ($1,320 a month for 6 months)</td><td class="num">$7,920</td></tr><tr><td>Taxes, insurance and utilities ($600 a month)</td><td class="num">$3,600</td></tr><tr class="total"><td>All-in cost</td><td class="num">$243,900</td></tr></tbody>
+  </table></div>
+  <h3>Step 2: the refinance</h3>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Step</th><th>Working</th><th class="num">Result</th></tr></thead>
+    <tbody>
+      <tr><td>Refinance loan</td><td>$290,000 × 75%</td><td class="num">$217,500</td></tr>
+      <tr><td>Cash left in</td><td>$243,900 − $217,500</td><td class="num">$26,400</td></tr>
+      <tr><td>Share of all-in cost recovered</td><td>$217,500 ÷ $243,900</td><td class="num">89.2%</td></tr>
+      <tr><td>Equity after the refinance</td><td>$290,000 − $217,500</td><td class="num">$72,500</td></tr>
+    </tbody>
+  </table></div>
+  <p>The same answer from the cash side: the new loan pays off the $144,000 short-term loan and returns $73,500 to you. You had put in $99,900 of your own cash (down payment, rehab, closing costs, points, interest and holding costs), so $99,900 − $73,500 = <strong>$26,400</strong> stays in the property. The refinance has its own closing costs, which are not included here; ask the lender for an estimate and add them to the cash left in.</p>
+  <h3>Step 3: the rent against the new payment</h3>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Per month</th><th class="num">Amount</th></tr></thead>
+    <tbody><tr><td>Rent</td><td class="num">$2,900</td></tr><tr><td>Vacancy (5%)</td><td class="num">-$145</td></tr><tr><td>Management (8% of collected rent)</td><td class="num">-$220</td></tr><tr><td>Property taxes and insurance</td><td class="num">-$600</td></tr><tr><td>Maintenance and reserves (2% of value a year)</td><td class="num">-$483</td></tr><tr><td>New mortgage payment ($217,500 at 7.5% over 30 years)</td><td class="num">-$1,521</td></tr><tr class="total"><td>Monthly cash flow</td><td class="num">-$70</td></tr></tbody>
+  </table></div>
+  <p>So at 75% this deal gets 89.2% of its cost back and then <strong>loses about $70 a month</strong>. Rent would have to be about $2,980 a month to break even. The deal is not broken; it is over-borrowed for its rent. That is the central trade-off in BRRRR: every dollar you pull out raises the payment.</p>
+  <a class="cta" href="/analyze?src=calc&from=guide-brrrr&p=180000&v=290000&r-other=45000&m=6&l=144000&r=11&cb=2.5&cs=7&t=350&i=250&pts=2&rent=2900">Open this deal in the analyzer →</a>
+  <p class="note" style="margin-top:10px">The link loads the deal with the $2,900 rent. Open the BRRRR tab to see the same cash left in and monthly cash flow. The analyzer's rental defaults (5% vacancy, 8% management, 1% of value a year each for maintenance and reserves, a 30-year loan at 7.5% for 75% of ARV) are the ones used here, and you can change them. See <a href="/how-flipiq-calculates">how FlipIQ calculates</a>.</p>
+
+  <h2>Pull out more cash, or keep more cash flow</h2>
+  <p>The same illustrative deal refinanced at four loan-to-value levels, everything else unchanged:</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Refinance LTV</th><th class="num">New loan</th><th class="num">Cash left in</th><th class="num">Payment</th><th class="num">Monthly cash flow</th><th class="num">Cash-on-cash</th></tr></thead>
+    <tbody><tr><td>75%</td><td class="num">$217,500</td><td class="num">$26,400</td><td class="num">$1,521</td><td class="num">-$70</td><td class="num">-3.2%</td></tr><tr><td>70%</td><td class="num">$203,000</td><td class="num">$40,900</td><td class="num">$1,419</td><td class="num">$32</td><td class="num">0.9%</td></tr><tr><td>65%</td><td class="num">$188,500</td><td class="num">$55,400</td><td class="num">$1,318</td><td class="num">$133</td><td class="num">2.9%</td></tr><tr><td>60%</td><td class="num">$174,000</td><td class="num">$69,900</td><td class="num">$1,217</td><td class="num">$235</td><td class="num">4.0%</td></tr></tbody>
+  </table></div>
+  <p>At 60% the property pays its way, and $69,900 of your cash stays in it. Neither end is wrong. Decide before you buy which you need more, the cash back or the monthly income, and check that the deal can deliver it at the rate and loan-to-value a lender will actually give you.</p>
+
+  <div class="calc-card">
+    <h3>BRRRR calculator</h3>
+    <div class="calc-grid">
+      <div class="form-group"><label for="b-purchase">Purchase price ($)</label><input id="b-purchase" type="number" inputmode="decimal" value="180000" /></div>
+      <div class="form-group"><label for="b-rehab">Rehab ($)</label><input id="b-rehab" type="number" inputmode="decimal" value="45000" /></div>
+      <div class="form-group"><label for="b-other">Closing, points, interest and holding ($)</label><input id="b-other" type="number" inputmode="decimal" value="18900" /></div>
+      <div class="form-group"><label for="b-arv">Appraised value after rehab ($)</label><input id="b-arv" type="number" inputmode="decimal" value="290000" /></div>
+      <div class="form-group"><label for="b-ltv">Refinance LTV (%)</label><input id="b-ltv" type="number" inputmode="decimal" value="75" /></div>
+      <div class="form-group"><label for="b-rate">Refinance rate (%)</label><input id="b-rate" type="number" inputmode="decimal" step="0.125" value="7.5" /></div>
+      <div class="form-group"><label for="b-rent">Monthly rent ($)</label><input id="b-rent" type="number" inputmode="decimal" value="2900" /></div>
+      <div class="form-group"><label for="b-ti">Taxes and insurance ($/mo)</label><input id="b-ti" type="number" inputmode="decimal" value="600" /></div>
+      <div class="form-group"><label for="b-vac">Vacancy (%)</label><input id="b-vac" type="number" inputmode="decimal" value="5" /></div>
+      <div class="form-group"><label for="b-mgmt">Management (% of rent)</label><input id="b-mgmt" type="number" inputmode="decimal" value="8" /></div>
+      <div class="form-group"><label for="b-upkeep">Maintenance and reserves (% of value a year)</label><input id="b-upkeep" type="number" inputmode="decimal" step="0.25" value="2" /></div>
+    </div>
+    <div class="calc-out">
+      <div class="tile"><div class="k">All-in cost</div><div class="v" id="b-in"></div></div>
+      <div class="tile"><div class="k">Refinance loan</div><div class="v" id="b-loan"></div></div>
+      <div class="tile"><div class="k">Cash left in</div><div class="v" id="b-left"></div></div>
+      <div class="tile"><div class="k">New payment</div><div class="v" id="b-pay"></div></div>
+      <div class="tile"><div class="k">Monthly cash flow</div><div class="v" id="b-cf"></div></div>
+      <div class="tile"><div class="k">Cash-on-cash</div><div class="v" id="b-coc"></div></div>
+      <div class="tile"><div class="k">DSCR (rent ÷ payment, taxes, insurance)</div><div class="v" id="b-dscr"></div></div>
+    </div>
+    <p class="note" id="b-note" style="margin-top:12px"></p>
+    <p class="note">Assumes a 30-year fixed-rate loan with principal and interest, and no HOA dues or refinance closing costs. The <a href="/brrrr-calculator">BRRRR calculator</a> and the <a href="/rental-cash-flow-calculator">rental cash flow calculator</a> break the inputs out further.</p>
+  </div>
+
+  <h2>What the refinance lender will check</h2>
+  <p>Step four is where most BRRRR plans meet their limits. These are the rules as the sources below state them; each lender sets its own.</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Check</th><th>What the sources say</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Loan-to-value</strong></td><td>For a conventional cash-out refinance of an investment property, the <a href="https://singlefamily.fanniemae.com/media/20786/display" target="_blank" rel="noopener nofollow">Fannie Mae Eligibility Matrix</a> allows up to 75% for one unit and 70% for two to four units (loans underwritten through its automated system). <a href="https://rcncapital.com/blog/when-dscr-loans-make-sense-for-repeat-investors" target="_blank" rel="noopener nofollow">RCN Capital</a> lists up to 75% for cash-out on its one-to-four-unit DSCR loans. The <a href="https://www.kiavi.com/blog/dscr-loan-for-brrrr-how-the-refinance-step-works" target="_blank" rel="noopener nofollow">Kiavi blog</a> says cash-out is typically 70% to 75% of appraised value; Kiavi's product page advertises up to 80%.</td></tr>
+      <tr><td><strong>Waiting period ("seasoning")</strong></td><td>Under <a href="https://selling-guide.fanniemae.com/sel/b2-1.3-03/cash-out-refinance-transactions" target="_blank" rel="noopener nofollow">Fannie Mae Selling Guide B2-1.3-03</a>, at least one borrower must have been on title for six months before the new loan is disbursed, and a first mortgage being paid off must be at least 12 months old, measured from note date to note date. Private lenders can be shorter: <a href="https://www.kiavi.com/loans/dscr" target="_blank" rel="noopener nofollow">Kiavi</a> says cash-out is available after 90 days of ownership.</td></tr>
+      <tr><td><strong>If you bought with cash</strong></td><td>Fannie Mae's "delayed financing" exception allows a cash-out refinance within six months of a purchase made with no mortgage financing. The new loan cannot exceed your documented initial investment plus financed closing costs, prepaid fees and points, so it returns what you paid, not a share of the new value.</td></tr>
+      <tr><td><strong>Rent coverage (DSCR)</strong></td><td>Lenders that qualify the property instead of your income use the debt service coverage ratio. Kiavi defines it as the qualifying monthly rent divided by the monthly payment including principal, interest, taxes, insurance and association dues, and uses the lower of the lease rent and 110% of the appraiser's market rent. RCN Capital says most lenders prefer 1.1 or greater; Kiavi advertises ratios as low as 0.8 and says many lenders consider 1.25 or higher healthy.</td></tr>
+      <tr><td><strong>Rate</strong></td><td><a href="https://www.freddiemac.com/pmms" target="_blank" rel="noopener nofollow">Freddie Mac</a> put the average 30-year fixed-rate mortgage at 7.21% for the week of December 3, 2026. Kiavi advertises DSCR rates "as low as 6.375%" and RCN Capital 30-year terms "starting at 5.50%"; those are floors, not typical quotes. The example uses 7.5%, the analyzer's default, as an assumption.</td></tr>
+      <tr><td><strong>Prepayment</strong></td><td>Some DSCR loans carry a prepayment penalty. Kiavi advertises no prepayment penalty after year three; ask any lender what applies before then if you may sell or refinance again early.</td></tr>
+    </tbody>
+  </table></div>
+  <p>One thing to notice in the example: a lender's DSCR is not your cash flow. The example's rent of $2,900 against a payment, taxes and insurance of $2,121 is a DSCR of <strong>1.37</strong>, which clears every threshold above. The property still loses money each month once vacancy, management, maintenance and reserves are counted. Passing the lender's test does not mean the rental pays.</p>
+  <p>Lending rules change and vary by lender, loan type and borrower. Confirm the terms with the lender in writing, and have an attorney or another qualified professional review loan documents before you sign.</p>
+
+  <h2>Refinance and keep, or sell?</h2>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th></th><th class="num">Sell (flip)</th><th class="num">Keep (BRRRR at 75%)</th></tr></thead>
+    <tbody>
+      <tr><td>Cash result (the flip is after 7% selling costs)</td><td class="num">$25,800 net profit</td><td class="num">$26,400 still in the deal</td></tr>
+      <tr><td>What you hold afterwards</td><td class="num">Nothing</td><td class="num">$72,500 of equity</td></tr>
+      <tr><td>Monthly</td><td class="num">None</td><td class="num">-$70 at the assumed rent</td></tr>
+    </tbody>
+  </table></div>
+  <p>Sold, the example nets $25,800, which is 8.9% of ARV. FlipIQ's analyzer grades that D (thin). Kept, it leaves you with equity on paper and a small monthly loss. Equity is not profit until you sell or borrow against it, and it moves with the market. The two exits are also taxed differently, and a refinance has costs of its own, so talk to a tax professional before choosing on the numbers alone. Our guide to <a href="/house-flipping-taxes">how flip profits are taxed</a> covers the sale side.</p>
+
+  <h2>Where BRRRR deals go wrong</h2>
+  <ul>
+    <li><strong>The appraisal comes in low.</strong> In the example, each $10,000 off the appraised value is $7,500 less loan at 75% and $7,500 more of your cash left in.</li>
+    <li><strong>The rehab runs over or runs long.</strong> Every extra dollar and every extra month goes into the all-in cost, and the refinance does not grow to match. Each extra month in the example costs $1,920. Build the budget with the <a href="/house-flipping-cost-estimator">rehab cost estimator</a>.</li>
+    <li><strong>The rent does not carry the new loan.</strong> Check cash flow at the refinance payment, not at today's payment.</li>
+    <li><strong>The waiting period is longer than the short-term loan.</strong> If the refinance lender wants six or twelve months and your first loan is due sooner, you pay extension fees or refinance on worse terms.</li>
+    <li><strong>Rates move between purchase and refinance.</strong> In the example, each 0.5 percentage point on the refinance rate changes the payment by about $75 a month.</li>
+  </ul>
+
+  <h2>Running a BRRRR deal in FlipIQ</h2>
+  <p>FlipIQ's analyzer is built around the flip, and it also has Hold &amp; Rent and BRRRR tabs, on the free plan and on Pro. Enter a monthly rent and it shows cash left in, the refinance loan, equity, monthly cash flow and cash-on-cash return next to the flip result for the same property, with the vacancy, management, maintenance, reserve, refinance loan-to-value and rate assumptions open to edit. The free plan covers 5 analyses a month. The rent and the ARV are figures you enter, so the result is only as good as they are. FlipIQ is not a lender or a broker and has no affiliation with the lenders cited on this page.</p>
+
+
+  <h2>Frequently asked questions</h2>
+  <div class="faq-item"><div class="faq-q">What does BRRRR stand for?</div><div class="faq-a">Buy, Rehab, Rent, Refinance, Repeat. You buy a property that needs work, renovate it, rent it out, refinance into a long-term mortgage based on the new value, and use the cash the refinance returns to buy the next one.</div></div><div class="faq-item"><div class="faq-q">How do you calculate a BRRRR deal?</div><div class="faq-a">Add up the all-in cost (purchase, rehab, closing costs, points, interest and holding costs), subtract the refinance loan (appraised value times the lender's loan-to-value) to get the cash left in, then check that the rent covers the new mortgage payment and running costs. In the example on this page, a $243,900 all-in cost and a $217,500 refinance loan leave $26,400 in the deal.</div></div><div class="faq-item"><div class="faq-q">How much can you borrow on a BRRRR refinance?</div><div class="faq-a">It depends on the lender and loan type. Fannie Mae's Eligibility Matrix (August 2026) allows a cash-out refinance of up to 75% of value on a one-unit investment property and 70% on two to four units. Kiavi's blog says DSCR cash-out loans are typically 70% to 75% of appraised value.</div></div><div class="faq-item"><div class="faq-q">How long do you have to wait to refinance a BRRRR property?</div><div class="faq-a">For a conventional loan, Fannie Mae requires at least one borrower to have been on title for six months, and a first mortgage being paid off to be at least 12 months old. Some private lenders are shorter: Kiavi says cash-out is available after 90 days of ownership. Ask the refinance lender before you buy, because the wait has to fit inside your short-term loan.</div></div><div class="faq-item"><div class="faq-q">What is a DSCR loan?</div><div class="faq-a">A rental property loan that qualifies on the property's rent instead of your personal income. The debt service coverage ratio is the monthly rent divided by the monthly payment including principal, interest, taxes, insurance and association dues. RCN Capital says most lenders prefer 1.1 or greater.</div></div><div class="faq-item"><div class="faq-q">Is BRRRR better than flipping?</div><div class="faq-a">They pay differently. A flip pays once, in cash, at the sale. BRRRR leaves you with a rental, equity and a monthly result that can be positive or negative. In the example on this page the flip nets $25,800, while the BRRRR leaves $26,400 in the deal with $72,500 of equity and about -$70 a month. Which is better depends on whether the rent carries the new loan and whether you want the cash now.</div></div>
+
+  <h2>Related guides and calculators</h2>
+  <div class="related"><a href="/how-much-do-house-flippers-make">How much flippers make<span>What the national numbers say, and what is left after costs</span></a><a href="/cost-to-flip-a-house">Cost to flip a house<span>Every cost category, with a worked budget</span></a><a href="/hard-money-loan-payments">Hard money loan payments<span>How to work out the monthly payment and total cost</span></a><a href="/house-flipping-taxes">House flipping taxes<span>How flip profits are taxed, with an estimate</span></a><a href="/how-to-calculate-arv">How to calculate ARV<span>Pick comps and work out after-repair value</span></a><a href="/fix-and-flip-loans">How fix and flip loans work<span>Loan-to-cost, rehab draws, rates and points</span></a><a href="/house-flipping-cost-estimator">Rehab cost estimator<span>Build a rehab budget line by line</span></a><a href="/arv-calculator">ARV calculator<span>After-repair value from your comps</span></a></div>
+
+  <h2>Sources</h2>
+  <ul class="sources"><li><a href="https://selling-guide.fanniemae.com/sel/b2-1.3-03/cash-out-refinance-transactions" target="_blank" rel="noopener nofollow">Fannie Mae Selling Guide B2-1.3-03, Cash-Out Refinance Transactions (version dated December 10, 2025; checked December 10, 2026)</a></li><li><a href="https://singlefamily.fanniemae.com/media/20786/display" target="_blank" rel="noopener nofollow">Fannie Mae Eligibility Matrix, August 5, 2026</a></li><li><a href="https://www.kiavi.com/loans/dscr" target="_blank" rel="noopener nofollow">Kiavi, DSCR rental loan terms as advertised on its own site (checked December 10, 2026)</a></li><li><a href="https://www.kiavi.com/blog/dscr-loan-for-brrrr-how-the-refinance-step-works" target="_blank" rel="noopener nofollow">Kiavi blog, DSCR loan for BRRRR: how the refinance step works (May 11, 2026)</a></li><li><a href="https://rcncapital.com/blog/when-dscr-loans-make-sense-for-repeat-investors" target="_blank" rel="noopener nofollow">RCN Capital, When DSCR Loans Make Sense for Repeat Investors (December 23, 2025)</a></li><li><a href="https://www.freddiemac.com/pmms" target="_blank" rel="noopener nofollow">Freddie Mac, Primary Mortgage Market Survey (week of December 3, 2026)</a></li></ul>
+  <p class="note">The worked example on this page is an illustration, not data. This page is general information for real estate investors, not financial, tax or legal advice. Costs, rates and prices vary by market and change over time.</p>
+</main>
+
+<!-- fq:footer -->
+<div class="fq-footer" role="contentinfo">
+  <div class="fq-wrap">
+    <div class="fq-cols">
+      <div>
+        <p class="fq-brand">FlipIQ</p>
+        <p>Fix-and-flip deal analysis with lender-ready reports. Based in New Jersey.</p>
+        <p><a href="mailto:support@reflipiq.com">support@reflipiq.com</a></p>
+      </div>
+      <div>
+        <p class="fq-h">Product</p>
+        <ul>
+          <li><a href="/analyze">Deal analyzer</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/how-flipiq-calculates">How FlipIQ calculates</a></li>
+          <li><a href="/for-lenders">For lenders</a></li>
+          <li><a href="/embed">Embed the calculator</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/referral">Refer a friend</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fq-h">Free calculators</p>
+        <ul>
+          <li><a href="/fix-and-flip-calculator">Fix &amp; flip calculator</a></li>
+          <li><a href="/house-flipping-calculator">House flipping calculator</a></li>
+          <li><a href="/house-flipping-profit-calculator">Profit calculator</a></li>
+          <li><a href="/70-rule-calculator">70% rule calculator</a></li>
+          <li><a href="/arv-calculator">ARV calculator</a></li>
+          <li><a href="/hard-money-loan-calculator">Hard money loan calculator</a></li>
+          <li><a href="/house-flipping-cost-estimator">Rehab cost estimator</a></li>
+          <li><a href="/real-estate-roi-calculator">ROI calculator</a></li>
+          <li><a href="/brrrr-calculator">BRRRR calculator</a></li>
+          <li><a href="/rental-cash-flow-calculator">Rental cash flow calculator</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fq-h">Guides</p>
+        <ul>
+          <li><a href="/how-much-do-house-flippers-make">How much flippers make</a></li>
+          <li><a href="/cost-to-flip-a-house">Cost to flip a house</a></li>
+          <li><a href="/hard-money-loan-payments">Hard money loan payments</a></li>
+          <li><a href="/house-flipping-taxes">House flipping taxes</a></li>
+          <li><a href="/how-to-calculate-arv">How to calculate ARV</a></li>
+          <li><a href="/fix-and-flip-loans">Fix and flip loans</a></li>
+          <li><a href="/brrrr-method">The BRRRR method</a></li>
+        </ul>
+        <p class="fq-h" style="margin-top:20px;">Legal</p>
+        <ul>
+          <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms of Service</a></li>
+          <li><a href="https://billing.stripe.com/p/login/eVq5kCa42crE2sM92R4AU00" target="_blank" rel="noopener">Manage subscription</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fq-legal">
+      <span>&copy; 2026 FlipIQ. All rights reserved.</span>
+      <span>FlipIQ's results are estimates from the numbers you enter. They are not financial, tax, legal or lending advice.</span>
+    </div>
+  </div>
+</div>
+<!-- /fq:footer -->
+
+<script>
+function $(id) { return document.getElementById(id); }
+function num(id) { var v = parseFloat($(id).value); return isNaN(v) ? 0 : v; }
+function usd(n) { return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US'); }
+
+function upd() {
+  var cost = num('b-purchase') + num('b-rehab') + num('b-other'), arv = num('b-arv'), loan = arv * num('b-ltv') / 100;
+  var r = num('b-rate') / 100 / 12, pay = r > 0 ? loan * r / (1 - Math.pow(1 + r, -360)) : loan / 360;
+  var rent = num('b-rent'), ti = num('b-ti'), left = cost - loan;
+  var cf = rent * (1 - num('b-vac') / 100) * (1 - num('b-mgmt') / 100) - ti - arv * num('b-upkeep') / 100 / 12 - pay;
+  $('b-in').textContent = usd(cost);
+  $('b-loan').textContent = usd(loan);
+  $('b-left').textContent = usd(left);
+  $('b-pay').textContent = usd(pay);
+  $('b-cf').textContent = usd(cf);
+  $('b-cf').className = 'v ' + (Math.round(cf) >= 0 ? 'good' : 'bad');
+  $('b-coc').textContent = left > 0 ? (cf * 12 / left * 100).toFixed(1) + '%' : 'n/a';
+  $('b-dscr').textContent = (pay + ti) > 0 && rent > 0 ? (rent / (pay + ti)).toFixed(2) : '—';
+  $('b-note').textContent = left <= 0 ? 'The refinance loan covers the whole all-in cost and returns ' + usd(-left) + ' on top. With no cash left in, cash-on-cash return has no meaning.' : '';
+}
+['b-purchase','b-rehab','b-other','b-arv','b-ltv','b-rate','b-rent','b-ti','b-vac','b-mgmt','b-upkeep'].forEach(function(id){ $(id).addEventListener('input', upd); });
+upd();
+
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@ import sys, os, re, json, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
-GUIDES = ['how-much-do-house-flippers-make', 'cost-to-flip-a-house', 'hard-money-loan-payments', 'house-flipping-taxes', 'how-to-calculate-arv', 'fix-and-flip-loans']
+GUIDES = ['how-much-do-house-flippers-make', 'cost-to-flip-a-house', 'hard-money-loan-payments', 'house-flipping-taxes', 'how-to-calculate-arv', 'fix-and-flip-loans', 'brrrr-method']
 results = []
 def check(name, cond, extra=''):
     results.append(bool(cond)); print(('PASS ' if cond else 'FAIL ') + name, extra)
@@ -122,6 +122,40 @@ with sync_playwright() as pw:
     check('hard money calculator links to the loans guide', pg.locator('a[href="/fix-and-flip-loans"]').count() >= 2)
     pg.goto(base + '/')
     check('home page has a tile for the loans guide', pg.locator('#guides .tiles a[href="/fix-and-flip-loans"]').count() == 1)
+
+    # BRRRR guide: calculator matches the worked example, and the analyzer's BRRRR tab agrees
+    pg.goto(base + '/brrrr-method')
+    main = pg.inner_text('main')
+    tiles = lambda: {k: pg.inner_text('#b-' + k) for k in ('in', 'loan', 'left', 'pay', 'cf', 'coc', 'dscr')}
+    t = tiles()
+    check('brrrr guide calc: example deal', t == {'in': '$243,900', 'loan': '$217,500', 'left': '$26,400', 'pay': '$1,521', 'cf': '-$70', 'coc': '-3.2%', 'dscr': '1.37'}, t)
+    check('brrrr guide calc: a monthly loss is marked', 'bad' in pg.get_attribute('#b-cf', 'class'))
+    check('brrrr guide text matches calc', all(x in main for x in ('$243,900 − $217,500', '$99,900 − $73,500', 'loses about $70 a month', 'a DSCR of 1.37', 'about $2,980 a month')), main[:0])
+    c = pg.content()
+    check('brrrr guide tables match calc', 'All-in cost</td><td class="num">$243,900' in c and 'Monthly cash flow</td><td class="num">-$70' in c
+          and '<tr><td>75%</td><td class="num">$217,500</td><td class="num">$26,400</td><td class="num">$1,521</td><td class="num">-$70</td><td class="num">-3.2%</td></tr>' in c)
+    pg.fill('#b-ltv', '60')
+    t = tiles()
+    check('brrrr guide calc: lower leverage turns cash flow positive', t['loan'] == '$174,000' and t['left'] == '$69,900' and t['cf'] == '$235' and 'good' in pg.get_attribute('#b-cf', 'class'), t)
+    check('brrrr guide table row for 60% matches calc', '<tr><td>60%</td><td class="num">$174,000</td><td class="num">$69,900</td><td class="num">$1,217</td><td class="num">$235</td><td class="num">4.0%</td></tr>' in c)
+    pg.fill('#b-ltv', '75'); pg.fill('#b-arv', '340000')
+    t = tiles()
+    check('brrrr guide calc: full recovery is explained, not shown as a return', t['left'] == '-$11,100' and t['coc'] == 'n/a' and '$11,100' in pg.inner_text('#b-note'), t)
+    check('brrrr guide carries the advice caveats', 'qualified professional' in main and 'tax professional' in main and 'not financial, tax or legal advice' in main and 'not a lender' in main)
+    check('brrrr guide links to related pages', all(pg.locator('main a[href="%s"]' % h).count() >= 1 for h in ('/brrrr-calculator', '/rental-cash-flow-calculator', '/fix-and-flip-loans', '/how-to-calculate-arv', '/how-flipiq-calculates', '/house-flipping-taxes')))
+    check('brrrr guide lists six sources', pg.locator('.sources li').count() == 6)
+    check('brrrr guide names no person and promises no response time', not any(w in main for w in ('Jeff', 'George', 'within one', 'hours')))
+    href = pg.get_attribute('a.cta', 'href'); pg.goto(base + href); pg.wait_for_timeout(900)
+    check('brrrr guide link loads the deal and rent into the analyzer', pg.input_value('#f-rent') == '2900' and pg.input_value('#f-loan') == '144000' and pg.input_value('#r-other') == '45000')
+    check('analyzer gives the flip result the brrrr guide states ($25,800, D)', pg.inner_text('#m-profit') == '$25,800' and pg.inner_text('#score-badge') == 'D' and 'grades that D (thin)' in main)
+    pg.evaluate("switchResultTab('brrrr')"); pg.wait_for_timeout(300)
+    bt = re.sub(r'\s+', ' ', pg.inner_text('#brrrr-content'))
+    check('analyzer BRRRR tab shows the same cash left in and refinance loan', '$26,400' in bt and '$217,500' in bt and '$243,900' in bt and '$72,500' in bt, bt[:300])
+    check('analyzer BRRRR tab shows the same monthly cash flow (-$70)', re.search(r'net cash flow\s*-\$70/mo', bt, re.I), bt[-200:])
+    pg.goto(base + '/brrrr-calculator')
+    check('BRRRR calculator links to the brrrr guide', pg.locator('a[href="/brrrr-method"]').count() >= 2)
+    pg.goto(base + '/')
+    check('home page has a tile for the brrrr guide', pg.locator('#guides .tiles a[href="/brrrr-method"]').count() == 1)
 
     # The "open this deal" link loads the example into the analyzer
     pg.goto(base + '/cost-to-flip-a-house')

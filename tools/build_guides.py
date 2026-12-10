@@ -146,6 +146,7 @@ GUIDES = [
     ('hard-money-loan-payments', 'Hard money loan payments', 'How to work out the monthly payment and total cost'),    ('house-flipping-taxes', 'House flipping taxes', 'How flip profits are taxed, with an estimate'),
     ('how-to-calculate-arv', 'How to calculate ARV', 'Pick comps and work out after-repair value'),
     ('fix-and-flip-loans', 'How fix and flip loans work', 'Loan-to-cost, rehab draws, rates and points'),
+    ('brrrr-method', 'The BRRRR method', 'Buy, rehab, rent, refinance: the steps and the math'),
 ]
 CALCS = [
     ('house-flipping-profit-calculator', 'Profit calculator', 'Net profit and ROI on one deal'),
@@ -1072,6 +1073,247 @@ function upd() {
 upd();
 """
 
+# ═════════════ 7. The BRRRR method ═════════════
+def mortgage(principal, annual_pct, years=30):
+    r, n = annual_pct / 100 / 12, years * 12
+    return principal / n if r == 0 else principal * r / (1 - (1 + r) ** -n)
+def usd_s(n):                                    # signed, rounded like the page calculator
+    v = math.floor(abs(n) + 0.5)
+    return ('-' if n < 0 and v else '') + usd(v)
+# Rent is an assumption for the illustration; the other rental inputs are the analyzer's defaults.
+BR = dict(rent=2900, ltv=75, rate=7.5, vac=5, mgmt=8, maint=1, capex=1)
+BR['pre'] = EX['buy_close'] + EX['points_cost'] + EX['interest'] + EX['carry']   # costs before the refinance, besides price and rehab
+BR['in'] = EX['purchase'] + EX['rehab'] + BR['pre']                              # all-in cost
+assert BR['in'] == EX['total_cost'] - EX['sell_cost']
+def brrrr(ltv, rent=None, rate=None):
+    rent = BR['rent'] if rent is None else rent
+    rate = BR['rate'] if rate is None else rate
+    d = dict(loan=EX['arv'] * ltv / 100)
+    d['pay'] = mortgage(d['loan'], rate)
+    d['left'] = BR['in'] - d['loan']
+    d['egi'] = rent * (1 - BR['vac'] / 100)
+    d['mgmt'] = d['egi'] * BR['mgmt'] / 100
+    d['upkeep'] = EX['arv'] * (BR['maint'] + BR['capex']) / 100 / 12
+    d['noi'] = d['egi'] - d['mgmt'] - EX['carry_month'] - d['upkeep']
+    d['cf'] = d['noi'] - d['pay']
+    d['coc'] = d['cf'] * 12 / d['left'] * 100 if d['left'] > 0 else None
+    d['dscr'] = rent / (d['pay'] + EX['carry_month'])          # the lender's version: rent over PITIA
+    d['dscr_noi'] = d['noi'] / d['pay']                         # the analyzer's version
+    return d
+B75 = brrrr(BR['ltv'])
+BR['back'] = B75['loan'] - EX['loan']                           # refinance proceeds after paying off the first loan
+assert abs((EX['cash_in'] - BR['back']) - B75['left']) < 0.01   # two routes to the same cash left in
+BR['breakeven_rent'] = (B75['pay'] + EX['carry_month'] + B75['upkeep']) / ((1 - BR['vac'] / 100) * (1 - BR['mgmt'] / 100))
+BR['equity'] = EX['arv'] - B75['loan']
+ANALYZE_BR = ANALYZE_EX.format(from_='guide-brrrr') + '&rent=%d' % BR['rent']
+SRC['fanniecash'] = ('Fannie Mae Selling Guide B2-1.3-03, Cash-Out Refinance Transactions (version dated December 10, 2025; checked December 10, 2026)',
+                     'https://selling-guide.fanniemae.com/sel/b2-1.3-03/cash-out-refinance-transactions')
+SRC['fanniematrix'] = ('Fannie Mae Eligibility Matrix, August 5, 2026',
+                       'https://singlefamily.fanniemae.com/media/20786/display')
+SRC['kiavidscr'] = ('Kiavi, DSCR rental loan terms as advertised on its own site (checked December 10, 2026)',
+                    'https://www.kiavi.com/loans/dscr')
+SRC['kiavibrrrr'] = ('Kiavi blog, DSCR loan for BRRRR: how the refinance step works (May 11, 2026)',
+                     'https://www.kiavi.com/blog/dscr-loan-for-brrrr-how-the-refinance-step-works')
+SRC['rcndscr'] = ('RCN Capital, When DSCR Loans Make Sense for Repeat Investors (December 23, 2025)',
+                  'https://rcncapital.com/blog/when-dscr-loans-make-sense-for-repeat-investors')
+SRC['pmms'] = ('Freddie Mac, Primary Mortgage Market Survey (week of December 3, 2026)',
+               'https://www.freddiemac.com/pmms')
+def ltv_row(l):
+    d = brrrr(l)
+    return '<tr><td>%d%%</td><td class="num">%s</td><td class="num">%s</td><td class="num">%s</td><td class="num">%s</td><td class="num">%s</td></tr>' % (
+        l, usd_u(d['loan']), usd_s(d['left']), usd_u(d['pay']), usd_s(d['cf']),
+        pct(d['coc']) if d['coc'] is not None else 'n/a')
+body7 = """
+  <div class="answer"><p><strong>Short answer:</strong> BRRRR stands for Buy, Rehab, Rent, Refinance, Repeat. You buy a property that needs work, renovate it, rent it out, then replace the short-term purchase loan with a long-term mortgage sized on the new, higher value. If that mortgage is large enough it returns most or all of the cash you put in, and you use the cash for the next property. The deal works only if two numbers hold at once: the refinance has to cover most of your all-in cost, and the rent has to cover the new payment and the running costs.</p></div>
+
+  <h2>The five steps</h2>
+  <ol>
+    <li><strong>Buy</strong> below finished value, usually with cash or a short-term loan. The discount is what the refinance later turns back into cash. See <a href="/fix-and-flip-loans">how fix and flip loans work</a> for the short-term loan.</li>
+    <li><strong>Rehab</strong> to rentable condition. The work is what raises the appraised value, so the after-repair value (ARV) has to be supported by sold comparables. See <a href="/how-to-calculate-arv">how to calculate ARV</a>.</li>
+    <li><strong>Rent</strong> it. The rent, and often a signed lease, is what the long-term lender underwrites.</li>
+    <li><strong>Refinance</strong> into a long-term mortgage based on the appraised value. The new loan pays off the first one, and what is left over comes back to you.</li>
+    <li><strong>Repeat</strong> with the cash you recovered.</li>
+  </ol>
+
+  <h2>The math</h2>
+  <div class="formula-box">All-in cost = Purchase price + Rehab + Buying costs + Loan points + Interest and holding costs until the refinance<br>Refinance loan = Appraised value × Refinance loan-to-value %%<br>Cash left in = All-in cost − Refinance loan<br>Monthly cash flow = Rent − vacancy − management − taxes − insurance − maintenance and reserves − new mortgage payment<br>Cash-on-cash return = Annual cash flow ÷ Cash left in</div>
+  <p>If cash left in is zero or negative, the refinance returned everything you put in. That is the outcome the method is known for, and it needs a purchase far enough below ARV. It is not the normal result of an average deal.</p>
+
+  <h2>Worked example</h2>
+  <p>An illustration, using the same deal as our other guides: buy at %(purchase)s with a %(loan)s short-term loan at %(rate)s%% and %(pts)s points, spend %(rehab)s on rehab, and reach an appraised value of %(arv)s after %(months)s months. Instead of selling, you rent it for an assumed %(rent)s a month and refinance at %(ltv)s%% of value into a 30-year loan at %(rrate)s%%. The rent is an assumption for the example, not market data.</p>
+  <h3>Step 1: what you have in the deal</h3>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Line</th><th class="num">Amount</th></tr></thead>
+    <tbody>%(inrows)s</tbody>
+  </table></div>
+  <h3>Step 2: the refinance</h3>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Step</th><th>Working</th><th class="num">Result</th></tr></thead>
+    <tbody>
+      <tr><td>Refinance loan</td><td>%(arv)s × %(ltv)s%%</td><td class="num">%(rloan)s</td></tr>
+      <tr><td>Cash left in</td><td>%(allin)s − %(rloan)s</td><td class="num">%(left)s</td></tr>
+      <tr><td>Share of all-in cost recovered</td><td>%(rloan)s ÷ %(allin)s</td><td class="num">%(recov)s</td></tr>
+      <tr><td>Equity after the refinance</td><td>%(arv)s − %(rloan)s</td><td class="num">%(equity)s</td></tr>
+    </tbody>
+  </table></div>
+  <p>The same answer from the cash side: the new loan pays off the %(loan)s short-term loan and returns %(back)s to you. You had put in %(cashin)s of your own cash (down payment, rehab, closing costs, points, interest and holding costs), so %(cashin)s − %(back)s = <strong>%(left)s</strong> stays in the property. The refinance has its own closing costs, which are not included here; ask the lender for an estimate and add them to the cash left in.</p>
+  <h3>Step 3: the rent against the new payment</h3>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Per month</th><th class="num">Amount</th></tr></thead>
+    <tbody>%(cfrows)s</tbody>
+  </table></div>
+  <p>So at %(ltv)s%% this deal gets %(recov)s of its cost back and then <strong>loses about %(cfabs)s a month</strong>. Rent would have to be about %(berent)s a month to break even. The deal is not broken; it is over-borrowed for its rent. That is the central trade-off in BRRRR: every dollar you pull out raises the payment.</p>
+  <a class="cta" href="%(analyze)s">Open this deal in the analyzer →</a>
+  <p class="note" style="margin-top:10px">The link loads the deal with the %(rent)s rent. Open the BRRRR tab to see the same cash left in and monthly cash flow. The analyzer's rental defaults (5%% vacancy, 8%% management, 1%% of value a year each for maintenance and reserves, a 30-year loan at 7.5%% for 75%% of ARV) are the ones used here, and you can change them. See <a href="/how-flipiq-calculates">how FlipIQ calculates</a>.</p>
+
+  <h2>Pull out more cash, or keep more cash flow</h2>
+  <p>The same illustrative deal refinanced at four loan-to-value levels, everything else unchanged:</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Refinance LTV</th><th class="num">New loan</th><th class="num">Cash left in</th><th class="num">Payment</th><th class="num">Monthly cash flow</th><th class="num">Cash-on-cash</th></tr></thead>
+    <tbody>%(ltvrows)s</tbody>
+  </table></div>
+  <p>At %(lowltv)s%% the property pays its way, and %(lowleft)s of your cash stays in it. Neither end is wrong. Decide before you buy which you need more, the cash back or the monthly income, and check that the deal can deliver it at the rate and loan-to-value a lender will actually give you.</p>
+
+  <div class="calc-card">
+    <h3>BRRRR calculator</h3>
+    <div class="calc-grid">
+      <div class="form-group"><label for="b-purchase">Purchase price ($)</label><input id="b-purchase" type="number" inputmode="decimal" value="%(purchase_raw)s" /></div>
+      <div class="form-group"><label for="b-rehab">Rehab ($)</label><input id="b-rehab" type="number" inputmode="decimal" value="%(rehab_raw)s" /></div>
+      <div class="form-group"><label for="b-other">Closing, points, interest and holding ($)</label><input id="b-other" type="number" inputmode="decimal" value="%(pre_raw)s" /></div>
+      <div class="form-group"><label for="b-arv">Appraised value after rehab ($)</label><input id="b-arv" type="number" inputmode="decimal" value="%(arv_raw)s" /></div>
+      <div class="form-group"><label for="b-ltv">Refinance LTV (%%)</label><input id="b-ltv" type="number" inputmode="decimal" value="%(ltv)s" /></div>
+      <div class="form-group"><label for="b-rate">Refinance rate (%%)</label><input id="b-rate" type="number" inputmode="decimal" step="0.125" value="%(rrate)s" /></div>
+      <div class="form-group"><label for="b-rent">Monthly rent ($)</label><input id="b-rent" type="number" inputmode="decimal" value="%(rent_raw)s" /></div>
+      <div class="form-group"><label for="b-ti">Taxes and insurance ($/mo)</label><input id="b-ti" type="number" inputmode="decimal" value="%(ti_raw)s" /></div>
+      <div class="form-group"><label for="b-vac">Vacancy (%%)</label><input id="b-vac" type="number" inputmode="decimal" value="%(vac)s" /></div>
+      <div class="form-group"><label for="b-mgmt">Management (%% of rent)</label><input id="b-mgmt" type="number" inputmode="decimal" value="%(mgmt)s" /></div>
+      <div class="form-group"><label for="b-upkeep">Maintenance and reserves (%% of value a year)</label><input id="b-upkeep" type="number" inputmode="decimal" step="0.25" value="%(upkeep)s" /></div>
+    </div>
+    <div class="calc-out">
+      <div class="tile"><div class="k">All-in cost</div><div class="v" id="b-in"></div></div>
+      <div class="tile"><div class="k">Refinance loan</div><div class="v" id="b-loan"></div></div>
+      <div class="tile"><div class="k">Cash left in</div><div class="v" id="b-left"></div></div>
+      <div class="tile"><div class="k">New payment</div><div class="v" id="b-pay"></div></div>
+      <div class="tile"><div class="k">Monthly cash flow</div><div class="v" id="b-cf"></div></div>
+      <div class="tile"><div class="k">Cash-on-cash</div><div class="v" id="b-coc"></div></div>
+      <div class="tile"><div class="k">DSCR (rent ÷ payment, taxes, insurance)</div><div class="v" id="b-dscr"></div></div>
+    </div>
+    <p class="note" id="b-note" style="margin-top:12px"></p>
+    <p class="note">Assumes a 30-year fixed-rate loan with principal and interest, and no HOA dues or refinance closing costs. The <a href="/brrrr-calculator">BRRRR calculator</a> and the <a href="/rental-cash-flow-calculator">rental cash flow calculator</a> break the inputs out further.</p>
+  </div>
+
+  <h2>What the refinance lender will check</h2>
+  <p>Step four is where most BRRRR plans meet their limits. These are the rules as the sources below state them; each lender sets its own.</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Check</th><th>What the sources say</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Loan-to-value</strong></td><td>For a conventional cash-out refinance of an investment property, the %(fanniematrix)s allows up to 75%% for one unit and 70%% for two to four units (loans underwritten through its automated system). %(rcndscr)s lists up to 75%% for cash-out on its one-to-four-unit DSCR loans. The %(kiavibrrrr)s says cash-out is typically 70%% to 75%% of appraised value; Kiavi's product page advertises up to 80%%.</td></tr>
+      <tr><td><strong>Waiting period ("seasoning")</strong></td><td>Under %(fanniecash)s, at least one borrower must have been on title for six months before the new loan is disbursed, and a first mortgage being paid off must be at least 12 months old, measured from note date to note date. Private lenders can be shorter: %(kiavidscr)s says cash-out is available after 90 days of ownership.</td></tr>
+      <tr><td><strong>If you bought with cash</strong></td><td>Fannie Mae's "delayed financing" exception allows a cash-out refinance within six months of a purchase made with no mortgage financing. The new loan cannot exceed your documented initial investment plus financed closing costs, prepaid fees and points, so it returns what you paid, not a share of the new value.</td></tr>
+      <tr><td><strong>Rent coverage (DSCR)</strong></td><td>Lenders that qualify the property instead of your income use the debt service coverage ratio. Kiavi defines it as the qualifying monthly rent divided by the monthly payment including principal, interest, taxes, insurance and association dues, and uses the lower of the lease rent and 110%% of the appraiser's market rent. RCN Capital says most lenders prefer 1.1 or greater; Kiavi advertises ratios as low as 0.8 and says many lenders consider 1.25 or higher healthy.</td></tr>
+      <tr><td><strong>Rate</strong></td><td>%(pmms)s put the average 30-year fixed-rate mortgage at 7.21%% for the week of December 3, 2026. Kiavi advertises DSCR rates "as low as 6.375%%" and RCN Capital 30-year terms "starting at 5.50%%"; those are floors, not typical quotes. The example uses 7.5%%, the analyzer's default, as an assumption.</td></tr>
+      <tr><td><strong>Prepayment</strong></td><td>Some DSCR loans carry a prepayment penalty. Kiavi advertises no prepayment penalty after year three; ask any lender what applies before then if you may sell or refinance again early.</td></tr>
+    </tbody>
+  </table></div>
+  <p>One thing to notice in the example: a lender's DSCR is not your cash flow. The example's rent of %(rent)s against a payment, taxes and insurance of %(pitia)s is a DSCR of <strong>%(dscr)s</strong>, which clears every threshold above. The property still loses money each month once vacancy, management, maintenance and reserves are counted. Passing the lender's test does not mean the rental pays.</p>
+  <p>Lending rules change and vary by lender, loan type and borrower. Confirm the terms with the lender in writing, and have an attorney or another qualified professional review loan documents before you sign.</p>
+
+  <h2>Refinance and keep, or sell?</h2>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th></th><th class="num">Sell (flip)</th><th class="num">Keep (BRRRR at %(ltv)s%%)</th></tr></thead>
+    <tbody>
+      <tr><td>Cash result (the flip is after %(sellp)s%% selling costs)</td><td class="num">%(net)s net profit</td><td class="num">%(left)s still in the deal</td></tr>
+      <tr><td>What you hold afterwards</td><td class="num">Nothing</td><td class="num">%(equity)s of equity</td></tr>
+      <tr><td>Monthly</td><td class="num">None</td><td class="num">%(cf)s at the assumed rent</td></tr>
+    </tbody>
+  </table></div>
+  <p>Sold, the example nets %(net)s, which is %(margin)s of ARV. FlipIQ's analyzer grades that %(grade)s (%(gradeword)s). Kept, it leaves you with equity on paper and a small monthly loss. Equity is not profit until you sell or borrow against it, and it moves with the market. The two exits are also taxed differently, and a refinance has costs of its own, so talk to a tax professional before choosing on the numbers alone. Our guide to <a href="/house-flipping-taxes">how flip profits are taxed</a> covers the sale side.</p>
+
+  <h2>Where BRRRR deals go wrong</h2>
+  <ul>
+    <li><strong>The appraisal comes in low.</strong> In the example, each $10,000 off the appraised value is %(per10k)s less loan at %(ltv)s%% and %(per10k)s more of your cash left in.</li>
+    <li><strong>The rehab runs over or runs long.</strong> Every extra dollar and every extra month goes into the all-in cost, and the refinance does not grow to match. Each extra month in the example costs %(permonth)s. Build the budget with the <a href="/house-flipping-cost-estimator">rehab cost estimator</a>.</li>
+    <li><strong>The rent does not carry the new loan.</strong> Check cash flow at the refinance payment, not at today's payment.</li>
+    <li><strong>The waiting period is longer than the short-term loan.</strong> If the refinance lender wants six or twelve months and your first loan is due sooner, you pay extension fees or refinance on worse terms.</li>
+    <li><strong>Rates move between purchase and refinance.</strong> In the example, each 0.5 percentage point on the refinance rate changes the payment by about %(perhalf)s a month.</li>
+  </ul>
+
+  <h2>Running a BRRRR deal in FlipIQ</h2>
+  <p>FlipIQ's analyzer is built around the flip, and it also has Hold &amp; Rent and BRRRR tabs, on the free plan and on Pro. Enter a monthly rent and it shows cash left in, the refinance loan, equity, monthly cash flow and cash-on-cash return next to the flip result for the same property, with the vacancy, management, maintenance, reserve, refinance loan-to-value and rate assumptions open to edit. The free plan covers 5 analyses a month. The rent and the ARV are figures you enter, so the result is only as good as they are. FlipIQ is not a lender or a broker and has no affiliation with the lenders cited on this page.</p>
+""" % dict(
+    purchase=usd(EX['purchase']), loan=usd(EX['loan']), rate='%g' % EX['rate'], pts='%g' % EX['points'],
+    rehab=usd(EX['rehab']), arv=usd(EX['arv']), months=EX['months'], rent=usd(BR['rent']),
+    ltv=BR['ltv'], rrate='%g' % BR['rate'],
+    inrows=''.join([
+        row('Purchase price', usd(EX['purchase'])),
+        row('Rehab', usd(EX['rehab'])),
+        row('Buying closing costs (%g%% of purchase)' % EX['buy_close_pct'], usd(EX['buy_close'])),
+        row('Loan points (%g%% of %s)' % (EX['points'], usd(EX['loan'])), usd(EX['points_cost'])),
+        row('Loan interest (%s a month for %d months)' % (usd(EX['pay']), EX['months']), usd(EX['interest'])),
+        row('Taxes, insurance and utilities (%s a month)' % usd(EX['carry_month']), usd(EX['carry'])),
+        row('All-in cost', usd(BR['in']), 'total'),
+    ]),
+    allin=usd(BR['in']), rloan=usd_u(B75['loan']), left=usd_s(B75['left']),
+    recov=pct(B75['loan'] / BR['in'] * 100), equity=usd_u(BR['equity']),
+    back=usd_u(BR['back']), cashin=usd(EX['cash_in']),
+    cfrows=''.join([
+        row('Rent', usd(BR['rent'])),
+        row('Vacancy (%g%%)' % BR['vac'], '-' + usd_u(BR['rent'] - B75['egi'])),
+        row('Management (%g%% of collected rent)' % BR['mgmt'], '-' + usd_u(B75['mgmt'])),
+        row('Property taxes and insurance', '-' + usd(EX['carry_month'])),
+        row('Maintenance and reserves (%g%% of value a year)' % (BR['maint'] + BR['capex']), '-' + usd_u(B75['upkeep'])),
+        row('New mortgage payment (%s at %g%% over 30 years)' % (usd_u(B75['loan']), BR['rate']), '-' + usd_u(B75['pay'])),
+        row('Monthly cash flow', usd_s(B75['cf']), 'total'),
+    ]),
+    cfabs=usd_u(abs(B75['cf'])), cf=usd_s(B75['cf']), berent=usd(round(BR['breakeven_rent'], -1)),
+    analyze=ANALYZE_BR,
+    ltvrows=''.join(ltv_row(l) for l in (75, 70, 65, 60)),
+    lowltv=60, lowleft=usd_s(brrrr(60)['left']),
+    purchase_raw=EX['purchase'], rehab_raw=EX['rehab'], pre_raw=BR['pre'], arv_raw=EX['arv'],
+    rent_raw=BR['rent'], ti_raw=EX['carry_month'], vac=BR['vac'], mgmt=BR['mgmt'], upkeep=BR['maint'] + BR['capex'],
+    fanniematrix=cite('fanniematrix'), fanniecash=cite('fanniecash'), rcndscr=cite('rcndscr'),
+    kiavibrrrr=cite('kiavibrrrr'), kiavidscr=cite('kiavidscr'), pmms=cite('pmms'),
+    pitia=usd_u(B75['pay'] + EX['carry_month']), dscr='%.2f' % B75['dscr'],
+    net=usd(EX['net']), sellp='%g' % EX['sell_pct'], margin=pct(EX_MARGIN), grade=grade(EX_MARGIN),
+    gradeword=GRADE_WORD[grade(EX_MARGIN)],
+    per10k=usd(10000 * BR['ltv'] / 100), permonth=usd(EX['pay'] + EX['carry_month']),
+    perhalf=usd_u(mortgage(B75['loan'], BR['rate'] + 0.5) - B75['pay']),
+)
+assert B75['cf'] < 0 < brrrr(60)['cf'] and B75['left'] > 0      # the prose above describes this shape
+faqs7 = [
+    ('What does BRRRR stand for?',
+     'Buy, Rehab, Rent, Refinance, Repeat. You buy a property that needs work, renovate it, rent it out, refinance into a long-term mortgage based on the new value, and use the cash the refinance returns to buy the next one.'),
+    ('How do you calculate a BRRRR deal?',
+     'Add up the all-in cost (purchase, rehab, closing costs, points, interest and holding costs), subtract the refinance loan (appraised value times the lender\'s loan-to-value) to get the cash left in, then check that the rent covers the new mortgage payment and running costs. In the example on this page, a %s all-in cost and a %s refinance loan leave %s in the deal.' % (usd(BR['in']), usd_u(B75['loan']), usd_s(B75['left']))),
+    ('How much can you borrow on a BRRRR refinance?',
+     'It depends on the lender and loan type. Fannie Mae\'s Eligibility Matrix (August 2026) allows a cash-out refinance of up to 75% of value on a one-unit investment property and 70% on two to four units. Kiavi\'s blog says DSCR cash-out loans are typically 70% to 75% of appraised value.'),
+    ('How long do you have to wait to refinance a BRRRR property?',
+     'For a conventional loan, Fannie Mae requires at least one borrower to have been on title for six months, and a first mortgage being paid off to be at least 12 months old. Some private lenders are shorter: Kiavi says cash-out is available after 90 days of ownership. Ask the refinance lender before you buy, because the wait has to fit inside your short-term loan.'),
+    ('What is a DSCR loan?',
+     'A rental property loan that qualifies on the property\'s rent instead of your personal income. The debt service coverage ratio is the monthly rent divided by the monthly payment including principal, interest, taxes, insurance and association dues. RCN Capital says most lenders prefer 1.1 or greater.'),
+    ('Is BRRRR better than flipping?',
+     'They pay differently. A flip pays once, in cash, at the sale. BRRRR leaves you with a rental, equity and a monthly result that can be positive or negative. In the example on this page the flip nets %s, while the BRRRR leaves %s in the deal with %s of equity and about %s a month. Which is better depends on whether the rent carries the new loan and whether you want the cash now.' % (usd(EX['net']), usd_s(B75['left']), usd_u(BR['equity']), usd_s(B75['cf']))),
+]
+script7 = """
+function upd() {
+  var cost = num('b-purchase') + num('b-rehab') + num('b-other'), arv = num('b-arv'), loan = arv * num('b-ltv') / 100;
+  var r = num('b-rate') / 100 / 12, pay = r > 0 ? loan * r / (1 - Math.pow(1 + r, -360)) : loan / 360;
+  var rent = num('b-rent'), ti = num('b-ti'), left = cost - loan;
+  var cf = rent * (1 - num('b-vac') / 100) * (1 - num('b-mgmt') / 100) - ti - arv * num('b-upkeep') / 100 / 12 - pay;
+  $('b-in').textContent = usd(cost);
+  $('b-loan').textContent = usd(loan);
+  $('b-left').textContent = usd(left);
+  $('b-pay').textContent = usd(pay);
+  $('b-cf').textContent = usd(cf);
+  $('b-cf').className = 'v ' + (Math.round(cf) >= 0 ? 'good' : 'bad');
+  $('b-coc').textContent = left > 0 ? (cf * 12 / left * 100).toFixed(1) + '%' : 'n/a';
+  $('b-dscr').textContent = (pay + ti) > 0 && rent > 0 ? (rent / (pay + ti)).toFixed(2) : '—';
+  $('b-note').textContent = left <= 0 ? 'The refinance loan covers the whole all-in cost and returns ' + usd(-left) + ' on top. With no cash left in, cash-on-cash return has no meaning.' : '';
+}
+['b-purchase','b-rehab','b-other','b-arv','b-ltv','b-rate','b-rent','b-ti','b-vac','b-mgmt','b-upkeep'].forEach(function(id){ $(id).addEventListener('input', upd); });
+upd();
+"""
+
 PAGES = [
     dict(slug='how-much-do-house-flippers-make',
          title='How Much Do House Flippers Make? Average Profit Per Flip (2026) | FlipIQ',
@@ -1116,6 +1358,14 @@ PAGES = [
          body=body6, faqs=faqs6, sources=['rcn', 'kiavi', 'kiavidraw', 'newsilver'], script=script6,
          related_calcs=['hard-money-loan-calculator', 'house-flipping-profit-calculator'],
          updated=('2026-12-03', 'December 3, 2026')),
+    dict(slug='brrrr-method',
+         title='The BRRRR Method Explained: Steps, Math and a Worked Example | FlipIQ',
+         desc='How the BRRRR method works: buy, rehab, rent, refinance, repeat. The formulas, one deal worked through, what refinance lenders check in 2026, and a BRRRR calculator.',
+         badge='Guide · Rentals', h1='The BRRRR Method, Step by Step',
+         lede='What each step involves, how to tell whether the refinance returns your cash and the rent carries the new loan, and one deal worked through.',
+         body=body7, faqs=faqs7, sources=['fanniecash', 'fanniematrix', 'kiavidscr', 'kiavibrrrr', 'rcndscr', 'pmms'], script=script7,
+         related_calcs=['house-flipping-cost-estimator', 'arv-calculator'],
+         updated=('2026-12-10', 'December 10, 2026')),
 ]
 for p in PAGES:
     html = page(**p)
@@ -1126,4 +1376,5 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import apply_chrome
 apply_chrome.main(REPO)
 print(json.dumps({k: (round(v, 2) if isinstance(v, float) else v) for k, v in EX.items()}))
+print('brrrr', {k: round(v, 2) for k, v in B75.items() if v is not None}, round(BR['breakeven_rent']))
 print('implied', round(implied_purchase), round(implied_resale), 'apr', round(apr_like, 2), 'draw', round(draw_full), round(draw_avg))
