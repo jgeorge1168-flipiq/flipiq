@@ -3,7 +3,7 @@ import sys, os, re, json, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
-GUIDES = ['how-much-do-house-flippers-make', 'cost-to-flip-a-house', 'hard-money-loan-payments', 'house-flipping-taxes', 'how-to-calculate-arv', 'fix-and-flip-loans', 'brrrr-method']
+GUIDES = ['how-much-do-house-flippers-make', 'cost-to-flip-a-house', 'hard-money-loan-payments', 'house-flipping-taxes', 'how-to-calculate-arv', 'fix-and-flip-loans', 'brrrr-method', 'house-flipping-holding-costs']
 results = []
 def check(name, cond, extra=''):
     results.append(bool(cond)); print(('PASS ' if cond else 'FAIL ') + name, extra)
@@ -156,6 +156,42 @@ with sync_playwright() as pw:
     check('BRRRR calculator links to the brrrr guide', pg.locator('a[href="/brrrr-method"]').count() >= 2)
     pg.goto(base + '/')
     check('home page has a tile for the brrrr guide', pg.locator('#guides .tiles a[href="/brrrr-method"]').count() == 1)
+
+    # Holding costs guide: calculator matches the worked example, and the analyzer agrees at each hold length
+    pg.goto(base + '/house-flipping-holding-costs')
+    main = pg.inner_text('main')
+    tiles = lambda: {k: pg.inner_text('#hc-' + k) for k in ('int', 'month', 'day', 'total', 'plus')}
+    t = tiles()
+    check('holding guide calc: example deal', t == {'int': '$1,320', 'month': '$1,920', 'day': '$63', 'total': '$11,520', 'plus': '$15,360'}, t)
+    check('holding guide text matches calc', all(x in main for x in ('$1,920 a month', '$11,520 over 6 months', 'about $63 a day', '$144,000 × 11% ÷ 12 = $1,320', 'Two months over plan costs $3,840')))
+    c = pg.content()
+    check('holding guide tables match calc', '<tr class="total"><td>Total holding costs</td><td class="num">$1,920</td><td class="num">$11,520</td></tr>' in c
+          and '<tr class="total"><td>6 months (the example)</td><td class="num">$11,520</td><td class="num">$25,800</td><td class="num">8.9%</td><td class="num">D</td></tr>' in c
+          and '<tr><td>8 months</td><td class="num">$15,360</td><td class="num">$21,960</td><td class="num">7.6%</td><td class="num">D</td></tr>' in c)
+    check('holding guide property tax table is the stated arithmetic', '<tr><td>New Jersey</td><td class="num">1.58%</td><td class="num">$4,582</td><td class="num">$382</td></tr>' in c and round(290000 * 0.0158) == 4582)
+    pg.fill('#hc-loan', '0')
+    t = tiles()
+    check('holding guide calc: a cash deal has no interest', t['int'] == '$0' and t['month'] == '$600' and t['total'] == '$3,600' and 'leaves $600 a month' in main, t)
+    pg.fill('#hc-loan', '189000'); pg.fill('#hc-other', '135'); pg.fill('#hc-months', '8')
+    t = tiles()
+    check('holding guide calc updates with loan, dues and months', t == {'int': '$1,733', 'month': '$2,468', 'day': '$81', 'total': '$19,740', 'plus': '$24,675'}, t)
+    check('holding guide text gives the financed-rehab figure', 'interest would be $1,733 a month' in main and 'would be $2,333' in main)
+    check('holding guide carries the advice caveats', 'tax professional' in main and 'licensed insurance agent' in main and 'not financial, tax or legal advice' in main)
+    check('holding guide links to related pages', all(pg.locator('main a[href="%s"]' % h).count() >= 1 for h in ('/cost-to-flip-a-house', '/fix-and-flip-loans', '/hard-money-loan-payments', '/hard-money-loan-calculator', '/house-flipping-profit-calculator', '/how-flipiq-calculates')))
+    check('holding guide lists six sources', pg.locator('.sources li').count() == 6)
+    check('holding guide names no person and promises no response time', not any(w in main for w in ('Jeff', 'George', 'within one')) and not re.search(r'\b\d+ hours?\b', main))  # 'kilowatt-hours' is fine
+    href = pg.get_attribute('a.cta', 'href'); pg.goto(base + href); pg.wait_for_timeout(900)
+    check('holding guide link loads the deal into the analyzer', pg.input_value('#f-loan') == '144000' and pg.input_value('#f-months') == '6' and pg.input_value('#f-taxes') == '350' and pg.input_value('#f-ins') == '250')
+    check('analyzer shows the same carrying costs and result as the holding guide ($11,520, $25,800, D)', '$11,520' in pg.inner_text('#breakdown') and pg.inner_text('#m-profit') == '$25,800' and pg.inner_text('#score-badge') == 'D' and 'grades that D (thin)' in main, pg.inner_text('#breakdown')[:200])
+    for months, profit, grd in ((4, '$29,640', 'C'), (12, '$14,280', 'F')):
+        pg.fill('#f-months', str(months)); pg.evaluate('calc()'); pg.wait_for_timeout(200)
+        check('analyzer agrees with the holding guide at %d months (%s, %s)' % (months, profit, grd),
+              pg.inner_text('#m-profit') == profit and pg.inner_text('#score-badge') == grd
+              and '<td>%d months</td><td class="num">' % months in c and '<td class="num">%s</td><td class="num">' % profit in c, pg.inner_text('#m-profit') + ' ' + pg.inner_text('#score-badge'))
+    pg.goto(base + '/house-flipping-profit-calculator')
+    check('profit calculator links to the holding costs guide', pg.locator('a[href="/house-flipping-holding-costs"]').count() >= 2)
+    pg.goto(base + '/')
+    check('home page has a tile for the holding costs guide', pg.locator('#guides .tiles a[href="/house-flipping-holding-costs"]').count() == 1)
 
     # The "open this deal" link loads the example into the analyzer
     pg.goto(base + '/cost-to-flip-a-house')

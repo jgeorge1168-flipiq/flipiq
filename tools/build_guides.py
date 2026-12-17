@@ -147,6 +147,7 @@ GUIDES = [
     ('how-to-calculate-arv', 'How to calculate ARV', 'Pick comps and work out after-repair value'),
     ('fix-and-flip-loans', 'How fix and flip loans work', 'Loan-to-cost, rehab draws, rates and points'),
     ('brrrr-method', 'The BRRRR method', 'Buy, rehab, rent, refinance: the steps and the math'),
+    ('house-flipping-holding-costs', 'Holding costs on a flip', 'What they are and how to estimate them per month'),
 ]
 CALCS = [
     ('house-flipping-profit-calculator', 'Profit calculator', 'Net profit and ROI on one deal'),
@@ -1314,6 +1315,225 @@ function upd() {
 upd();
 """
 
+# ═════════════ 8. Holding costs ═════════════
+# The shared example's $600 a month of "taxes, insurance and utilities", itemised. The analyzer link sends
+# taxes as t=350 and the rest as i=250 (the analyzer has no utilities field), so the split must add up the same way.
+HC = dict(tax=350, ins=150, util=100)
+assert HC['tax'] + HC['ins'] + HC['util'] == EX['carry_month'] and HC['tax'] == 350 and HC['ins'] + HC['util'] == 250
+HC['month'] = EX['pay'] + EX['carry_month']                 # everything paid per month of ownership
+HC['day'] = HC['month'] * 12 / 365
+HC['total'] = HC['month'] * EX['months']
+assert HC['total'] == EX['interest'] + EX['carry']
+HC['share_arv'] = HC['total'] / EX['arv'] * 100
+HC['share_net'] = HC['total'] / EX['net'] * 100
+HC['fin_month'] = FL['pay_full'] + EX['carry_month']        # same deal with the rehab financed too (guide 6)
+# National reference figures, each from a source fetched December 17, 2026 (see SRC below)
+HC_REF = dict(days=151, days_prev=162, gross=44589, gross_roi=15.8,          # ATTOM Q3 2026 flipping report
+              tax_bill=4427, tax_rate=0.90, tax_rate_prev=0.86,              # ATTOM 2025 property tax analysis
+              tax_states=[('Hawaii (lowest)', 0.33), ('U.S. average', 0.90), ('New Jersey', 1.58), ('Illinois (highest)', 1.84)],
+              nj_bill=10499, wv_bill=1081,
+              elec=142.26, elec_kwh=863, elec_hi=212.12, elec_lo=92.88,      # EIA Table 5A, 2024
+              hoa=135, hoa_payers=21.6, hoa_owners=86.6)                     # Census, 2024 ACS
+HC_REF['hoa_share'] = HC_REF['hoa_payers'] / HC_REF['hoa_owners'] * 100
+assert 24 < HC_REF['hoa_share'] < 26                                         # the prose says "about a quarter"
+HC['attom_cost'] = HC['day'] * HC_REF['days']               # the example's daily cost over ATTOM's average hold
+def hold_case(m):
+    cost = HC['month'] * m
+    net = EX['net'] - HC['month'] * (m - EX['months'])
+    margin = net / EX['arv'] * 100
+    return dict(m=m, cost=cost, net=net, margin=margin, grade=grade(margin))
+HOLDS = [hold_case(m) for m in (4, 6, 8, 10, 12)]
+assert HOLDS[1]['net'] == EX['net'] and HOLDS[0]['grade'] == 'C' and HOLDS[1]['grade'] == 'D' and HOLDS[-1]['grade'] == 'F'
+def hold_row(h):
+    return '<tr%s><td>%d months%s</td><td class="num">%s</td><td class="num">%s</td><td class="num">%s</td><td class="num">%s</td></tr>' % (
+        ' class="total"' if h['m'] == EX['months'] else '', h['m'], ' (the example)' if h['m'] == EX['months'] else '',
+        usd(h['cost']), usd(h['net']), pct(h['margin']), h['grade'])
+def tax_row(name, rate):
+    return '<tr><td>%s</td><td class="num">%s%%</td><td class="num">%s</td><td class="num">%s</td></tr>' % (
+        name, '%g' % rate, usd_u(EX['arv'] * rate / 100), usd_u(EX['arv'] * rate / 100 / 12))
+SRC['attomq3'] = ('ATTOM, Q3 2026 U.S. Home Flipping Report (published December 10, 2026)',
+                  'https://www.attomdata.com/news/market-trends/flipping/q3-2026-home-flipping-report/')
+SRC['attomtax'] = ('ATTOM, 2025 property tax analysis: Average Single-Family Home Property Tax Bill Rose 3 Percent in 2025 (published April 9, 2026)',
+                   'https://www.attomdata.com/news/market-trends/home-sales-prices/2025-annual-tax-report')
+SRC['eia5a'] = ('U.S. Energy Information Administration, Table 5A: 2024 Average Monthly Bill, Residential (checked December 17, 2026)',
+                'https://www.eia.gov/electricity/sales_revenue_price/pdf/table_5A.pdf')
+SRC['censushoa'] = ('U.S. Census Bureau, Condo or Homeowners Association Fees Topped $500 Monthly for About 3 Million Households (2024 American Community Survey; published September 11, 2025)',
+                    'https://www.census.gov/library/stories/2025/09/condo-hoa-fees.html')
+SRC['geico'] = ('GEICO, What Insurance Do I Need for an Unoccupied House? (October 1, 2026)',
+                'https://www.geico.com/living/what-insurance-do-i-need-for-an-unoccupied-house/')
+SRC['nerdvacant'] = ('NerdWallet, Unoccupied and Vacant Home Insurance: What to Know (updated April 17, 2026)',
+                     'https://www.nerdwallet.com/article/insurance/unoccupied-vacant-home-insurance')
+ANALYZE_HC = ANALYZE_EX.format(from_='guide-holding')
+body8 = """
+  <div class="answer"><p><strong>Short answer:</strong> holding costs are what you pay for every month you own the property, from the day you close on the purchase to the day the sale closes: loan interest, property taxes, insurance, utilities, and any HOA dues or upkeep. To estimate them, add up one month of each and multiply by the months you expect to hold. In the worked example below that is <strong>%(month)s a month</strong>, or <strong>%(total)s</strong> over %(months)s months.</p></div>
+
+  <h2>What counts as a holding cost</h2>
+  <p>Holding costs, also called carrying costs, are the bills that depend on time. They are the same whether the crew is working or the house is sitting on the market, and they stop only when the sale closes.</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Cost</th><th>How to get the number</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Loan interest</strong></td><td>Loan amount × annual rate ÷ 12 on an interest-only loan. Often the largest line on a financed deal. Use the rate on your term sheet.</td></tr>
+      <tr><td><strong>Property taxes</strong></td><td>The current annual bill from the county's records, divided by 12.</td></tr>
+      <tr><td><strong>Insurance</strong></td><td>A quote for a vacant house or one under renovation, not an owner-occupied premium.</td></tr>
+      <tr><td><strong>Utilities</strong></td><td>Electricity, water, and heat in winter. Ask the utility or the seller for recent bills.</td></tr>
+      <tr><td><strong>HOA or condo dues</strong></td><td>The association's current monthly fee, plus any special assessment due while you own it.</td></tr>
+      <tr><td><strong>Upkeep</strong></td><td>Lawn, snow, security, and whatever else the property needs to stay presentable and safe while it is empty.</td></tr>
+    </tbody>
+  </table></div>
+  <p>These are <em>not</em> holding costs, because they are paid once however long you hold: the rehab budget, closing costs on the purchase, loan points, and selling costs. They belong elsewhere in the budget. See <a href="/cost-to-flip-a-house">what it costs to flip a house</a> for all five categories.</p>
+
+  <h2>The formula</h2>
+  <div class="formula-box">Monthly holding cost = Loan interest + Property taxes + Insurance + Utilities + HOA + Upkeep<br>Total holding costs = Monthly holding cost × Months held<br>Daily holding cost = Monthly holding cost × 12 ÷ 365</div>
+  <p>Count the months from closing on the purchase to closing on the sale. That is the rehab, plus the time on the market, plus the buyer's time to close. Counting only the rehab leaves out months you will still pay for.</p>
+
+  <h2>Worked example</h2>
+  <p>An illustration, using the same deal as our other guides: buy at %(purchase)s with a %(loan)s interest-only loan at %(rate)s%%, spend %(rehab)s on rehab, and sell at %(arv)s after %(months)s months.</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Line</th><th class="num">Per month</th><th class="num">Over %(months)s months</th></tr></thead>
+    <tbody>
+      %(exrows)s
+    </tbody>
+  </table></div>
+  <p>That is about <strong>%(day)s a day</strong>. Over the hold it comes to %(sharearv)s of the sale price, and it equals %(sharenet)s of the deal's %(net)s net profit. The deal nets %(net)s after every cost, which is %(margin)s of ARV; FlipIQ's analyzer grades that %(grade)s (%(gradeword)s).</p>
+  <p>If the same loan also funded the rehab, as in our <a href="/fix-and-flip-loans">fix and flip loans guide</a>, interest would be %(finpay)s a month on the full balance and the monthly holding cost would be %(finmonth)s.</p>
+  <a class="cta" href="%(analyze)s">Open this deal in the analyzer →</a>
+  <p class="note" style="margin-top:10px">The analyzer has monthly fields for property taxes, insurance and HOA. It has no utilities field, so this link enters insurance and utilities together.</p>
+
+  <div class="calc-card">
+    <h3>Holding cost calculator</h3>
+    <div class="calc-grid">
+      <div class="form-group"><label for="hc-loan">Loan amount ($)</label><input id="hc-loan" type="number" inputmode="decimal" value="%(loan_raw)s" /></div>
+      <div class="form-group"><label for="hc-rate">Annual rate (%%)</label><input id="hc-rate" type="number" inputmode="decimal" step="0.25" value="%(rate)s" /></div>
+      <div class="form-group"><label for="hc-tax">Property taxes / month ($)</label><input id="hc-tax" type="number" inputmode="decimal" value="%(tax_raw)s" /></div>
+      <div class="form-group"><label for="hc-ins">Insurance / month ($)</label><input id="hc-ins" type="number" inputmode="decimal" value="%(ins_raw)s" /></div>
+      <div class="form-group"><label for="hc-util">Utilities / month ($)</label><input id="hc-util" type="number" inputmode="decimal" value="%(util_raw)s" /></div>
+      <div class="form-group"><label for="hc-other">HOA and upkeep / month ($)</label><input id="hc-other" type="number" inputmode="decimal" value="0" /></div>
+      <div class="form-group"><label for="hc-months">Months held</label><input id="hc-months" type="number" inputmode="decimal" value="%(months)s" /></div>
+    </div>
+    <div class="calc-out">
+      <div class="tile"><div class="k">Loan interest / month</div><div class="v" id="hc-int"></div></div>
+      <div class="tile"><div class="k">Holding cost / month</div><div class="v" id="hc-month"></div></div>
+      <div class="tile"><div class="k">Holding cost / day</div><div class="v" id="hc-day"></div></div>
+      <div class="tile"><div class="k">Total over the hold</div><div class="v" id="hc-total"></div></div>
+      <div class="tile"><div class="k">If it runs 2 months long</div><div class="v" id="hc-plus"></div></div>
+    </div>
+    <p class="note" style="margin-top:12px">Interest is worked out as interest only on the full loan amount. Paying cash? Enter 0 for the loan. The <a href="/hard-money-loan-calculator">hard money loan calculator</a> adds points, and the <a href="/house-flipping-profit-calculator">profit calculator</a> puts holding costs next to every other cost.</p>
+  </div>
+
+  <h2>Estimating each line</h2>
+  <p>Use the property's own numbers wherever you can get them. The national figures below are reference points for checking a number that looks too low, not a substitute for a quote.</p>
+
+  <h3>Loan interest</h3>
+  <p>Most fix-and-flip loans are interest only, so the payment is the loan amount times the annual rate, divided by 12. In the example, %(loan)s × %(rate)s%% ÷ 12 = %(pay)s. Ask the lender whether interest runs on the full loan from day one or only on the rehab funds you have drawn; it changes this line. <a href="/hard-money-loan-payments">How to calculate hard money loan payments</a> covers the arithmetic, and the <a href="/fix-and-flip-loans">loans guide</a> covers how the loan is sized.</p>
+  <p>Paying cash removes this line, which in the example leaves %(carrymonth)s a month. The money still has a cost, what it could have earned elsewhere, but that is not a bill you pay.</p>
+
+  <h3>Property taxes</h3>
+  <p>%(attomtax)s put the average 2025 property tax bill on a U.S. single-family home at <strong>%(taxbill)s</strong>, about %(taxmonth)s a month, and the national effective rate (average bill divided by average estimated home value) at %(taxrate)s%%, up from %(taxprev)s%% in 2024. The spread between states is wide: the average bill was %(njbill)s in New Jersey and %(wvbill)s in West Virginia.</p>
+  <p>To show what that spread means for one house, here is the arithmetic at ATTOM's 2025 state effective rates on a home worth %(arv)s, the example's sale price. It is an illustration; a real bill depends on the assessed value and the local rate.</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Effective rate</th><th class="num">Rate</th><th class="num">Per year</th><th class="num">Per month</th></tr></thead>
+    <tbody>
+      %(taxrows)s
+    </tbody>
+  </table></div>
+  <p>Look up the actual bill in the county's records before you offer. Taxes are normally split between buyer and seller at each closing, so you pay for the days you own. Assessment and reassessment rules differ by state and county; check with the county tax office or a tax professional if the bill could change after your purchase.</p>
+
+  <h3>Insurance</h3>
+  <p>A flip is usually empty, and that changes the coverage. %(geico)s says standard homeowners policies often carry vacancy provisions that take effect after a home has been unoccupied for a set period, often 30 to 60 consecutive days, after which losses such as vandalism, glass breakage and some types of water damage may not be covered. %(nerdvacant)s gives the same window, typically 30 or 60 consecutive days. Both say to expect vacant-home coverage to cost more than a standard policy; neither gives a figure, and neither do we.</p>
+  <p>Tell the agent the house will be vacant and under renovation, ask for a policy written for that, and put the quoted premium in your budget. Coverage terms vary by insurer and state, so confirm them with a licensed insurance agent.</p>
+
+  <h3>Utilities</h3>
+  <p>The %(eia)s reports that the average U.S. residential electricity bill was <strong>%(elec)s a month</strong> in 2024, for %(kwh)s kilowatt-hours, ranging from %(eleclo)s in New Mexico to %(elechi)s in Hawaii. That is for lived-in homes. An empty house uses less; a crew running tools, or heat left on through a northern winter, uses more. Add water, and gas or oil if the house heats with it. Keep the utilities on: the crew needs power, buyers need to see the systems work, and an unheated house in winter risks frozen pipes.</p>
+
+  <h3>HOA and condo dues</h3>
+  <p>The %(census)s found that about a quarter of U.S. homeowner households, %(hoapayers)s million of %(hoaowners)s million, paid a condo or HOA fee in 2024, and that the median fee among those who paid was <strong>%(hoa)s a month</strong>. About 3 million households paid more than $500 a month. If the property is in an association, get the current dues and ask about special assessments and any rules on renovation work or resale before you close.</p>
+
+  <h2>How long will you hold?</h2>
+  <p>%(attomq3)s says flips sold in the third quarter of 2026 took an average of <strong>%(days)s days</strong> from purchase to resale, down from %(daysprev)s days in both the previous quarter and a year earlier. ATTOM counts a flip as a home resold within 12 months of its purchase. At the example's %(day)s a day, %(days)s days of holding costs about %(attomcost)s.</p>
+  <p>Build your own estimate from three parts: the rehab schedule your contractor will commit to, the time homes like yours take to go under contract in that neighborhood (ask a local agent for recent figures), and the buyer's time to close. Then test the deal at a longer hold than you expect.</p>
+
+  <h2>What a longer hold does to the deal</h2>
+  <p>Here is the example again with only the hold period changed. Every other number stays the same.</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Hold</th><th class="num">Holding costs</th><th class="num">Net profit</th><th class="num">Share of ARV</th><th class="num">FlipIQ grade</th></tr></thead>
+    <tbody>
+      %(holdrows)s
+    </tbody>
+  </table></div>
+  <p>Each extra month takes %(month)s out of the profit. Two months over plan costs %(two)s; a hold that doubles to %(lastm)s months leaves %(lastnet)s, and the grade drops from %(grade)s to %(lastgrade)s. A thin deal has less room for delay than a fat one: the same %(two)s matters far more against a %(net)s profit than against one twice that size.</p>
+  <p>The same ATTOM report shows how little room the typical deal has. The typical flip in the third quarter of 2026 grossed %(gross)s, a %(groi)s%% return on the purchase price, before renovation and other costs. Holding costs come out of that along with everything else.</p>
+
+  <h2>Ways to hold for less time</h2>
+  <ul>
+    <li><strong>Line up the work before you close.</strong> Have the scope written, the contractor booked and permit applications ready, so work starts the week you take title.</li>
+    <li><strong>Order long-lead items early.</strong> Cabinets, windows and special-order materials are common causes of idle weeks.</li>
+    <li><strong>Prepare the listing during the rehab.</strong> Book the photographer and agree the price with your agent before the last coat of paint.</li>
+    <li><strong>Price it to sell.</strong> A month spent waiting for a higher offer costs a month of holding. In the example, that is %(month)s.</li>
+    <li><strong>Check the loan term.</strong> If the project may run past the loan's maturity, ask the lender now what an extension costs.</li>
+  </ul>
+
+  <h2>Holding costs in FlipIQ</h2>
+  <p>FlipIQ's analyzer takes the hold period in months, the loan amount and rate, and monthly property taxes, insurance and HOA. It works out carrying costs as (monthly interest + taxes + insurance + HOA) × months held, charges interest on the full loan for the whole hold, and lists the result in the cost breakdown, on the free plan (5 analyses a month) and on Pro. The Pro deal memo adds a risk table that re-runs the deal with the hold two months long. <a href="/how-flipiq-calculates">How FlipIQ calculates</a> shows every formula. The figures are estimates from the numbers you enter.</p>
+""" % dict(
+    month=usd(HC['month']), total=usd(HC['total']), months=EX['months'], day=usd_u(HC['day']),
+    purchase=usd(EX['purchase']), loan=usd(EX['loan']), rate='%g' % EX['rate'], rehab=usd(EX['rehab']), arv=usd(EX['arv']),
+    exrows=''.join('<tr%s><td>%s</td><td class="num">%s</td><td class="num">%s</td></tr>' % (
+        ' class="total"' if tot else '', lab, usd(v), usd(v * EX['months'])) for lab, v, tot in [
+        ('Loan interest', EX['pay'], 0),
+        ('Property taxes', HC['tax'], 0),
+        ('Insurance', HC['ins'], 0),
+        ('Utilities', HC['util'], 0),
+        ('Total holding costs', HC['month'], 1),
+    ]),
+    sharearv=pct(HC['share_arv']), sharenet=pct(HC['share_net'], 0), net=usd(EX['net']),
+    margin=pct(EX_MARGIN), grade=grade(EX_MARGIN), gradeword=GRADE_WORD[grade(EX_MARGIN)],
+    finpay=usd_u(FL['pay_full']), finmonth=usd_u(HC['fin_month']), analyze=ANALYZE_HC,
+    loan_raw=EX['loan'], tax_raw=HC['tax'], ins_raw=HC['ins'], util_raw=HC['util'],
+    pay=usd(EX['pay']), carrymonth=usd(EX['carry_month']),
+    attomtax=cite('attomtax').replace('>ATTOM<', ">ATTOM's 2025 property tax analysis<"),
+    taxbill=usd(HC_REF['tax_bill']), taxmonth=usd_u(HC_REF['tax_bill'] / 12),
+    taxrate='%g' % HC_REF['tax_rate'], taxprev='%g' % HC_REF['tax_rate_prev'],
+    njbill=usd(HC_REF['nj_bill']), wvbill=usd(HC_REF['wv_bill']),
+    taxrows=''.join(tax_row(n, r) for n, r in HC_REF['tax_states']),
+    geico=cite('geico'), nerdvacant=cite('nerdvacant'),
+    eia=cite('eia5a'), elec='$%.2f' % HC_REF['elec'], kwh=HC_REF['elec_kwh'],
+    eleclo='$%.2f' % HC_REF['elec_lo'], elechi='$%.2f' % HC_REF['elec_hi'],
+    census=cite('censushoa'), hoa=usd(HC_REF['hoa']), hoapayers='%g' % HC_REF['hoa_payers'], hoaowners='%g' % HC_REF['hoa_owners'],
+    attomq3=cite('attomq3').replace('>ATTOM<', ">ATTOM's Q3 2026 home flipping report<"),
+    days=HC_REF['days'], daysprev=HC_REF['days_prev'], attomcost=usd(round(HC['attom_cost'], -2)),
+    holdrows=''.join(hold_row(h) for h in HOLDS),
+    two=usd(HC['month'] * 2), lastm=HOLDS[-1]['m'], lastnet=usd(HOLDS[-1]['net']), lastgrade=HOLDS[-1]['grade'],
+    gross=usd(HC_REF['gross']), groi='%g' % HC_REF['gross_roi'],
+)
+assert HOLDS[-1]['m'] == 2 * EX['months']                    # "a hold that doubles"
+faqs8 = [
+    ('What are holding costs in house flipping?',
+     'Holding costs are the bills you pay for each month you own the property between buying it and selling it: loan interest, property taxes, insurance, utilities, and any HOA dues or upkeep. They are also called carrying costs. Rehab, closing costs, loan points and selling costs are not holding costs, because they do not grow with time.'),
+    ('How do you calculate holding costs on a flip?',
+     'Add up one month of loan interest, property taxes, insurance, utilities, HOA dues and upkeep, then multiply by the number of months from closing on the purchase to closing on the sale. In the example on this page, %s a month for %d months is %s.' % (usd(HC['month']), EX['months'], usd(HC['total']))),
+    ('How much are holding costs per month?',
+     'It depends on the loan, the tax bill and the property. In the illustration on this page, a %s interest-only loan at %g%% plus taxes, insurance and utilities comes to %s a month, about %s a day. Loan interest is %s of that.' % (usd(EX['loan']), EX['rate'], usd(HC['month']), usd_u(HC['day']), usd(EX['pay']))),
+    ('Are holding costs and carrying costs the same thing?',
+     'Yes. Flippers and lenders use the two terms for the same thing: the time-based costs of owning the property until it sells. FlipIQ\'s analyzer labels them carrying costs.'),
+    ('Are loan points a holding cost?',
+     'No. Points are a one-time fee paid at closing, so they do not change with how long you hold. Monthly loan interest is a holding cost, and it is usually the largest one. Budget for both.'),
+    ('How long does a house flip take?',
+     'ATTOM\'s Q3 2026 home flipping report puts the average at %d days from purchase to resale, down from %d days a year earlier. Your own hold is the rehab, plus the time on the market, plus the buyer\'s time to close.' % (HC_REF['days'], HC_REF['days_prev'])),
+]
+script8 = """
+function upd() {
+  var interest = num('hc-loan') * num('hc-rate') / 100 / 12;
+  var month = interest + num('hc-tax') + num('hc-ins') + num('hc-util') + num('hc-other'), m = num('hc-months');
+  $('hc-int').textContent = usd(interest);
+  $('hc-month').textContent = usd(month);
+  $('hc-day').textContent = usd(month * 12 / 365);
+  $('hc-total').textContent = usd(month * m);
+  $('hc-plus').textContent = usd(month * (m + 2));
+}
+['hc-loan','hc-rate','hc-tax','hc-ins','hc-util','hc-other','hc-months'].forEach(function(id){ $(id).addEventListener('input', upd); });
+upd();
+"""
+
 PAGES = [
     dict(slug='how-much-do-house-flippers-make',
          title='How Much Do House Flippers Make? Average Profit Per Flip (2026) | FlipIQ',
@@ -1366,6 +1586,14 @@ PAGES = [
          body=body7, faqs=faqs7, sources=['fanniecash', 'fanniematrix', 'kiavidscr', 'kiavibrrrr', 'rcndscr', 'pmms'], script=script7,
          related_calcs=['house-flipping-cost-estimator', 'arv-calculator'],
          updated=('2026-12-10', 'December 10, 2026')),
+    dict(slug='house-flipping-holding-costs',
+         title='House Flipping Holding Costs: What They Are and How to Estimate Them | FlipIQ',
+         desc='Holding costs on a flip are the monthly bills of owning it: loan interest, taxes, insurance, utilities, HOA. How to estimate them per month, a worked example and a calculator.',
+         badge='Guide · Holding costs', h1='House Flipping Holding Costs: What They Are and How to Estimate Them',
+         lede='What counts as a holding cost, how to put a monthly number on each one, and what a longer hold does to the profit on one worked deal.',
+         body=body8, faqs=faqs8, sources=['attomq3', 'attomtax', 'eia5a', 'censushoa', 'geico', 'nerdvacant'], script=script8,
+         related_calcs=['hard-money-loan-calculator', 'house-flipping-profit-calculator'],
+         updated=('2026-12-17', 'December 17, 2026')),
 ]
 for p in PAGES:
     html = page(**p)

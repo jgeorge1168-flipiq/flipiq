@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>House Flipping Holding Costs: What They Are and How to Estimate Them | FlipIQ</title>
+  <meta name="description" content="Holding costs on a flip are the monthly bills of owning it: loan interest, taxes, insurance, utilities, HOA. How to estimate them per month, a worked example and a calculator." />
+  <link rel="canonical" href="https://reflipiq.com/house-flipping-holding-costs" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <meta property="og:title" content="House Flipping Holding Costs: What They Are and How to Estimate Them" />
+  <meta property="og:description" content="Holding costs on a flip are the monthly bills of owning it: loan interest, taxes, insurance, utilities, HOA. How to estimate them per month, a worked example and a calculator." />
+  <meta property="og:url" content="https://reflipiq.com/house-flipping-holding-costs" />
+  <meta property="og:type" content="article" />
+  <script src="/notrack.js"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7TY5V5RCS9"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-7TY5V5RCS9');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "House Flipping Holding Costs: What They Are and How to Estimate Them", "description": "Holding costs on a flip are the monthly bills of owning it: loan interest, taxes, insurance, utilities, HOA. How to estimate them per month, a worked example and a calculator.", "datePublished": "2026-12-17", "dateModified": "2026-12-17", "mainEntityOfPage": "https://reflipiq.com/house-flipping-holding-costs", "author": {"@type": "Organization", "name": "FlipIQ", "url": "https://reflipiq.com/"}, "publisher": {"@type": "Organization", "name": "FlipIQ", "url": "https://reflipiq.com/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are holding costs in house flipping?", "acceptedAnswer": {"@type": "Answer", "text": "Holding costs are the bills you pay for each month you own the property between buying it and selling it: loan interest, property taxes, insurance, utilities, and any HOA dues or upkeep. They are also called carrying costs. Rehab, closing costs, loan points and selling costs are not holding costs, because they do not grow with time."}}, {"@type": "Question", "name": "How do you calculate holding costs on a flip?", "acceptedAnswer": {"@type": "Answer", "text": "Add up one month of loan interest, property taxes, insurance, utilities, HOA dues and upkeep, then multiply by the number of months from closing on the purchase to closing on the sale. In the example on this page, $1,920 a month for 6 months is $11,520."}}, {"@type": "Question", "name": "How much are holding costs per month?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on the loan, the tax bill and the property. In the illustration on this page, a $144,000 interest-only loan at 11% plus taxes, insurance and utilities comes to $1,920 a month, about $63 a day. Loan interest is $1,320 of that."}}, {"@type": "Question", "name": "Are holding costs and carrying costs the same thing?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Flippers and lenders use the two terms for the same thing: the time-based costs of owning the property until it sells. FlipIQ's analyzer labels them carrying costs."}}, {"@type": "Question", "name": "Are loan points a holding cost?", "acceptedAnswer": {"@type": "Answer", "text": "No. Points are a one-time fee paid at closing, so they do not change with how long you hold. Monthly loan interest is a holding cost, and it is usually the largest one. Budget for both."}}, {"@type": "Question", "name": "How long does a house flip take?", "acceptedAnswer": {"@type": "Answer", "text": "ATTOM's Q3 2026 home flipping report puts the average at 151 days from purchase to resale, down from 162 days a year earlier. Your own hold is the rehab, plus the time on the market, plus the buyer's time to close."}}]}]</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg: #ffffff; --surface: #f8fafc; --border: #e2e8f0; --text: #0f172a; --muted: #475569; --accent: #1e3a5f; --accent-light: #1d4ed8; --green: #047857; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    a { color: var(--accent-light); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    nav { background: #ffffff; border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 50; }
+    .nav-logo { font-size: 1.2rem; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+    .nav-logo span { color: var(--accent-light); }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a { font-size: 0.875rem; color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-cta { background: var(--accent); color: #fff !important; padding: 7px 16px; border-radius: 6px; font-weight: 600 !important; }
+    .nav-cta:hover { background: var(--accent-light); }
+    @media (max-width: 640px) { .nav-links a:not(.nav-cta) { display: none; } }
+    .hero { max-width: 800px; margin: 0 auto; padding: 56px 24px 24px; }
+    .hero-badge { display: inline-block; background: rgba(37,99,235,0.15); color: var(--accent-light); border: 1px solid rgba(37,99,235,0.3); border-radius: 20px; padding: 4px 14px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 18px; }
+    .hero h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); font-weight: 800; line-height: 1.15; letter-spacing: -1px; margin-bottom: 14px; }
+    .hero p.lede { font-size: 1.08rem; color: #334155; }
+    .hero p.meta { font-size: 0.82rem; color: var(--muted); margin-top: 14px; }
+    .content { max-width: 800px; margin: 0 auto; padding: 0 24px 64px; }
+    .content h2 { font-size: 1.45rem; font-weight: 700; margin: 40px 0 14px; letter-spacing: -0.3px; }
+    .content h3 { font-size: 1.08rem; font-weight: 700; margin: 26px 0 10px; color: var(--accent-light); }
+    .content p, .content li { color: #334155; font-size: 0.975rem; }
+    .content p { margin-bottom: 14px; }
+    .content ul, .content ol { margin: 0 0 14px 22px; }
+    .content li { margin-bottom: 6px; }
+    .answer { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 8px; padding: 18px 20px; margin: 8px 0 8px; }
+    .answer p { margin: 0; color: var(--text); font-size: 1rem; }
+    .formula-box { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 16px 20px; margin: 16px 0; font-family: monospace; font-size: 0.9rem; color: #1e3a5f; line-height: 1.8; overflow-x: auto; }
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    .example-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .example-table th { text-align: left; padding: 10px 14px; background: var(--surface); color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1px solid var(--border); }
+    .example-table td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #334155; }
+    .example-table td.num, .example-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .example-table tr.total td { font-weight: 700; color: var(--text); border-top: 1px solid var(--border); }
+    .calc-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 20px 0; }
+    .calc-card h3 { margin-top: 0; color: var(--text); }
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 0.74rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .form-group input, .form-group select { background: #ffffff; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; color: var(--text); font-size: 0.95rem; font-family: inherit; outline: none; width: 100%; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+    .calc-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+    .tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .tile .k { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .tile .v { font-size: 1.35rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .tile .v.good { color: #047857; } .tile .v.bad { color: #b91c1c; }
+    .cta { display: inline-block; background: var(--accent); color: #fff; padding: 12px 22px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; margin-top: 16px; }
+    .cta:hover { background: var(--accent-light); text-decoration: none; }
+    .faq-item { border-bottom: 1px solid var(--border); padding: 18px 0; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q { font-weight: 700; margin-bottom: 8px; font-size: 0.975rem; color: var(--text); }
+    .faq-a { color: #334155; font-size: 0.93rem; }
+    .sources { font-size: 0.85rem; }
+    .sources li { font-size: 0.85rem; color: var(--muted); }
+    .related { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .related a { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; color: var(--text); font-weight: 600; font-size: 0.92rem; }
+    .related a span { display: block; color: var(--muted); font-weight: 400; font-size: 0.82rem; margin-top: 4px; }
+    .related a:hover { border-color: var(--accent); text-decoration: none; }
+    .note { font-size: 0.85rem; color: var(--muted); }
+    footer { border-top: 1px solid var(--border); padding: 32px 24px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--text); }
+    .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 12px; flex-wrap: wrap; }
+  </style>
+  <link rel="stylesheet" href="/site.css" />
+  <meta property="og:site_name" content="FlipIQ" />
+  <meta property="og:image" content="https://reflipiq.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://reflipiq.com/og-image.png" />
+</head>
+<body>
+
+<!-- fq:header -->
+<header class="fq-header">
+  <div class="fq-wrap">
+    <a class="fq-logo" href="/"><img src="/favicon.svg" alt="" width="32" height="32" /><span>FlipIQ</span></a>
+    <div class="fq-links" role="navigation" aria-label="Main">
+      <a class="fq-link fq-wide" href="/#how">How it works</a>
+      <a class="fq-link fq-wide" href="/#calculators">Calculators</a>
+      <a class="fq-link fq-wide" href="/#guides">Guides</a>
+      <a class="fq-link" href="/pricing">Pricing</a>
+      <a class="fq-cta" href="/analyze">Open the analyzer</a>
+    </div>
+  </div>
+</header>
+<!-- /fq:header -->
+
+<header class="hero">
+  <div class="hero-badge">Guide · Holding costs</div>
+  <h1>House Flipping Holding Costs: What They Are and How to Estimate Them</h1>
+  <p class="lede">What counts as a holding cost, how to put a monthly number on each one, and what a longer hold does to the profit on one worked deal.</p>
+  <p class="meta">Updated December 17, 2026 · Figures are sourced and dated below</p>
+</header>
+
+<main class="content">
+
+  <div class="answer"><p><strong>Short answer:</strong> holding costs are what you pay for every month you own the property, from the day you close on the purchase to the day the sale closes: loan interest, property taxes, insurance, utilities, and any HOA dues or upkeep. To estimate them, add up one month of each and multiply by the months you expect to hold. In the worked example below that is <strong>$1,920 a month</strong>, or <strong>$11,520</strong> over 6 months.</p></div>
+
+  <h2>What counts as a holding cost</h2>
+  <p>Holding costs, also called carrying costs, are the bills that depend on time. They are the same whether the crew is working or the house is sitting on the market, and they stop only when the sale closes.</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Cost</th><th>How to get the number</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Loan interest</strong></td><td>Loan amount × annual rate ÷ 12 on an interest-only loan. Often the largest line on a financed deal. Use the rate on your term sheet.</td></tr>
+      <tr><td><strong>Property taxes</strong></td><td>The current annual bill from the county's records, divided by 12.</td></tr>
+      <tr><td><strong>Insurance</strong></td><td>A quote for a vacant house or one under renovation, not an owner-occupied premium.</td></tr>
+      <tr><td><strong>Utilities</strong></td><td>Electricity, water, and heat in winter. Ask the utility or the seller for recent bills.</td></tr>
+      <tr><td><strong>HOA or condo dues</strong></td><td>The association's current monthly fee, plus any special assessment due while you own it.</td></tr>
+      <tr><td><strong>Upkeep</strong></td><td>Lawn, snow, security, and whatever else the property needs to stay presentable and safe while it is empty.</td></tr>
+    </tbody>
+  </table></div>
+  <p>These are <em>not</em> holding costs, because they are paid once however long you hold: the rehab budget, closing costs on the purchase, loan points, and selling costs. They belong elsewhere in the budget. See <a href="/cost-to-flip-a-house">what it costs to flip a house</a> for all five categories.</p>
+
+  <h2>The formula</h2>
+  <div class="formula-box">Monthly holding cost = Loan interest + Property taxes + Insurance + Utilities + HOA + Upkeep<br>Total holding costs = Monthly holding cost × Months held<br>Daily holding cost = Monthly holding cost × 12 ÷ 365</div>
+  <p>Count the months from closing on the purchase to closing on the sale. That is the rehab, plus the time on the market, plus the buyer's time to close. Counting only the rehab leaves out months you will still pay for.</p>
+
+  <h2>Worked example</h2>
+  <p>An illustration, using the same deal as our other guides: buy at $180,000 with a $144,000 interest-only loan at 11%, spend $45,000 on rehab, and sell at $290,000 after 6 months.</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Line</th><th class="num">Per month</th><th class="num">Over 6 months</th></tr></thead>
+    <tbody>
+      <tr><td>Loan interest</td><td class="num">$1,320</td><td class="num">$7,920</td></tr><tr><td>Property taxes</td><td class="num">$350</td><td class="num">$2,100</td></tr><tr><td>Insurance</td><td class="num">$150</td><td class="num">$900</td></tr><tr><td>Utilities</td><td class="num">$100</td><td class="num">$600</td></tr><tr class="total"><td>Total holding costs</td><td class="num">$1,920</td><td class="num">$11,520</td></tr>
+    </tbody>
+  </table></div>
+  <p>That is about <strong>$63 a day</strong>. Over the hold it comes to 4.0% of the sale price, and it equals 45% of the deal's $25,800 net profit. The deal nets $25,800 after every cost, which is 8.9% of ARV; FlipIQ's analyzer grades that D (thin).</p>
+  <p>If the same loan also funded the rehab, as in our <a href="/fix-and-flip-loans">fix and flip loans guide</a>, interest would be $1,733 a month on the full balance and the monthly holding cost would be $2,333.</p>
+  <a class="cta" href="/analyze?src=calc&from=guide-holding&p=180000&v=290000&r-other=45000&m=6&l=144000&r=11&cb=2.5&cs=7&t=350&i=250&pts=2">Open this deal in the analyzer →</a>
+  <p class="note" style="margin-top:10px">The analyzer has monthly fields for property taxes, insurance and HOA. It has no utilities field, so this link enters insurance and utilities together.</p>
+
+  <div class="calc-card">
+    <h3>Holding cost calculator</h3>
+    <div class="calc-grid">
+      <div class="form-group"><label for="hc-loan">Loan amount ($)</label><input id="hc-loan" type="number" inputmode="decimal" value="144000" /></div>
+      <div class="form-group"><label for="hc-rate">Annual rate (%)</label><input id="hc-rate" type="number" inputmode="decimal" step="0.25" value="11" /></div>
+      <div class="form-group"><label for="hc-tax">Property taxes / month ($)</label><input id="hc-tax" type="number" inputmode="decimal" value="350" /></div>
+      <div class="form-group"><label for="hc-ins">Insurance / month ($)</label><input id="hc-ins" type="number" inputmode="decimal" value="150" /></div>
+      <div class="form-group"><label for="hc-util">Utilities / month ($)</label><input id="hc-util" type="number" inputmode="decimal" value="100" /></div>
+      <div class="form-group"><label for="hc-other">HOA and upkeep / month ($)</label><input id="hc-other" type="number" inputmode="decimal" value="0" /></div>
+      <div class="form-group"><label for="hc-months">Months held</label><input id="hc-months" type="number" inputmode="decimal" value="6" /></div>
+    </div>
+    <div class="calc-out">
+      <div class="tile"><div class="k">Loan interest / month</div><div class="v" id="hc-int"></div></div>
+      <div class="tile"><div class="k">Holding cost / month</div><div class="v" id="hc-month"></div></div>
+      <div class="tile"><div class="k">Holding cost / day</div><div class="v" id="hc-day"></div></div>
+      <div class="tile"><div class="k">Total over the hold</div><div class="v" id="hc-total"></div></div>
+      <div class="tile"><div class="k">If it runs 2 months long</div><div class="v" id="hc-plus"></div></div>
+    </div>
+    <p class="note" style="margin-top:12px">Interest is worked out as interest only on the full loan amount. Paying cash? Enter 0 for the loan. The <a href="/hard-money-loan-calculator">hard money loan calculator</a> adds points, and the <a href="/house-flipping-profit-calculator">profit calculator</a> puts holding costs next to every other cost.</p>
+  </div>
+
+  <h2>Estimating each line</h2>
+  <p>Use the property's own numbers wherever you can get them. The national figures below are reference points for checking a number that looks too low, not a substitute for a quote.</p>
+
+  <h3>Loan interest</h3>
+  <p>Most fix-and-flip loans are interest only, so the payment is the loan amount times the annual rate, divided by 12. In the example, $144,000 × 11% ÷ 12 = $1,320. Ask the lender whether interest runs on the full loan from day one or only on the rehab funds you have drawn; it changes this line. <a href="/hard-money-loan-payments">How to calculate hard money loan payments</a> covers the arithmetic, and the <a href="/fix-and-flip-loans">loans guide</a> covers how the loan is sized.</p>
+  <p>Paying cash removes this line, which in the example leaves $600 a month. The money still has a cost, what it could have earned elsewhere, but that is not a bill you pay.</p>
+
+  <h3>Property taxes</h3>
+  <p><a href="https://www.attomdata.com/news/market-trends/home-sales-prices/2025-annual-tax-report" target="_blank" rel="noopener nofollow">ATTOM's 2025 property tax analysis</a> put the average 2025 property tax bill on a U.S. single-family home at <strong>$4,427</strong>, about $369 a month, and the national effective rate (average bill divided by average estimated home value) at 0.9%, up from 0.86% in 2024. The spread between states is wide: the average bill was $10,499 in New Jersey and $1,081 in West Virginia.</p>
+  <p>To show what that spread means for one house, here is the arithmetic at ATTOM's 2025 state effective rates on a home worth $290,000, the example's sale price. It is an illustration; a real bill depends on the assessed value and the local rate.</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Effective rate</th><th class="num">Rate</th><th class="num">Per year</th><th class="num">Per month</th></tr></thead>
+    <tbody>
+      <tr><td>Hawaii (lowest)</td><td class="num">0.33%</td><td class="num">$957</td><td class="num">$80</td></tr><tr><td>U.S. average</td><td class="num">0.9%</td><td class="num">$2,610</td><td class="num">$218</td></tr><tr><td>New Jersey</td><td class="num">1.58%</td><td class="num">$4,582</td><td class="num">$382</td></tr><tr><td>Illinois (highest)</td><td class="num">1.84%</td><td class="num">$5,336</td><td class="num">$445</td></tr>
+    </tbody>
+  </table></div>
+  <p>Look up the actual bill in the county's records before you offer. Taxes are normally split between buyer and seller at each closing, so you pay for the days you own. Assessment and reassessment rules differ by state and county; check with the county tax office or a tax professional if the bill could change after your purchase.</p>
+
+  <h3>Insurance</h3>
+  <p>A flip is usually empty, and that changes the coverage. <a href="https://www.geico.com/living/what-insurance-do-i-need-for-an-unoccupied-house/" target="_blank" rel="noopener nofollow">GEICO</a> says standard homeowners policies often carry vacancy provisions that take effect after a home has been unoccupied for a set period, often 30 to 60 consecutive days, after which losses such as vandalism, glass breakage and some types of water damage may not be covered. <a href="https://www.nerdwallet.com/article/insurance/unoccupied-vacant-home-insurance" target="_blank" rel="noopener nofollow">NerdWallet</a> gives the same window, typically 30 or 60 consecutive days. Both say to expect vacant-home coverage to cost more than a standard policy; neither gives a figure, and neither do we.</p>
+  <p>Tell the agent the house will be vacant and under renovation, ask for a policy written for that, and put the quoted premium in your budget. Coverage terms vary by insurer and state, so confirm them with a licensed insurance agent.</p>
+
+  <h3>Utilities</h3>
+  <p>The <a href="https://www.eia.gov/electricity/sales_revenue_price/pdf/table_5A.pdf" target="_blank" rel="noopener nofollow">U.S. Energy Information Administration</a> reports that the average U.S. residential electricity bill was <strong>$142.26 a month</strong> in 2024, for 863 kilowatt-hours, ranging from $92.88 in New Mexico to $212.12 in Hawaii. That is for lived-in homes. An empty house uses less; a crew running tools, or heat left on through a northern winter, uses more. Add water, and gas or oil if the house heats with it. Keep the utilities on: the crew needs power, buyers need to see the systems work, and an unheated house in winter risks frozen pipes.</p>
+
+  <h3>HOA and condo dues</h3>
+  <p>The <a href="https://www.census.gov/library/stories/2025/09/condo-hoa-fees.html" target="_blank" rel="noopener nofollow">U.S. Census Bureau</a> found that about a quarter of U.S. homeowner households, 21.6 million of 86.6 million, paid a condo or HOA fee in 2024, and that the median fee among those who paid was <strong>$135 a month</strong>. About 3 million households paid more than $500 a month. If the property is in an association, get the current dues and ask about special assessments and any rules on renovation work or resale before you close.</p>
+
+  <h2>How long will you hold?</h2>
+  <p><a href="https://www.attomdata.com/news/market-trends/flipping/q3-2026-home-flipping-report/" target="_blank" rel="noopener nofollow">ATTOM's Q3 2026 home flipping report</a> says flips sold in the third quarter of 2026 took an average of <strong>151 days</strong> from purchase to resale, down from 162 days in both the previous quarter and a year earlier. ATTOM counts a flip as a home resold within 12 months of its purchase. At the example's $63 a day, 151 days of holding costs about $9,500.</p>
+  <p>Build your own estimate from three parts: the rehab schedule your contractor will commit to, the time homes like yours take to go under contract in that neighborhood (ask a local agent for recent figures), and the buyer's time to close. Then test the deal at a longer hold than you expect.</p>
+
+  <h2>What a longer hold does to the deal</h2>
+  <p>Here is the example again with only the hold period changed. Every other number stays the same.</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Hold</th><th class="num">Holding costs</th><th class="num">Net profit</th><th class="num">Share of ARV</th><th class="num">FlipIQ grade</th></tr></thead>
+    <tbody>
+      <tr><td>4 months</td><td class="num">$7,680</td><td class="num">$29,640</td><td class="num">10.2%</td><td class="num">C</td></tr><tr class="total"><td>6 months (the example)</td><td class="num">$11,520</td><td class="num">$25,800</td><td class="num">8.9%</td><td class="num">D</td></tr><tr><td>8 months</td><td class="num">$15,360</td><td class="num">$21,960</td><td class="num">7.6%</td><td class="num">D</td></tr><tr><td>10 months</td><td class="num">$19,200</td><td class="num">$18,120</td><td class="num">6.2%</td><td class="num">D</td></tr><tr><td>12 months</td><td class="num">$23,040</td><td class="num">$14,280</td><td class="num">4.9%</td><td class="num">F</td></tr>
+    </tbody>
+  </table></div>
+  <p>Each extra month takes $1,920 out of the profit. Two months over plan costs $3,840; a hold that doubles to 12 months leaves $14,280, and the grade drops from D to F. A thin deal has less room for delay than a fat one: the same $3,840 matters far more against a $25,800 profit than against one twice that size.</p>
+  <p>The same ATTOM report shows how little room the typical deal has. The typical flip in the third quarter of 2026 grossed $44,589, a 15.8% return on the purchase price, before renovation and other costs. Holding costs come out of that along with everything else.</p>
+
+  <h2>Ways to hold for less time</h2>
+  <ul>
+    <li><strong>Line up the work before you close.</strong> Have the scope written, the contractor booked and permit applications ready, so work starts the week you take title.</li>
+    <li><strong>Order long-lead items early.</strong> Cabinets, windows and special-order materials are common causes of idle weeks.</li>
+    <li><strong>Prepare the listing during the rehab.</strong> Book the photographer and agree the price with your agent before the last coat of paint.</li>
+    <li><strong>Price it to sell.</strong> A month spent waiting for a higher offer costs a month of holding. In the example, that is $1,920.</li>
+    <li><strong>Check the loan term.</strong> If the project may run past the loan's maturity, ask the lender now what an extension costs.</li>
+  </ul>
+
+  <h2>Holding costs in FlipIQ</h2>
+  <p>FlipIQ's analyzer takes the hold period in months, the loan amount and rate, and monthly property taxes, insurance and HOA. It works out carrying costs as (monthly interest + taxes + insurance + HOA) × months held, charges interest on the full loan for the whole hold, and lists the result in the cost breakdown, on the free plan (5 analyses a month) and on Pro. The Pro deal memo adds a risk table that re-runs the deal with the hold two months long. <a href="/how-flipiq-calculates">How FlipIQ calculates</a> shows every formula. The figures are estimates from the numbers you enter.</p>
+
+
+  <h2>Frequently asked questions</h2>
+  <div class="faq-item"><div class="faq-q">What are holding costs in house flipping?</div><div class="faq-a">Holding costs are the bills you pay for each month you own the property between buying it and selling it: loan interest, property taxes, insurance, utilities, and any HOA dues or upkeep. They are also called carrying costs. Rehab, closing costs, loan points and selling costs are not holding costs, because they do not grow with time.</div></div><div class="faq-item"><div class="faq-q">How do you calculate holding costs on a flip?</div><div class="faq-a">Add up one month of loan interest, property taxes, insurance, utilities, HOA dues and upkeep, then multiply by the number of months from closing on the purchase to closing on the sale. In the example on this page, $1,920 a month for 6 months is $11,520.</div></div><div class="faq-item"><div class="faq-q">How much are holding costs per month?</div><div class="faq-a">It depends on the loan, the tax bill and the property. In the illustration on this page, a $144,000 interest-only loan at 11% plus taxes, insurance and utilities comes to $1,920 a month, about $63 a day. Loan interest is $1,320 of that.</div></div><div class="faq-item"><div class="faq-q">Are holding costs and carrying costs the same thing?</div><div class="faq-a">Yes. Flippers and lenders use the two terms for the same thing: the time-based costs of owning the property until it sells. FlipIQ's analyzer labels them carrying costs.</div></div><div class="faq-item"><div class="faq-q">Are loan points a holding cost?</div><div class="faq-a">No. Points are a one-time fee paid at closing, so they do not change with how long you hold. Monthly loan interest is a holding cost, and it is usually the largest one. Budget for both.</div></div><div class="faq-item"><div class="faq-q">How long does a house flip take?</div><div class="faq-a">ATTOM's Q3 2026 home flipping report puts the average at 151 days from purchase to resale, down from 162 days a year earlier. Your own hold is the rehab, plus the time on the market, plus the buyer's time to close.</div></div>
+
+  <h2>Related guides and calculators</h2>
+  <div class="related"><a href="/how-much-do-house-flippers-make">How much flippers make<span>What the national numbers say, and what is left after costs</span></a><a href="/cost-to-flip-a-house">Cost to flip a house<span>Every cost category, with a worked budget</span></a><a href="/hard-money-loan-payments">Hard money loan payments<span>How to work out the monthly payment and total cost</span></a><a href="/house-flipping-taxes">House flipping taxes<span>How flip profits are taxed, with an estimate</span></a><a href="/how-to-calculate-arv">How to calculate ARV<span>Pick comps and work out after-repair value</span></a><a href="/fix-and-flip-loans">How fix and flip loans work<span>Loan-to-cost, rehab draws, rates and points</span></a><a href="/brrrr-method">The BRRRR method<span>Buy, rehab, rent, refinance: the steps and the math</span></a><a href="/house-flipping-profit-calculator">Profit calculator<span>Net profit and ROI on one deal</span></a><a href="/hard-money-loan-calculator">Hard money loan calculator<span>Payments, points and total carry</span></a></div>
+
+  <h2>Sources</h2>
+  <ul class="sources"><li><a href="https://www.attomdata.com/news/market-trends/flipping/q3-2026-home-flipping-report/" target="_blank" rel="noopener nofollow">ATTOM, Q3 2026 U.S. Home Flipping Report (published December 10, 2026)</a></li><li><a href="https://www.attomdata.com/news/market-trends/home-sales-prices/2025-annual-tax-report" target="_blank" rel="noopener nofollow">ATTOM, 2025 property tax analysis: Average Single-Family Home Property Tax Bill Rose 3 Percent in 2025 (published April 9, 2026)</a></li><li><a href="https://www.eia.gov/electricity/sales_revenue_price/pdf/table_5A.pdf" target="_blank" rel="noopener nofollow">U.S. Energy Information Administration, Table 5A: 2024 Average Monthly Bill, Residential (checked December 17, 2026)</a></li><li><a href="https://www.census.gov/library/stories/2025/09/condo-hoa-fees.html" target="_blank" rel="noopener nofollow">U.S. Census Bureau, Condo or Homeowners Association Fees Topped $500 Monthly for About 3 Million Households (2024 American Community Survey; published September 11, 2025)</a></li><li><a href="https://www.geico.com/living/what-insurance-do-i-need-for-an-unoccupied-house/" target="_blank" rel="noopener nofollow">GEICO, What Insurance Do I Need for an Unoccupied House? (October 1, 2026)</a></li><li><a href="https://www.nerdwallet.com/article/insurance/unoccupied-vacant-home-insurance" target="_blank" rel="noopener nofollow">NerdWallet, Unoccupied and Vacant Home Insurance: What to Know (updated April 17, 2026)</a></li></ul>
+  <p class="note">The worked example on this page is an illustration, not data. This page is general information for real estate investors, not financial, tax or legal advice. Costs, rates and prices vary by market and change over time.</p>
+</main>
+
+<!-- fq:footer -->
+<div class="fq-footer" role="contentinfo">
+  <div class="fq-wrap">
+    <div class="fq-cols">
+      <div>
+        <p class="fq-brand">FlipIQ</p>
+        <p>Fix-and-flip deal analysis with lender-ready reports. Based in New Jersey.</p>
+        <p><a href="mailto:support@reflipiq.com">support@reflipiq.com</a></p>
+      </div>
+      <div>
+        <p class="fq-h">Product</p>
+        <ul>
+          <li><a href="/analyze">Deal analyzer</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/how-flipiq-calculates">How FlipIQ calculates</a></li>
+          <li><a href="/for-lenders">For lenders</a></li>
+          <li><a href="/embed">Embed the calculator</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/referral">Refer a friend</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fq-h">Free calculators</p>
+        <ul>
+          <li><a href="/fix-and-flip-calculator">Fix &amp; flip calculator</a></li>
+          <li><a href="/house-flipping-calculator">House flipping calculator</a></li>
+          <li><a href="/house-flipping-profit-calculator">Profit calculator</a></li>
+          <li><a href="/70-rule-calculator">70% rule calculator</a></li>
+          <li><a href="/arv-calculator">ARV calculator</a></li>
+          <li><a href="/hard-money-loan-calculator">Hard money loan calculator</a></li>
+          <li><a href="/house-flipping-cost-estimator">Rehab cost estimator</a></li>
+          <li><a href="/real-estate-roi-calculator">ROI calculator</a></li>
+          <li><a href="/brrrr-calculator">BRRRR calculator</a></li>
+          <li><a href="/rental-cash-flow-calculator">Rental cash flow calculator</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fq-h">Guides</p>
+        <ul>
+          <li><a href="/how-much-do-house-flippers-make">How much flippers make</a></li>
+          <li><a href="/cost-to-flip-a-house">Cost to flip a house</a></li>
+          <li><a href="/hard-money-loan-payments">Hard money loan payments</a></li>
+          <li><a href="/house-flipping-taxes">House flipping taxes</a></li>
+          <li><a href="/how-to-calculate-arv">How to calculate ARV</a></li>
+          <li><a href="/fix-and-flip-loans">Fix and flip loans</a></li>
+          <li><a href="/brrrr-method">The BRRRR method</a></li>
+          <li><a href="/house-flipping-holding-costs">Holding costs on a flip</a></li>
+        </ul>
+        <p class="fq-h" style="margin-top:20px;">Legal</p>
+        <ul>
+          <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms of Service</a></li>
+          <li><a href="https://billing.stripe.com/p/login/eVq5kCa42crE2sM92R4AU00" target="_blank" rel="noopener">Manage subscription</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fq-legal">
+      <span>&copy; 2026 FlipIQ. All rights reserved.</span>
+      <span>FlipIQ's results are estimates from the numbers you enter. They are not financial, tax, legal or lending advice.</span>
+    </div>
+  </div>
+</div>
+<!-- /fq:footer -->
+
+<script>
+function $(id) { return document.getElementById(id); }
+function num(id) { var v = parseFloat($(id).value); return isNaN(v) ? 0 : v; }
+function usd(n) { return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US'); }
+
+function upd() {
+  var interest = num('hc-loan') * num('hc-rate') / 100 / 12;
+  var month = interest + num('hc-tax') + num('hc-ins') + num('hc-util') + num('hc-other'), m = num('hc-months');
+  $('hc-int').textContent = usd(interest);
+  $('hc-month').textContent = usd(month);
+  $('hc-day').textContent = usd(month * 12 / 365);
+  $('hc-total').textContent = usd(month * m);
+  $('hc-plus').textContent = usd(month * (m + 2));
+}
+['hc-loan','hc-rate','hc-tax','hc-ins','hc-util','hc-other','hc-months'].forEach(function(id){ $(id).addEventListener('input', upd); });
+upd();
+
+</script>
+</body>
+</html>
