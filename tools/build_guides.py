@@ -147,6 +147,7 @@ GUIDES = [
     ('how-to-calculate-arv', 'How to calculate ARV', 'Pick comps and work out after-repair value'),
     ('fix-and-flip-loans', 'How fix and flip loans work', 'Loan-to-cost, rehab draws, rates and points'),
     ('brrrr-method', 'The BRRRR method', 'Buy, rehab, rent, refinance: the steps and the math'),
+    ('house-flipping-formula', 'House flipping formulas', '70% rule, max offer, profit and ROI, worked through'),
 ]
 CALCS = [
     ('house-flipping-profit-calculator', 'Profit calculator', 'Net profit and ROI on one deal'),
@@ -1314,6 +1315,255 @@ function upd() {
 upd();
 """
 
+# ═════════════ 8. House flipping formulas ═════════════
+# Same arithmetic as the analyzer (how-flipiq-calculates.html): interest-only on the full loan, costs as percentages.
+def flip_at(price, arv=None):
+    arv = EX['arv'] if arv is None else arv
+    d = dict(price=price, loan=price * EX['ltv'])
+    d['buy'] = price * EX['buy_close_pct'] / 100
+    d['pts'] = d['loan'] * EX['points'] / 100
+    d['int'] = d['loan'] * EX['rate'] / 100 / 12 * EX['months']
+    d['sell'] = arv * EX['sell_pct'] / 100
+    d['before_sale'] = price + EX['rehab'] + d['buy'] + d['pts'] + d['int'] + EX['carry']
+    d['total'] = d['before_sale'] + d['sell']
+    d['net'] = arv - d['total']
+    d['margin'] = d['net'] / arv * 100
+    d['cash'] = (price - d['loan']) + EX['rehab'] + d['buy'] + d['pts']       # the analyzer's "cash needed"
+    d['roi'] = d['net'] / d['cash'] * 100
+    d['aroi'] = d['roi'] / EX['months'] * 12
+    d['breakeven'] = d['before_sale'] / (1 - EX['sell_pct'] / 100)
+    return d
+FF = flip_at(EX['purchase'])
+assert abs(FF['net'] - EX['net']) < 0.01 and abs(FF['total'] - EX['total_cost']) < 0.01
+FM = dict(mao=EX['arv'] * 0.70 - EX['rehab'])
+FM['over'] = EX['purchase'] - FM['mao']
+FM['at'] = flip_at(FM['mao'])                                               # the same deal bought at the 70% rule price
+FM['other'] = FM['at']['buy'] + FM['at']['pts'] + FM['at']['int'] + EX['carry'] + FM['at']['sell']
+assert abs(EX['arv'] * 0.30 - FM['other'] - FM['at']['net']) < 0.01         # the 30% = other costs + profit
+# Max offer for a target profit: every cost that scales with price is folded into K
+FM['k'] = 1 + EX['buy_close_pct'] / 100 + EX['ltv'] * (EX['rate'] / 100 * EX['months'] / 12 + EX['points'] / 100)
+FM['fixed'] = EX['arv'] * (1 - EX['sell_pct'] / 100) - EX['rehab'] - EX['carry']
+def max_offer(target_pct): return (FM['fixed'] - EX['arv'] * target_pct / 100) / FM['k']
+FM['t'] = 15
+FM['offer'] = max_offer(FM['t'])
+assert abs(flip_at(FM['offer'])['margin'] - FM['t']) < 1e-6                 # buying at that price does hit the target
+assert FM['over'] > 0 and FM['offer'] > FM['mao'] and grade(FM['at']['margin']) == 'B' and grade(FF['margin']) == 'D'
+FM['cash_incl'] = EX['cash_in']                                             # cash in counting interest and holding costs too
+assert pct(FF['aroi']) == pct(round(FF['roi'], 1) / EX['months'] * 12)      # the table's working uses the rounded ROI
+ATTOM3 = dict(buy=282500, sell=327089, profit=44589, roi=15.8)              # as published; checked below
+assert ATTOM3['sell'] - ATTOM3['buy'] == ATTOM3['profit'] and round(ATTOM3['profit'] / ATTOM3['buy'] * 100, 1) == ATTOM3['roi']
+ANALYZE_FM = ('/analyze?src=calc&from=guide-formula-mao&p=%d&v=%d&r-other=%d&m=%d&l=%d&r=%g&cb=%g&cs=%g&t=350&i=250&pts=%g'
+              % (FM['mao'], EX['arv'], EX['rehab'], EX['months'], FM['at']['loan'], EX['rate'],
+                 EX['buy_close_pct'], EX['sell_pct'], EX['points']))
+assert FM['mao'] == int(FM['mao']) and FM['at']['loan'] == int(FM['at']['loan'])
+SRC['attomq3'] = ('ATTOM, Q3 2026 U.S. Home Flipping Report (published December 10, 2026)',
+                  'https://www.attomdata.com/news/market-trends/flipping/q3-2026-home-flipping-report/')
+SRC['kiavi70'] = ('Kiavi, The 70% Rule in House Flipping: How to Use It (and When to Break It) (blog post, updated July 2026)',
+                  'https://www.kiavi.com/blog/what-is-70-rule-in-house-flipping')
+SRC['newsilver70'] = ('New Silver, What Is The 70% Rule In House Flipping (November 13, 2025)',
+                      'https://newsilver.com/the-lender/what-is-the-70-rule-in-house-flipping/')
+SRC['rocket70'] = ('Rocket Mortgage, What is the 70% rule in house flipping? (updated February 9, 2026)',
+                   'https://www.rocketmortgage.com/learn/what-is-70-rule-in-house-flipping')
+def offer_row(t):
+    o = max_offer(t)
+    return '<tr><td>%d%% of ARV (%s)</td><td class="num">%s</td><td class="num">%s</td><td class="num">%s</td></tr>' % (
+        t, usd(EX['arv'] * t / 100), usd_u(o), pct((o + EX['rehab']) / EX['arv'] * 100), grade(t))
+body8 = """
+  <div class="answer"><p><strong>Short answer:</strong> flippers lean on four formulas. The <strong>70%% rule</strong> sets a quick ceiling on price: after-repair value (ARV) × 70%% − rehab. A <strong>maximum offer</strong> worked back from the profit you want replaces the rule once you know your costs. <strong>Net profit</strong> is ARV minus every cost, the purchase included. <strong>Return on cash (ROI)</strong> is net profit divided by the cash you put in. All four are simple arithmetic. The hard part is the two inputs you have to estimate, ARV and rehab.</p></div>
+
+  <h2>The formulas at a glance</h2>
+  <div class="formula-box">70%% rule max offer = ARV × 70%% − Rehab<br>Net profit = ARV − (Purchase + Rehab + Buying costs + Loan points + Interest and holding costs + Selling costs)<br>Profit margin = Net profit ÷ ARV<br>Return on cash (ROI) = Net profit ÷ Cash invested<br>Annualized ROI = ROI ÷ Months held × 12<br>Break-even sale price = Costs before the sale ÷ (1 − Selling cost %%)</div>
+  <p>Each one is worked through below on a single illustrative deal, the same one used across our guides: buy at %(purchase)s, spend %(rehab)s on rehab, sell at an ARV of %(arv)s after %(months)s months, with a loan for %(ltvp)s of the purchase price at %(rate)s%% interest and %(points)s points, buying costs of %(bcp)s%%, selling costs of %(scp)s%%, and %(carrym)s a month for taxes and insurance. It is an example, not market data.</p>
+
+  <h2>1. The 70%% rule</h2>
+  <div class="formula-box">Maximum offer = ARV × 70%% − Rehab</div>
+  <p>This is the formula as lenders publish it. %(kiavi70)s writes it as "Maximum Allowable Offer (MAO) = (ARV × 0.70) − Estimated Repair Costs", and %(newsilver70)s and %(rocket70)s give the same calculation.</p>
+  <p>On the example: %(arv)s × 70%% − %(rehab)s = <strong>%(mao)s</strong>. The example's %(purchase)s purchase is %(over)s above that line.</p>
+  <h3>What the other 30%% is for</h3>
+  <p>The 30%% is not all profit. Kiavi describes it as a buffer for "financing, holding costs, selling fees, and profit." Here is how it splits if the example house is bought at exactly the 70%% rule price, with the same loan terms and costs:</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Where the 30%% goes</th><th class="num">Amount</th><th class="num">Share of ARV</th></tr></thead>
+    <tbody>%(splitrows)s</tbody>
+  </table></div>
+  <p>So on this deal the rule leaves a %(atmargin)s margin, not 30%%. FlipIQ's analyzer grades that %(atgrade)s (%(atgradeword)s). A longer hold, a costlier loan or higher selling costs would take more of the 30%% and leave less.</p>
+  <p><a href="%(analyze_mao)s">Open the %(mao)s version in the analyzer</a> to see the same %(atnet)s.</p>
+  <h3>When investors move off 70%%</h3>
+  <p>The percentage is a convention, not a law. New Silver says experienced flippers "may increase the offer to as much as 75%%-80%% of the ARV (minus repair costs)", and warns against doing so if market conditions are not favourable when you sell. Kiavi suggests newer investors stay "closer to 65-70%% of ARV". Rocket Mortgage notes the rule "may not work in some markets, especially hot markets where homes are in demand", and that going above 70%% carries "a risk of making a bad deal". Kiavi's own summary is the useful one: "Treat the 70%% rule as a first filter, not a final offer."</p>
+
+  <h2>2. Maximum offer from the profit you want</h2>
+  <p>The 70%% rule guesses at your costs. Once you have real figures you can work back from a target profit instead:</p>
+  <div class="formula-box">Maximum offer = (ARV − Selling costs − Rehab − Taxes and insurance for the hold − Target profit) ÷ K<br>K = 1 + Buying cost %% + Loan share of price × (Annual rate × Months ÷ 12 + Points %%)</div>
+  <p>K is there because some costs grow with the price you pay: buying costs, and interest and points on a loan sized from the purchase. Dividing by K accounts for them in one step. With cash and no loan, K is just 1 plus the buying cost percentage.</p>
+  <p>On the example, K = 1 + %(bcd)s + %(ltvd)s × (%(rated)s × %(months)s ÷ 12 + %(ptsd)s) = %(k)s. For a profit of %(t)s%% of ARV (%(target)s):</p>
+  <div class="formula-box">(%(arv)s − %(sell)s − %(rehab)s − %(carry)s − %(target)s) ÷ %(k)s = %(offer)s</div>
+  <p>Offer plus rehab comes to %(offerpct)s of ARV where the rule allows 70%%, so the offer is %(offerdiff)s higher than the rule's, because this deal's costs are lower than the rule assumes. The same formula at other targets:</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Target profit</th><th class="num">Maximum offer</th><th class="num">Offer plus rehab, as share of ARV</th><th class="num">FlipIQ grade at that margin</th></tr></thead>
+    <tbody>%(offerrows)s</tbody>
+  </table></div>
+  <p>The example's actual price of %(purchase)s sits above the 10%% row, which is why it grades lower, as the next section shows.</p>
+
+  <h2>3. Net profit and profit margin</h2>
+  <div class="formula-box">Net profit = ARV − Total cost<br>Profit margin = Net profit ÷ ARV</div>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Line</th><th>Working</th><th class="num">Amount</th></tr></thead>
+    <tbody>%(profitrows)s</tbody>
+  </table></div>
+  <p>Profit margin is %(net)s ÷ %(arv)s = <strong>%(margin)s</strong>. Margin is the cushion against a low sale price or a rehab overrun. FlipIQ grades deals on it alone: A at 20%% or more, B from 15%%, C from 10%%, D ("thin") from 5%%, and F below 5%% or at a loss. The example grades <strong>%(grade)s (%(gradeword)s)</strong>.</p>
+  <a class="cta" href="%(analyze)s">Open this deal in the analyzer →</a>
+  <h3>Gross profit is a different number</h3>
+  <p>Published flipping statistics use gross profit: resale price minus purchase price, nothing else subtracted. %(attomq3)s reports a median purchase price of %(a_buy)s and a median resale price of %(a_sell)s for homes flipped in the third quarter of 2026, a gross profit of <strong>%(a_profit)s</strong> and a gross return of <strong>%(a_roi)s</strong> on the purchase price. ATTOM says that is "not including rehab costs and other expenses incurred, which flipping veterans estimate typically run between 20 percent and 33 percent of the property's after-repair value". The example's gross profit is %(gross)s; its net is %(net)s. Do not compare your net figures with gross statistics.</p>
+
+  <h2>4. Return on cash (ROI)</h2>
+  <div class="formula-box">Cash invested = Down payment + Rehab + Buying costs + Loan points<br>ROI = Net profit ÷ Cash invested<br>Annualized ROI = ROI ÷ Months held × 12</div>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Step</th><th>Working</th><th class="num">Result</th></tr></thead>
+    <tbody>
+      <tr><td>Cash invested</td><td>%(down)s + %(rehab)s + %(buy)s + %(ptsc)s</td><td class="num">%(cash)s</td></tr>
+      <tr><td>ROI</td><td>%(net)s ÷ %(cash)s</td><td class="num">%(roi)s</td></tr>
+      <tr><td>Annualized ROI</td><td>%(roi)s ÷ %(months)s × 12</td><td class="num">%(aroi)s</td></tr>
+    </tbody>
+  </table></div>
+  <p>Two cautions. First, ROI depends on what you count as cash. The version above is the one FlipIQ's analyzer uses; it leaves out interest and holding costs because they are paid month by month. Count those too and the cash is %(cashincl)s and the ROI <strong>%(roiincl)s</strong>, which is the figure our other guides quote for this deal. Neither is wrong; just compare deals on the same basis. Second, annualized ROI is a simple scaling, not a compounded rate. It lets you compare a four-month flip with a nine-month one, and it overstates what you earn if the cash sits idle between deals.</p>
+  <p>Notice what ROI hides: this deal returns %(roi0)s on cash and still has a margin of only %(margin)s. Leverage raises ROI without adding any cushion, so read the two together.</p>
+
+  <h2>5. Break-even sale price</h2>
+  <div class="formula-box">Break-even sale price = (Total cost − Selling costs) ÷ (1 − Selling cost %%)</div>
+  <p>On the example: %(before)s ÷ (1 − %(scp)s%%) = <strong>%(be)s</strong>. The sale could come in %(cushion)s under the %(arv)s ARV before the deal loses money. This is the plainest way to ask how wrong your ARV can be.</p>
+
+  <div class="calc-card">
+    <h3>Flip formula calculator</h3>
+    <p class="note">Starts with the example deal. Change any figure to see all the formulas at once.</p>
+    <div class="calc-grid">
+      <div class="form-group"><label for="x-arv">After-repair value ($)</label><input id="x-arv" type="number" inputmode="decimal" value="%(arv_raw)s" /></div>
+      <div class="form-group"><label for="x-rehab">Rehab ($)</label><input id="x-rehab" type="number" inputmode="decimal" value="%(rehab_raw)s" /></div>
+      <div class="form-group"><label for="x-price">Your offer price ($)</label><input id="x-price" type="number" inputmode="decimal" value="%(purchase_raw)s" /></div>
+      <div class="form-group"><label for="x-target">Target profit (%% of ARV)</label><input id="x-target" type="number" inputmode="decimal" value="%(t)s" /></div>
+      <div class="form-group"><label for="x-months">Months held</label><input id="x-months" type="number" inputmode="decimal" value="%(months)s" /></div>
+      <div class="form-group"><label for="x-ltv">Loan (%% of purchase)</label><input id="x-ltv" type="number" inputmode="decimal" value="%(ltv_raw)s" /></div>
+      <div class="form-group"><label for="x-rate">Loan rate (%%)</label><input id="x-rate" type="number" inputmode="decimal" step="0.25" value="%(rate)s" /></div>
+      <div class="form-group"><label for="x-pts">Points (%%)</label><input id="x-pts" type="number" inputmode="decimal" step="0.25" value="%(points)s" /></div>
+      <div class="form-group"><label for="x-buy">Buying costs (%% of price)</label><input id="x-buy" type="number" inputmode="decimal" step="0.25" value="%(bcp)s" /></div>
+      <div class="form-group"><label for="x-sell">Selling costs (%% of ARV)</label><input id="x-sell" type="number" inputmode="decimal" step="0.25" value="%(scp)s" /></div>
+      <div class="form-group"><label for="x-carry">Taxes and insurance ($/mo)</label><input id="x-carry" type="number" inputmode="decimal" value="%(carrym_raw)s" /></div>
+    </div>
+    <div class="calc-out">
+      <div class="tile"><div class="k">70%% rule max offer</div><div class="v" id="x-mao"></div></div>
+      <div class="tile"><div class="k">Max offer for your target</div><div class="v" id="x-offer"></div></div>
+      <div class="tile"><div class="k">Net profit at your price</div><div class="v" id="x-net"></div></div>
+      <div class="tile"><div class="k">Profit margin</div><div class="v" id="x-margin"></div></div>
+      <div class="tile"><div class="k">Return on cash</div><div class="v" id="x-roi"></div></div>
+      <div class="tile"><div class="k">Annualized ROI</div><div class="v" id="x-aroi"></div></div>
+      <div class="tile"><div class="k">Break-even sale price</div><div class="v" id="x-be"></div></div>
+    </div>
+    <p class="note" style="margin-top:12px">Interest is charged on the full loan for the whole hold, as in the analyzer. For the rule on its own use the <a href="/70-rule-calculator">70%% rule calculator</a>; for profit and ROI with more inputs, the <a href="/house-flipping-profit-calculator">profit calculator</a> and the <a href="/real-estate-roi-calculator">ROI calculator</a>.</p>
+  </div>
+
+  <h2>Which formula to use when</h2>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Stage</th><th>Formula</th><th>What it tells you</th></tr></thead>
+    <tbody>
+      <tr><td>Screening a listing</td><td>70%% rule</td><td>Whether the asking price is in range at all</td></tr>
+      <tr><td>Writing an offer</td><td>Maximum offer from target profit</td><td>The most you can pay and still make your number with your costs</td></tr>
+      <tr><td>Checking the deal</td><td>Net profit and margin</td><td>Dollars made and how much cushion there is</td></tr>
+      <tr><td>Comparing deals or raising money</td><td>ROI and annualized ROI</td><td>What the cash earns, and how fast</td></tr>
+      <tr><td>Stress testing</td><td>Break-even sale price</td><td>How far the sale can fall short</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Where the formulas go wrong</h2>
+  <ul>
+    <li><strong>The ARV is optimistic.</strong> Every formula starts from it. Rocket Mortgage calls reliance on estimates "the greatest limitation of the rule". See <a href="/how-to-calculate-arv">how to calculate ARV</a> from sold comparables.</li>
+    <li><strong>The rehab number is a guess.</strong> In the example a 20%% overrun (%(overrun)s) takes the margin from %(margin)s to %(overmargin)s. Build the budget line by line with the <a href="/house-flipping-cost-estimator">rehab cost estimator</a>.</li>
+    <li><strong>Costs the 70%% rule never sees.</strong> New Silver lists them: financing, points, closing, carrying, taxes, insurance and selling fees. The <a href="/cost-to-flip-a-house">cost to flip a house</a> guide goes through each, and <a href="/fix-and-flip-loans">how fix and flip loans work</a> covers the financing.</li>
+    <li><strong>Time.</strong> Each extra month in the example costs %(permonth)s in interest, taxes and insurance.</li>
+    <li><strong>Income tax.</strong> None of these formulas subtracts it. See <a href="/house-flipping-taxes">how flip profits are taxed</a>, and ask a tax professional about your own situation.</li>
+  </ul>
+
+  <h2>These formulas in FlipIQ</h2>
+  <p>FlipIQ's analyzer runs the profit, margin, ROI and annualized ROI formulas on the figures you enter, grades the deal A to F on margin, and shows the 70%% rule maximum offer for reference. The free plan covers 5 analyses a month. Every formula and default is written out on <a href="/how-flipiq-calculates">how FlipIQ calculates</a>, so you can check any number by hand. The ARV and rehab budget are figures you enter, and the result is only as good as they are. FlipIQ is not a lender or a broker and has no affiliation with the companies cited on this page.</p>
+""" % dict(
+    purchase=usd(EX['purchase']), rehab=usd(EX['rehab']), arv=usd(EX['arv']), months=EX['months'],
+    ltvp=pct(EX['ltv'] * 100, 0), rate='%g' % EX['rate'], points='%g' % EX['points'],
+    bcp='%g' % EX['buy_close_pct'], scp='%g' % EX['sell_pct'], carrym=usd(EX['carry_month']),
+    kiavi70=cite('kiavi70'), newsilver70=cite('newsilver70'), rocket70=cite('rocket70'), attomq3=cite('attomq3'),
+    mao=usd(FM['mao']), over=usd(FM['over']),
+    splitrows=''.join('<tr%s><td>%s</td><td class="num">%s</td><td class="num">%s</td></tr>' % (
+        ' class="total"' if tot else '', lab, usd_u(v), pct(v / EX['arv'] * 100)) for lab, v, tot in [
+        ('Buying closing costs (%g%% of %s)' % (EX['buy_close_pct'], usd(FM['mao'])), FM['at']['buy'], 0),
+        ('Loan points (%g%% of a %s loan)' % (EX['points'], usd(FM['at']['loan'])), FM['at']['pts'], 0),
+        ('Loan interest (%g%% for %d months)' % (EX['rate'], EX['months']), FM['at']['int'], 0),
+        ('Taxes and insurance (%s a month)' % usd(EX['carry_month']), EX['carry'], 0),
+        ('Selling costs (%g%% of ARV)' % EX['sell_pct'], FM['at']['sell'], 0),
+        ('Net profit', FM['at']['net'], 0),
+        ('Total: 30% of ARV', EX['arv'] * 0.30, 1),
+    ]),
+    atmargin=pct(FM['at']['margin']), atgrade=grade(FM['at']['margin']), atgradeword=GRADE_WORD[grade(FM['at']['margin'])],
+    atnet=usd_u(FM['at']['net']), analyze_mao=ANALYZE_FM,
+    bcd='%g' % (EX['buy_close_pct'] / 100), ltvd='%g' % EX['ltv'], rated='%g' % (EX['rate'] / 100), ptsd='%g' % (EX['points'] / 100),
+    k='%g' % round(FM['k'], 4), t=FM['t'], target=usd(EX['arv'] * FM['t'] / 100),
+    sell=usd(EX['sell_cost']), carry=usd(EX['carry']), offer=usd_u(FM['offer']),
+    offerpct=pct((FM['offer'] + EX['rehab']) / EX['arv'] * 100), offerdiff=usd_u(FM['offer'] - FM['mao']),
+    offerrows=''.join(offer_row(t) for t in (20, 15, 10)),
+    profitrows=''.join('<tr%s><td>%s</td><td>%s</td><td class="num">%s</td></tr>' % (' class="total"' if tot else '', a, b_, c) for a, b_, c, tot in [
+        ('Purchase price', '', usd(EX['purchase']), 0),
+        ('Rehab', '', usd(EX['rehab']), 0),
+        ('Buying costs', '%s × %g%%' % (usd(EX['purchase']), EX['buy_close_pct']), usd(EX['buy_close']), 0),
+        ('Loan points', '%s × %g%%' % (usd(EX['loan']), EX['points']), usd(EX['points_cost']), 0),
+        ('Interest and holding costs', '(%s interest + %s) × %d' % (usd(EX['pay']), usd(EX['carry_month']), EX['months']), usd(EX['interest'] + EX['carry']), 0),
+        ('Selling costs', '%s × %g%%' % (usd(EX['arv']), EX['sell_pct']), usd(EX['sell_cost']), 0),
+        ('Total cost', '', usd(EX['total_cost']), 1),
+        ('Net profit', '%s − %s' % (usd(EX['arv']), usd(EX['total_cost'])), usd(EX['net']), 1),
+    ]),
+    net=usd(EX['net']), margin=pct(FF['margin']), grade=grade(FF['margin']), gradeword=GRADE_WORD[grade(FF['margin'])],
+    analyze=ANALYZE_EX.format(from_='guide-formula'),
+    a_buy=usd(ATTOM3['buy']), a_sell=usd(ATTOM3['sell']), a_profit=usd(ATTOM3['profit']), a_roi=pct(ATTOM3['roi']),
+    gross=usd(EX['gross']),
+    down=usd(EX['down']), buy=usd(EX['buy_close']), ptsc=usd(EX['points_cost']), cash=usd(FF['cash']),
+    roi=pct(FF['roi']), aroi=pct(FF['aroi']), roi0=pct(FF['roi'], 0),
+    cashincl=usd(FM['cash_incl']), roiincl=pct(EX['cash_roi']),
+    before=usd(FF['before_sale']), be=usd_u(FF['breakeven']), cushion=pct((1 - FF['breakeven'] / EX['arv']) * 100),
+    arv_raw=EX['arv'], rehab_raw=EX['rehab'], purchase_raw=EX['purchase'], ltv_raw='%g' % (EX['ltv'] * 100),
+    carrym_raw=EX['carry_month'],
+    overrun=usd(EX['rehab'] * 0.2), overmargin=pct((EX['net'] - EX['rehab'] * 0.2) / EX['arv'] * 100),
+    permonth=usd(EX['pay'] + EX['carry_month']),
+)
+faqs8 = [
+    ('What is the formula for flipping houses?',
+     'There is no single formula; flippers use a short set. The 70%% rule (ARV × 70%% − rehab) sets a quick ceiling on price. Net profit is ARV minus the purchase price, rehab, buying costs, financing, holding costs and selling costs. Return on cash is net profit divided by the cash invested. In the example on this page those give a %s rule-of-thumb offer, a %s net profit and a %s return on cash.' % (usd(FM['mao']), usd(EX['net']), pct(FF['roi']))),
+    ('What is the 70% rule in house flipping?',
+     'A rule of thumb that says to pay no more than 70%% of the after-repair value minus the cost of repairs. With an ARV of %s and a %s rehab, the maximum offer is %s. Kiavi describes the remaining 30%% as a buffer for financing, holding costs, selling fees and profit.' % (usd(EX['arv']), usd(EX['rehab']), usd(FM['mao']))),
+    ('How do you calculate the maximum offer on a flip?',
+     'Start from the ARV, subtract selling costs, rehab, holding costs and the profit you want, then divide by a factor that covers the costs that grow with the price (buying costs, loan interest and points). In the example on this page, a target profit of %d%% of ARV gives a maximum offer of %s, against %s from the 70%% rule.' % (FM['t'], usd_u(FM['offer']), usd(FM['mao']))),
+    ('How do you calculate ROI on a house flip?',
+     'Divide net profit by the cash you invested: down payment, rehab, buying costs and loan points. In the example, %s ÷ %s = %s. To compare deals of different lengths, annualize it: ROI ÷ months held × 12. Some investors also count interest and holding costs as cash invested, which lowers the figure (%s on the same deal).' % (usd(EX['net']), usd(FF['cash']), pct(FF['roi']), pct(EX['cash_roi']))),
+    ('Is the 70% rule accurate?',
+     'It is a screen, not an answer. Rocket Mortgage notes that it relies on estimates and ignores costs such as the cost of getting a loan. Kiavi calls it a first filter, not a final offer. New Silver says experienced flippers may go as high as 75% to 80% of ARV minus repairs. Run the full profit calculation with your own costs before you make an offer.'),
+    ('What is a good profit margin on a flip?',
+     'There is no official standard. For reference, ATTOM reported a typical gross return of %s on the purchase price for the third quarter of 2026, before rehab and all other costs. FlipIQ grades a net profit of 20%% or more of ARV as A, 15%% as B, 10%% as C, 5%% as D (thin) and anything lower as F. The grade is a screen; it does not know your market or your experience.' % pct(ATTOM3['roi'])),
+]
+script8 = """
+function upd() {
+  var arv = num('x-arv'), rehab = num('x-rehab'), price = num('x-price'), m = num('x-months'), ltv = num('x-ltv') / 100;
+  var s = num('x-sell') / 100, hold = num('x-carry') * m;
+  var k = 1 + num('x-buy') / 100 + ltv * (num('x-rate') / 100 * m / 12 + num('x-pts') / 100);
+  var offer = (arv * (1 - s) - rehab - hold - arv * num('x-target') / 100) / k;
+  var before = price * k + rehab + hold, net = arv - before - arv * s;
+  var cash = price * (1 - ltv) + rehab + price * num('x-buy') / 100 + price * ltv * num('x-pts') / 100;
+  var roi = cash > 0 ? net / cash * 100 : null;
+  $('x-mao').textContent = usd(arv * 0.7 - rehab);
+  $('x-offer').textContent = usd(offer);
+  $('x-net').textContent = usd(net);
+  $('x-net').className = 'v ' + (Math.round(net) >= 0 ? 'good' : 'bad');
+  $('x-margin').textContent = arv > 0 ? (net / arv * 100).toFixed(1) + '%' : '—';
+  $('x-roi').textContent = roi === null ? '—' : roi.toFixed(1) + '%';
+  $('x-aroi').textContent = roi === null || m <= 0 ? '—' : (roi / m * 12).toFixed(1) + '%';
+  $('x-be').textContent = s < 1 ? usd(before / (1 - s)) : '—';
+}
+['x-arv','x-rehab','x-price','x-target','x-months','x-ltv','x-rate','x-pts','x-buy','x-sell','x-carry'].forEach(function(id){ $(id).addEventListener('input', upd); });
+upd();
+"""
+
 PAGES = [
     dict(slug='how-much-do-house-flippers-make',
          title='How Much Do House Flippers Make? Average Profit Per Flip (2026) | FlipIQ',
@@ -1366,6 +1616,14 @@ PAGES = [
          body=body7, faqs=faqs7, sources=['fanniecash', 'fanniematrix', 'kiavidscr', 'kiavibrrrr', 'rcndscr', 'pmms'], script=script7,
          related_calcs=['house-flipping-cost-estimator', 'arv-calculator'],
          updated=('2026-12-10', 'December 10, 2026')),
+    dict(slug='house-flipping-formula',
+         title='House Flipping Formulas: 70% Rule, Max Offer, Profit and ROI | FlipIQ',
+         desc='The formulas house flippers use, each worked through on one deal: the 70% rule, maximum offer from a target profit, net profit and margin, ROI and break-even sale price. With a calculator.',
+         badge='Guide · Formulas', h1='House Flipping Formulas: 70% Rule, Max Offer, Profit and ROI',
+         lede='The handful of formulas flippers actually use, what each one is for, and all of them worked through on the same deal.',
+         body=body8, faqs=faqs8, sources=['kiavi70', 'newsilver70', 'rocket70', 'attomq3'], script=script8,
+         related_calcs=['70-rule-calculator', 'house-flipping-profit-calculator'],
+         updated=('2026-12-24', 'December 24, 2026')),
 ]
 for p in PAGES:
     html = page(**p)

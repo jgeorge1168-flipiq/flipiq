@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>House Flipping Formulas: 70% Rule, Max Offer, Profit and ROI | FlipIQ</title>
+  <meta name="description" content="The formulas house flippers use, each worked through on one deal: the 70% rule, maximum offer from a target profit, net profit and margin, ROI and break-even sale price. With a calculator." />
+  <link rel="canonical" href="https://reflipiq.com/house-flipping-formula" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <meta property="og:title" content="House Flipping Formulas: 70% Rule, Max Offer, Profit and ROI" />
+  <meta property="og:description" content="The formulas house flippers use, each worked through on one deal: the 70% rule, maximum offer from a target profit, net profit and margin, ROI and break-even sale price. With a calculator." />
+  <meta property="og:url" content="https://reflipiq.com/house-flipping-formula" />
+  <meta property="og:type" content="article" />
+  <script src="/notrack.js"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7TY5V5RCS9"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-7TY5V5RCS9');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "House Flipping Formulas: 70% Rule, Max Offer, Profit and ROI", "description": "The formulas house flippers use, each worked through on one deal: the 70% rule, maximum offer from a target profit, net profit and margin, ROI and break-even sale price. With a calculator.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "mainEntityOfPage": "https://reflipiq.com/house-flipping-formula", "author": {"@type": "Organization", "name": "FlipIQ", "url": "https://reflipiq.com/"}, "publisher": {"@type": "Organization", "name": "FlipIQ", "url": "https://reflipiq.com/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the formula for flipping houses?", "acceptedAnswer": {"@type": "Answer", "text": "There is no single formula; flippers use a short set. The 70% rule (ARV \u00d7 70% \u2212 rehab) sets a quick ceiling on price. Net profit is ARV minus the purchase price, rehab, buying costs, financing, holding costs and selling costs. Return on cash is net profit divided by the cash invested. In the example on this page those give a $158,000 rule-of-thumb offer, a $25,800 net profit and a 29.2% return on cash."}}, {"@type": "Question", "name": "What is the 70% rule in house flipping?", "acceptedAnswer": {"@type": "Answer", "text": "A rule of thumb that says to pay no more than 70% of the after-repair value minus the cost of repairs. With an ARV of $290,000 and a $45,000 rehab, the maximum offer is $158,000. Kiavi describes the remaining 30% as a buffer for financing, holding costs, selling fees and profit."}}, {"@type": "Question", "name": "How do you calculate the maximum offer on a flip?", "acceptedAnswer": {"@type": "Answer", "text": "Start from the ARV, subtract selling costs, rehab, holding costs and the profit you want, then divide by a factor that covers the costs that grow with the price (buying costs, loan interest and points). In the example on this page, a target profit of 15% of ARV gives a maximum offer of $163,687, against $158,000 from the 70% rule."}}, {"@type": "Question", "name": "How do you calculate ROI on a house flip?", "acceptedAnswer": {"@type": "Answer", "text": "Divide net profit by the cash you invested: down payment, rehab, buying costs and loan points. In the example, $25,800 \u00f7 $88,380 = 29.2%. To compare deals of different lengths, annualize it: ROI \u00f7 months held \u00d7 12. Some investors also count interest and holding costs as cash invested, which lowers the figure (25.8% on the same deal)."}}, {"@type": "Question", "name": "Is the 70% rule accurate?", "acceptedAnswer": {"@type": "Answer", "text": "It is a screen, not an answer. Rocket Mortgage notes that it relies on estimates and ignores costs such as the cost of getting a loan. Kiavi calls it a first filter, not a final offer. New Silver says experienced flippers may go as high as 75% to 80% of ARV minus repairs. Run the full profit calculation with your own costs before you make an offer."}}, {"@type": "Question", "name": "What is a good profit margin on a flip?", "acceptedAnswer": {"@type": "Answer", "text": "There is no official standard. For reference, ATTOM reported a typical gross return of 15.8% on the purchase price for the third quarter of 2026, before rehab and all other costs. FlipIQ grades a net profit of 20% or more of ARV as A, 15% as B, 10% as C, 5% as D (thin) and anything lower as F. The grade is a screen; it does not know your market or your experience."}}]}]</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg: #ffffff; --surface: #f8fafc; --border: #e2e8f0; --text: #0f172a; --muted: #475569; --accent: #1e3a5f; --accent-light: #1d4ed8; --green: #047857; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    a { color: var(--accent-light); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    nav { background: #ffffff; border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 50; }
+    .nav-logo { font-size: 1.2rem; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+    .nav-logo span { color: var(--accent-light); }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a { font-size: 0.875rem; color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-cta { background: var(--accent); color: #fff !important; padding: 7px 16px; border-radius: 6px; font-weight: 600 !important; }
+    .nav-cta:hover { background: var(--accent-light); }
+    @media (max-width: 640px) { .nav-links a:not(.nav-cta) { display: none; } }
+    .hero { max-width: 800px; margin: 0 auto; padding: 56px 24px 24px; }
+    .hero-badge { display: inline-block; background: rgba(37,99,235,0.15); color: var(--accent-light); border: 1px solid rgba(37,99,235,0.3); border-radius: 20px; padding: 4px 14px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 18px; }
+    .hero h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); font-weight: 800; line-height: 1.15; letter-spacing: -1px; margin-bottom: 14px; }
+    .hero p.lede { font-size: 1.08rem; color: #334155; }
+    .hero p.meta { font-size: 0.82rem; color: var(--muted); margin-top: 14px; }
+    .content { max-width: 800px; margin: 0 auto; padding: 0 24px 64px; }
+    .content h2 { font-size: 1.45rem; font-weight: 700; margin: 40px 0 14px; letter-spacing: -0.3px; }
+    .content h3 { font-size: 1.08rem; font-weight: 700; margin: 26px 0 10px; color: var(--accent-light); }
+    .content p, .content li { color: #334155; font-size: 0.975rem; }
+    .content p { margin-bottom: 14px; }
+    .content ul, .content ol { margin: 0 0 14px 22px; }
+    .content li { margin-bottom: 6px; }
+    .answer { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 8px; padding: 18px 20px; margin: 8px 0 8px; }
+    .answer p { margin: 0; color: var(--text); font-size: 1rem; }
+    .formula-box { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 16px 20px; margin: 16px 0; font-family: monospace; font-size: 0.9rem; color: #1e3a5f; line-height: 1.8; overflow-x: auto; }
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    .example-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .example-table th { text-align: left; padding: 10px 14px; background: var(--surface); color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1px solid var(--border); }
+    .example-table td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #334155; }
+    .example-table td.num, .example-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .example-table tr.total td { font-weight: 700; color: var(--text); border-top: 1px solid var(--border); }
+    .calc-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 20px 0; }
+    .calc-card h3 { margin-top: 0; color: var(--text); }
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 0.74rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .form-group input, .form-group select { background: #ffffff; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; color: var(--text); font-size: 0.95rem; font-family: inherit; outline: none; width: 100%; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+    .calc-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+    .tile { background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .tile .k { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .tile .v { font-size: 1.35rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .tile .v.good { color: #047857; } .tile .v.bad { color: #b91c1c; }
+    .cta { display: inline-block; background: var(--accent); color: #fff; padding: 12px 22px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; margin-top: 16px; }
+    .cta:hover { background: var(--accent-light); text-decoration: none; }
+    .faq-item { border-bottom: 1px solid var(--border); padding: 18px 0; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q { font-weight: 700; margin-bottom: 8px; font-size: 0.975rem; color: var(--text); }
+    .faq-a { color: #334155; font-size: 0.93rem; }
+    .sources { font-size: 0.85rem; }
+    .sources li { font-size: 0.85rem; color: var(--muted); }
+    .related { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .related a { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; color: var(--text); font-weight: 600; font-size: 0.92rem; }
+    .related a span { display: block; color: var(--muted); font-weight: 400; font-size: 0.82rem; margin-top: 4px; }
+    .related a:hover { border-color: var(--accent); text-decoration: none; }
+    .note { font-size: 0.85rem; color: var(--muted); }
+    footer { border-top: 1px solid var(--border); padding: 32px 24px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--text); }
+    .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 12px; flex-wrap: wrap; }
+  </style>
+  <link rel="stylesheet" href="/site.css" />
+  <meta property="og:site_name" content="FlipIQ" />
+  <meta property="og:image" content="https://reflipiq.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://reflipiq.com/og-image.png" />
+</head>
+<body>
+
+<!-- fq:header -->
+<header class="fq-header">
+  <div class="fq-wrap">
+    <a class="fq-logo" href="/"><img src="/favicon.svg" alt="" width="32" height="32" /><span>FlipIQ</span></a>
+    <div class="fq-links" role="navigation" aria-label="Main">
+      <a class="fq-link fq-wide" href="/#how">How it works</a>
+      <a class="fq-link fq-wide" href="/#calculators">Calculators</a>
+      <a class="fq-link fq-wide" href="/#guides">Guides</a>
+      <a class="fq-link" href="/pricing">Pricing</a>
+      <a class="fq-cta" href="/analyze">Open the analyzer</a>
+    </div>
+  </div>
+</header>
+<!-- /fq:header -->
+
+<header class="hero">
+  <div class="hero-badge">Guide · Formulas</div>
+  <h1>House Flipping Formulas: 70% Rule, Max Offer, Profit and ROI</h1>
+  <p class="lede">The handful of formulas flippers actually use, what each one is for, and all of them worked through on the same deal.</p>
+  <p class="meta">Updated December 24, 2026 · Figures are sourced and dated below</p>
+</header>
+
+<main class="content">
+
+  <div class="answer"><p><strong>Short answer:</strong> flippers lean on four formulas. The <strong>70% rule</strong> sets a quick ceiling on price: after-repair value (ARV) × 70% − rehab. A <strong>maximum offer</strong> worked back from the profit you want replaces the rule once you know your costs. <strong>Net profit</strong> is ARV minus every cost, the purchase included. <strong>Return on cash (ROI)</strong> is net profit divided by the cash you put in. All four are simple arithmetic. The hard part is the two inputs you have to estimate, ARV and rehab.</p></div>
+
+  <h2>The formulas at a glance</h2>
+  <div class="formula-box">70% rule max offer = ARV × 70% − Rehab<br>Net profit = ARV − (Purchase + Rehab + Buying costs + Loan points + Interest and holding costs + Selling costs)<br>Profit margin = Net profit ÷ ARV<br>Return on cash (ROI) = Net profit ÷ Cash invested<br>Annualized ROI = ROI ÷ Months held × 12<br>Break-even sale price = Costs before the sale ÷ (1 − Selling cost %)</div>
+  <p>Each one is worked through below on a single illustrative deal, the same one used across our guides: buy at $180,000, spend $45,000 on rehab, sell at an ARV of $290,000 after 6 months, with a loan for 80% of the purchase price at 11% interest and 2 points, buying costs of 2.5%, selling costs of 7%, and $600 a month for taxes and insurance. It is an example, not market data.</p>
+
+  <h2>1. The 70% rule</h2>
+  <div class="formula-box">Maximum offer = ARV × 70% − Rehab</div>
+  <p>This is the formula as lenders publish it. <a href="https://www.kiavi.com/blog/what-is-70-rule-in-house-flipping" target="_blank" rel="noopener nofollow">Kiavi</a> writes it as "Maximum Allowable Offer (MAO) = (ARV × 0.70) − Estimated Repair Costs", and <a href="https://newsilver.com/the-lender/what-is-the-70-rule-in-house-flipping/" target="_blank" rel="noopener nofollow">New Silver</a> and <a href="https://www.rocketmortgage.com/learn/what-is-70-rule-in-house-flipping" target="_blank" rel="noopener nofollow">Rocket Mortgage</a> give the same calculation.</p>
+  <p>On the example: $290,000 × 70% − $45,000 = <strong>$158,000</strong>. The example's $180,000 purchase is $22,000 above that line.</p>
+  <h3>What the other 30% is for</h3>
+  <p>The 30% is not all profit. Kiavi describes it as a buffer for "financing, holding costs, selling fees, and profit." Here is how it splits if the example house is bought at exactly the 70% rule price, with the same loan terms and costs:</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Where the 30% goes</th><th class="num">Amount</th><th class="num">Share of ARV</th></tr></thead>
+    <tbody><tr><td>Buying closing costs (2.5% of $158,000)</td><td class="num">$3,950</td><td class="num">1.4%</td></tr><tr><td>Loan points (2% of a $126,400 loan)</td><td class="num">$2,528</td><td class="num">0.9%</td></tr><tr><td>Loan interest (11% for 6 months)</td><td class="num">$6,952</td><td class="num">2.4%</td></tr><tr><td>Taxes and insurance ($600 a month)</td><td class="num">$3,600</td><td class="num">1.2%</td></tr><tr><td>Selling costs (7% of ARV)</td><td class="num">$20,300</td><td class="num">7.0%</td></tr><tr><td>Net profit</td><td class="num">$49,670</td><td class="num">17.1%</td></tr><tr class="total"><td>Total: 30% of ARV</td><td class="num">$87,000</td><td class="num">30.0%</td></tr></tbody>
+  </table></div>
+  <p>So on this deal the rule leaves a 17.1% margin, not 30%. FlipIQ's analyzer grades that B (good). A longer hold, a costlier loan or higher selling costs would take more of the 30% and leave less.</p>
+  <p><a href="/analyze?src=calc&from=guide-formula-mao&p=158000&v=290000&r-other=45000&m=6&l=126400&r=11&cb=2.5&cs=7&t=350&i=250&pts=2">Open the $158,000 version in the analyzer</a> to see the same $49,670.</p>
+  <h3>When investors move off 70%</h3>
+  <p>The percentage is a convention, not a law. New Silver says experienced flippers "may increase the offer to as much as 75%-80% of the ARV (minus repair costs)", and warns against doing so if market conditions are not favourable when you sell. Kiavi suggests newer investors stay "closer to 65-70% of ARV". Rocket Mortgage notes the rule "may not work in some markets, especially hot markets where homes are in demand", and that going above 70% carries "a risk of making a bad deal". Kiavi's own summary is the useful one: "Treat the 70% rule as a first filter, not a final offer."</p>
+
+  <h2>2. Maximum offer from the profit you want</h2>
+  <p>The 70% rule guesses at your costs. Once you have real figures you can work back from a target profit instead:</p>
+  <div class="formula-box">Maximum offer = (ARV − Selling costs − Rehab − Taxes and insurance for the hold − Target profit) ÷ K<br>K = 1 + Buying cost % + Loan share of price × (Annual rate × Months ÷ 12 + Points %)</div>
+  <p>K is there because some costs grow with the price you pay: buying costs, and interest and points on a loan sized from the purchase. Dividing by K accounts for them in one step. With cash and no loan, K is just 1 plus the buying cost percentage.</p>
+  <p>On the example, K = 1 + 0.025 + 0.8 × (0.11 × 6 ÷ 12 + 0.02) = 1.085. For a profit of 15% of ARV ($43,500):</p>
+  <div class="formula-box">($290,000 − $20,300 − $45,000 − $3,600 − $43,500) ÷ 1.085 = $163,687</div>
+  <p>Offer plus rehab comes to 72.0% of ARV where the rule allows 70%, so the offer is $5,687 higher than the rule's, because this deal's costs are lower than the rule assumes. The same formula at other targets:</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Target profit</th><th class="num">Maximum offer</th><th class="num">Offer plus rehab, as share of ARV</th><th class="num">FlipIQ grade at that margin</th></tr></thead>
+    <tbody><tr><td>20% of ARV ($58,000)</td><td class="num">$150,323</td><td class="num">67.4%</td><td class="num">A</td></tr><tr><td>15% of ARV ($43,500)</td><td class="num">$163,687</td><td class="num">72.0%</td><td class="num">B</td></tr><tr><td>10% of ARV ($29,000)</td><td class="num">$177,051</td><td class="num">76.6%</td><td class="num">C</td></tr></tbody>
+  </table></div>
+  <p>The example's actual price of $180,000 sits above the 10% row, which is why it grades lower, as the next section shows.</p>
+
+  <h2>3. Net profit and profit margin</h2>
+  <div class="formula-box">Net profit = ARV − Total cost<br>Profit margin = Net profit ÷ ARV</div>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Line</th><th>Working</th><th class="num">Amount</th></tr></thead>
+    <tbody><tr><td>Purchase price</td><td></td><td class="num">$180,000</td></tr><tr><td>Rehab</td><td></td><td class="num">$45,000</td></tr><tr><td>Buying costs</td><td>$180,000 × 2.5%</td><td class="num">$4,500</td></tr><tr><td>Loan points</td><td>$144,000 × 2%</td><td class="num">$2,880</td></tr><tr><td>Interest and holding costs</td><td>($1,320 interest + $600) × 6</td><td class="num">$11,520</td></tr><tr><td>Selling costs</td><td>$290,000 × 7%</td><td class="num">$20,300</td></tr><tr class="total"><td>Total cost</td><td></td><td class="num">$264,200</td></tr><tr class="total"><td>Net profit</td><td>$290,000 − $264,200</td><td class="num">$25,800</td></tr></tbody>
+  </table></div>
+  <p>Profit margin is $25,800 ÷ $290,000 = <strong>8.9%</strong>. Margin is the cushion against a low sale price or a rehab overrun. FlipIQ grades deals on it alone: A at 20% or more, B from 15%, C from 10%, D ("thin") from 5%, and F below 5% or at a loss. The example grades <strong>D (thin)</strong>.</p>
+  <a class="cta" href="/analyze?src=calc&from=guide-formula&p=180000&v=290000&r-other=45000&m=6&l=144000&r=11&cb=2.5&cs=7&t=350&i=250&pts=2">Open this deal in the analyzer →</a>
+  <h3>Gross profit is a different number</h3>
+  <p>Published flipping statistics use gross profit: resale price minus purchase price, nothing else subtracted. <a href="https://www.attomdata.com/news/market-trends/flipping/q3-2026-home-flipping-report/" target="_blank" rel="noopener nofollow">ATTOM</a> reports a median purchase price of $282,500 and a median resale price of $327,089 for homes flipped in the third quarter of 2026, a gross profit of <strong>$44,589</strong> and a gross return of <strong>15.8%</strong> on the purchase price. ATTOM says that is "not including rehab costs and other expenses incurred, which flipping veterans estimate typically run between 20 percent and 33 percent of the property's after-repair value". The example's gross profit is $110,000; its net is $25,800. Do not compare your net figures with gross statistics.</p>
+
+  <h2>4. Return on cash (ROI)</h2>
+  <div class="formula-box">Cash invested = Down payment + Rehab + Buying costs + Loan points<br>ROI = Net profit ÷ Cash invested<br>Annualized ROI = ROI ÷ Months held × 12</div>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Step</th><th>Working</th><th class="num">Result</th></tr></thead>
+    <tbody>
+      <tr><td>Cash invested</td><td>$36,000 + $45,000 + $4,500 + $2,880</td><td class="num">$88,380</td></tr>
+      <tr><td>ROI</td><td>$25,800 ÷ $88,380</td><td class="num">29.2%</td></tr>
+      <tr><td>Annualized ROI</td><td>29.2% ÷ 6 × 12</td><td class="num">58.4%</td></tr>
+    </tbody>
+  </table></div>
+  <p>Two cautions. First, ROI depends on what you count as cash. The version above is the one FlipIQ's analyzer uses; it leaves out interest and holding costs because they are paid month by month. Count those too and the cash is $99,900 and the ROI <strong>25.8%</strong>, which is the figure our other guides quote for this deal. Neither is wrong; just compare deals on the same basis. Second, annualized ROI is a simple scaling, not a compounded rate. It lets you compare a four-month flip with a nine-month one, and it overstates what you earn if the cash sits idle between deals.</p>
+  <p>Notice what ROI hides: this deal returns 29% on cash and still has a margin of only 8.9%. Leverage raises ROI without adding any cushion, so read the two together.</p>
+
+  <h2>5. Break-even sale price</h2>
+  <div class="formula-box">Break-even sale price = (Total cost − Selling costs) ÷ (1 − Selling cost %)</div>
+  <p>On the example: $243,900 ÷ (1 − 7%) = <strong>$262,258</strong>. The sale could come in 9.6% under the $290,000 ARV before the deal loses money. This is the plainest way to ask how wrong your ARV can be.</p>
+
+  <div class="calc-card">
+    <h3>Flip formula calculator</h3>
+    <p class="note">Starts with the example deal. Change any figure to see all the formulas at once.</p>
+    <div class="calc-grid">
+      <div class="form-group"><label for="x-arv">After-repair value ($)</label><input id="x-arv" type="number" inputmode="decimal" value="290000" /></div>
+      <div class="form-group"><label for="x-rehab">Rehab ($)</label><input id="x-rehab" type="number" inputmode="decimal" value="45000" /></div>
+      <div class="form-group"><label for="x-price">Your offer price ($)</label><input id="x-price" type="number" inputmode="decimal" value="180000" /></div>
+      <div class="form-group"><label for="x-target">Target profit (% of ARV)</label><input id="x-target" type="number" inputmode="decimal" value="15" /></div>
+      <div class="form-group"><label for="x-months">Months held</label><input id="x-months" type="number" inputmode="decimal" value="6" /></div>
+      <div class="form-group"><label for="x-ltv">Loan (% of purchase)</label><input id="x-ltv" type="number" inputmode="decimal" value="80" /></div>
+      <div class="form-group"><label for="x-rate">Loan rate (%)</label><input id="x-rate" type="number" inputmode="decimal" step="0.25" value="11" /></div>
+      <div class="form-group"><label for="x-pts">Points (%)</label><input id="x-pts" type="number" inputmode="decimal" step="0.25" value="2" /></div>
+      <div class="form-group"><label for="x-buy">Buying costs (% of price)</label><input id="x-buy" type="number" inputmode="decimal" step="0.25" value="2.5" /></div>
+      <div class="form-group"><label for="x-sell">Selling costs (% of ARV)</label><input id="x-sell" type="number" inputmode="decimal" step="0.25" value="7" /></div>
+      <div class="form-group"><label for="x-carry">Taxes and insurance ($/mo)</label><input id="x-carry" type="number" inputmode="decimal" value="600" /></div>
+    </div>
+    <div class="calc-out">
+      <div class="tile"><div class="k">70% rule max offer</div><div class="v" id="x-mao"></div></div>
+      <div class="tile"><div class="k">Max offer for your target</div><div class="v" id="x-offer"></div></div>
+      <div class="tile"><div class="k">Net profit at your price</div><div class="v" id="x-net"></div></div>
+      <div class="tile"><div class="k">Profit margin</div><div class="v" id="x-margin"></div></div>
+      <div class="tile"><div class="k">Return on cash</div><div class="v" id="x-roi"></div></div>
+      <div class="tile"><div class="k">Annualized ROI</div><div class="v" id="x-aroi"></div></div>
+      <div class="tile"><div class="k">Break-even sale price</div><div class="v" id="x-be"></div></div>
+    </div>
+    <p class="note" style="margin-top:12px">Interest is charged on the full loan for the whole hold, as in the analyzer. For the rule on its own use the <a href="/70-rule-calculator">70% rule calculator</a>; for profit and ROI with more inputs, the <a href="/house-flipping-profit-calculator">profit calculator</a> and the <a href="/real-estate-roi-calculator">ROI calculator</a>.</p>
+  </div>
+
+  <h2>Which formula to use when</h2>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Stage</th><th>Formula</th><th>What it tells you</th></tr></thead>
+    <tbody>
+      <tr><td>Screening a listing</td><td>70% rule</td><td>Whether the asking price is in range at all</td></tr>
+      <tr><td>Writing an offer</td><td>Maximum offer from target profit</td><td>The most you can pay and still make your number with your costs</td></tr>
+      <tr><td>Checking the deal</td><td>Net profit and margin</td><td>Dollars made and how much cushion there is</td></tr>
+      <tr><td>Comparing deals or raising money</td><td>ROI and annualized ROI</td><td>What the cash earns, and how fast</td></tr>
+      <tr><td>Stress testing</td><td>Break-even sale price</td><td>How far the sale can fall short</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Where the formulas go wrong</h2>
+  <ul>
+    <li><strong>The ARV is optimistic.</strong> Every formula starts from it. Rocket Mortgage calls reliance on estimates "the greatest limitation of the rule". See <a href="/how-to-calculate-arv">how to calculate ARV</a> from sold comparables.</li>
+    <li><strong>The rehab number is a guess.</strong> In the example a 20% overrun ($9,000) takes the margin from 8.9% to 5.8%. Build the budget line by line with the <a href="/house-flipping-cost-estimator">rehab cost estimator</a>.</li>
+    <li><strong>Costs the 70% rule never sees.</strong> New Silver lists them: financing, points, closing, carrying, taxes, insurance and selling fees. The <a href="/cost-to-flip-a-house">cost to flip a house</a> guide goes through each, and <a href="/fix-and-flip-loans">how fix and flip loans work</a> covers the financing.</li>
+    <li><strong>Time.</strong> Each extra month in the example costs $1,920 in interest, taxes and insurance.</li>
+    <li><strong>Income tax.</strong> None of these formulas subtracts it. See <a href="/house-flipping-taxes">how flip profits are taxed</a>, and ask a tax professional about your own situation.</li>
+  </ul>
+
+  <h2>These formulas in FlipIQ</h2>
+  <p>FlipIQ's analyzer runs the profit, margin, ROI and annualized ROI formulas on the figures you enter, grades the deal A to F on margin, and shows the 70% rule maximum offer for reference. The free plan covers 5 analyses a month. Every formula and default is written out on <a href="/how-flipiq-calculates">how FlipIQ calculates</a>, so you can check any number by hand. The ARV and rehab budget are figures you enter, and the result is only as good as they are. FlipIQ is not a lender or a broker and has no affiliation with the companies cited on this page.</p>
+
+
+  <h2>Frequently asked questions</h2>
+  <div class="faq-item"><div class="faq-q">What is the formula for flipping houses?</div><div class="faq-a">There is no single formula; flippers use a short set. The 70% rule (ARV × 70% − rehab) sets a quick ceiling on price. Net profit is ARV minus the purchase price, rehab, buying costs, financing, holding costs and selling costs. Return on cash is net profit divided by the cash invested. In the example on this page those give a $158,000 rule-of-thumb offer, a $25,800 net profit and a 29.2% return on cash.</div></div><div class="faq-item"><div class="faq-q">What is the 70% rule in house flipping?</div><div class="faq-a">A rule of thumb that says to pay no more than 70% of the after-repair value minus the cost of repairs. With an ARV of $290,000 and a $45,000 rehab, the maximum offer is $158,000. Kiavi describes the remaining 30% as a buffer for financing, holding costs, selling fees and profit.</div></div><div class="faq-item"><div class="faq-q">How do you calculate the maximum offer on a flip?</div><div class="faq-a">Start from the ARV, subtract selling costs, rehab, holding costs and the profit you want, then divide by a factor that covers the costs that grow with the price (buying costs, loan interest and points). In the example on this page, a target profit of 15% of ARV gives a maximum offer of $163,687, against $158,000 from the 70% rule.</div></div><div class="faq-item"><div class="faq-q">How do you calculate ROI on a house flip?</div><div class="faq-a">Divide net profit by the cash you invested: down payment, rehab, buying costs and loan points. In the example, $25,800 ÷ $88,380 = 29.2%. To compare deals of different lengths, annualize it: ROI ÷ months held × 12. Some investors also count interest and holding costs as cash invested, which lowers the figure (25.8% on the same deal).</div></div><div class="faq-item"><div class="faq-q">Is the 70% rule accurate?</div><div class="faq-a">It is a screen, not an answer. Rocket Mortgage notes that it relies on estimates and ignores costs such as the cost of getting a loan. Kiavi calls it a first filter, not a final offer. New Silver says experienced flippers may go as high as 75% to 80% of ARV minus repairs. Run the full profit calculation with your own costs before you make an offer.</div></div><div class="faq-item"><div class="faq-q">What is a good profit margin on a flip?</div><div class="faq-a">There is no official standard. For reference, ATTOM reported a typical gross return of 15.8% on the purchase price for the third quarter of 2026, before rehab and all other costs. FlipIQ grades a net profit of 20% or more of ARV as A, 15% as B, 10% as C, 5% as D (thin) and anything lower as F. The grade is a screen; it does not know your market or your experience.</div></div>
+
+  <h2>Related guides and calculators</h2>
+  <div class="related"><a href="/how-much-do-house-flippers-make">How much flippers make<span>What the national numbers say, and what is left after costs</span></a><a href="/cost-to-flip-a-house">Cost to flip a house<span>Every cost category, with a worked budget</span></a><a href="/hard-money-loan-payments">Hard money loan payments<span>How to work out the monthly payment and total cost</span></a><a href="/house-flipping-taxes">House flipping taxes<span>How flip profits are taxed, with an estimate</span></a><a href="/how-to-calculate-arv">How to calculate ARV<span>Pick comps and work out after-repair value</span></a><a href="/fix-and-flip-loans">How fix and flip loans work<span>Loan-to-cost, rehab draws, rates and points</span></a><a href="/brrrr-method">The BRRRR method<span>Buy, rehab, rent, refinance: the steps and the math</span></a><a href="/house-flipping-profit-calculator">Profit calculator<span>Net profit and ROI on one deal</span></a><a href="/70-rule-calculator">70% rule calculator<span>Quick max offer from ARV and rehab</span></a></div>
+
+  <h2>Sources</h2>
+  <ul class="sources"><li><a href="https://www.kiavi.com/blog/what-is-70-rule-in-house-flipping" target="_blank" rel="noopener nofollow">Kiavi, The 70% Rule in House Flipping: How to Use It (and When to Break It) (blog post, updated July 2026)</a></li><li><a href="https://newsilver.com/the-lender/what-is-the-70-rule-in-house-flipping/" target="_blank" rel="noopener nofollow">New Silver, What Is The 70% Rule In House Flipping (November 13, 2025)</a></li><li><a href="https://www.rocketmortgage.com/learn/what-is-70-rule-in-house-flipping" target="_blank" rel="noopener nofollow">Rocket Mortgage, What is the 70% rule in house flipping? (updated February 9, 2026)</a></li><li><a href="https://www.attomdata.com/news/market-trends/flipping/q3-2026-home-flipping-report/" target="_blank" rel="noopener nofollow">ATTOM, Q3 2026 U.S. Home Flipping Report (published December 10, 2026)</a></li></ul>
+  <p class="note">The worked example on this page is an illustration, not data. This page is general information for real estate investors, not financial, tax or legal advice. Costs, rates and prices vary by market and change over time.</p>
+</main>
+
+<!-- fq:footer -->
+<div class="fq-footer" role="contentinfo">
+  <div class="fq-wrap">
+    <div class="fq-cols">
+      <div>
+        <p class="fq-brand">FlipIQ</p>
+        <p>Fix-and-flip deal analysis with lender-ready reports. Based in New Jersey.</p>
+        <p><a href="mailto:support@reflipiq.com">support@reflipiq.com</a></p>
+      </div>
+      <div>
+        <p class="fq-h">Product</p>
+        <ul>
+          <li><a href="/analyze">Deal analyzer</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/how-flipiq-calculates">How FlipIQ calculates</a></li>
+          <li><a href="/for-lenders">For lenders</a></li>
+          <li><a href="/embed">Embed the calculator</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/referral">Refer a friend</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fq-h">Free calculators</p>
+        <ul>
+          <li><a href="/fix-and-flip-calculator">Fix &amp; flip calculator</a></li>
+          <li><a href="/house-flipping-calculator">House flipping calculator</a></li>
+          <li><a href="/house-flipping-profit-calculator">Profit calculator</a></li>
+          <li><a href="/70-rule-calculator">70% rule calculator</a></li>
+          <li><a href="/arv-calculator">ARV calculator</a></li>
+          <li><a href="/hard-money-loan-calculator">Hard money loan calculator</a></li>
+          <li><a href="/house-flipping-cost-estimator">Rehab cost estimator</a></li>
+          <li><a href="/real-estate-roi-calculator">ROI calculator</a></li>
+          <li><a href="/brrrr-calculator">BRRRR calculator</a></li>
+          <li><a href="/rental-cash-flow-calculator">Rental cash flow calculator</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fq-h">Guides</p>
+        <ul>
+          <li><a href="/how-much-do-house-flippers-make">How much flippers make</a></li>
+          <li><a href="/cost-to-flip-a-house">Cost to flip a house</a></li>
+          <li><a href="/hard-money-loan-payments">Hard money loan payments</a></li>
+          <li><a href="/house-flipping-taxes">House flipping taxes</a></li>
+          <li><a href="/how-to-calculate-arv">How to calculate ARV</a></li>
+          <li><a href="/fix-and-flip-loans">Fix and flip loans</a></li>
+          <li><a href="/brrrr-method">The BRRRR method</a></li>
+          <li><a href="/house-flipping-formula">House flipping formulas</a></li>
+        </ul>
+        <p class="fq-h" style="margin-top:20px;">Legal</p>
+        <ul>
+          <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms of Service</a></li>
+          <li><a href="https://billing.stripe.com/p/login/eVq5kCa42crE2sM92R4AU00" target="_blank" rel="noopener">Manage subscription</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fq-legal">
+      <span>&copy; 2026 FlipIQ. All rights reserved.</span>
+      <span>FlipIQ's results are estimates from the numbers you enter. They are not financial, tax, legal or lending advice.</span>
+    </div>
+  </div>
+</div>
+<!-- /fq:footer -->
+
+<script>
+function $(id) { return document.getElementById(id); }
+function num(id) { var v = parseFloat($(id).value); return isNaN(v) ? 0 : v; }
+function usd(n) { return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US'); }
+
+function upd() {
+  var arv = num('x-arv'), rehab = num('x-rehab'), price = num('x-price'), m = num('x-months'), ltv = num('x-ltv') / 100;
+  var s = num('x-sell') / 100, hold = num('x-carry') * m;
+  var k = 1 + num('x-buy') / 100 + ltv * (num('x-rate') / 100 * m / 12 + num('x-pts') / 100);
+  var offer = (arv * (1 - s) - rehab - hold - arv * num('x-target') / 100) / k;
+  var before = price * k + rehab + hold, net = arv - before - arv * s;
+  var cash = price * (1 - ltv) + rehab + price * num('x-buy') / 100 + price * ltv * num('x-pts') / 100;
+  var roi = cash > 0 ? net / cash * 100 : null;
+  $('x-mao').textContent = usd(arv * 0.7 - rehab);
+  $('x-offer').textContent = usd(offer);
+  $('x-net').textContent = usd(net);
+  $('x-net').className = 'v ' + (Math.round(net) >= 0 ? 'good' : 'bad');
+  $('x-margin').textContent = arv > 0 ? (net / arv * 100).toFixed(1) + '%' : '—';
+  $('x-roi').textContent = roi === null ? '—' : roi.toFixed(1) + '%';
+  $('x-aroi').textContent = roi === null || m <= 0 ? '—' : (roi / m * 12).toFixed(1) + '%';
+  $('x-be').textContent = s < 1 ? usd(before / (1 - s)) : '—';
+}
+['x-arv','x-rehab','x-price','x-target','x-months','x-ltv','x-rate','x-pts','x-buy','x-sell','x-carry'].forEach(function(id){ $(id).addEventListener('input', upd); });
+upd();
+
+</script>
+</body>
+</html>
