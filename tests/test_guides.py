@@ -3,7 +3,7 @@ import sys, os, re, json, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
-GUIDES = ['how-much-do-house-flippers-make', 'cost-to-flip-a-house', 'hard-money-loan-payments', 'house-flipping-taxes', 'how-to-calculate-arv', 'fix-and-flip-loans', 'brrrr-method', 'house-flipping-holding-costs']
+GUIDES = ['how-much-do-house-flippers-make', 'cost-to-flip-a-house', 'hard-money-loan-payments', 'house-flipping-taxes', 'how-to-calculate-arv', 'fix-and-flip-loans', 'brrrr-method', 'house-flipping-holding-costs', 'house-flipping-formula']
 results = []
 def check(name, cond, extra=''):
     results.append(bool(cond)); print(('PASS ' if cond else 'FAIL ') + name, extra)
@@ -192,6 +192,47 @@ with sync_playwright() as pw:
     check('profit calculator links to the holding costs guide', pg.locator('a[href="/house-flipping-holding-costs"]').count() >= 2)
     pg.goto(base + '/')
     check('home page has a tile for the holding costs guide', pg.locator('#guides .tiles a[href="/house-flipping-holding-costs"]').count() == 1)
+
+    # Formulas guide: calculator matches the worked example, and the analyzer agrees with both versions of the deal
+    pg.goto(base + '/house-flipping-formula')
+    main = pg.inner_text('main'); c = pg.content()
+    tiles = lambda: {k: pg.inner_text('#x-' + k) for k in ('mao', 'offer', 'net', 'margin', 'roi', 'aroi', 'be')}
+    t = tiles()
+    check('formula guide calc: example deal', t == {'mao': '$158,000', 'offer': '$163,687', 'net': '$25,800', 'margin': '8.9%', 'roi': '29.2%', 'aroi': '58.4%', 'be': '$262,258'}, t)
+    check('formula guide text matches calc', all(x in main for x in ('$290,000 × 70% − $45,000 = $158,000', '÷ 1.085 = $163,687', '$25,800 ÷ $290,000 = 8.9%', '$25,800 ÷ $88,380', '58.4%', '= $262,258', '$22,000 above')), t)
+    check('formula guide tables match calc', '<td>Net profit</td><td>$290,000 − $264,200</td><td class="num">$25,800</td>' in c and '<td>15% of ARV ($43,500)</td><td class="num">$163,687</td><td class="num">72.0%</td><td class="num">B</td>' in c)
+    pg.fill('#x-price', '158000')
+    t = tiles()
+    check('formula guide calc: bought at the 70% rule price', t['net'] == '$49,670' and t['margin'] == '17.1%' and '<td>Net profit</td><td class="num">$49,670</td><td class="num">17.1%</td>' in c and 'grades that B (good)' in main, t)
+    pg.fill('#x-price', '163687')
+    check('formula guide calc: the target-profit offer hits the target', pg.inner_text('#x-margin') == '15.0%', pg.inner_text('#x-margin'))
+    pg.fill('#x-price', '150323'); pg.fill('#x-target', '20')
+    check('formula guide calc: 20% target row', pg.inner_text('#x-offer') == '$150,323' and pg.inner_text('#x-margin') == '20.0%' and '<td class="num">$150,323</td>' in c)
+    pg.fill('#x-price', '230000')
+    check('formula guide calc: a loss is marked', pg.inner_text('#x-net').startswith('-$') and 'bad' in pg.get_attribute('#x-net', 'class'))
+    pg.fill('#x-price', '180000'); pg.fill('#x-ltv', '0'); pg.fill('#x-target', '10')
+    check('formula guide calc: all cash', pg.inner_text('#x-net') == '$36,600' and pg.inner_text('#x-roi') == '15.9%' and pg.inner_text('#x-offer') == '$187,415', tiles())
+    check('formula guide quotes the ATTOM figures consistently', '$282,500' in main and '$327,089' in main and '$44,589' in main and '15.8%' in main)
+    check('formula guide carries the advice caveats', 'tax professional' in main and 'not financial, tax or legal advice' in main and 'not a lender' in main)
+    check('formula guide links to related pages', all(pg.locator('main a[href="%s"]' % h).count() >= 1 for h in ('/70-rule-calculator', '/house-flipping-profit-calculator', '/real-estate-roi-calculator', '/how-to-calculate-arv', '/house-flipping-cost-estimator', '/how-flipiq-calculates', '/house-flipping-taxes', '/fix-and-flip-loans')))
+    check('formula guide lists four sources', pg.locator('.sources li').count() == 4)
+    check('formula guide names no person and promises no response time', not any(w in main for w in ('Jeff', 'George', 'within one', 'hours')))
+    mao_href = pg.get_attribute('main a[href*="guide-formula-mao"]', 'href')
+    href = pg.get_attribute('a.cta', 'href')
+    # a separate browser profile, so these two analyses do not use up the free monthly allowance the later checks rely on
+    ctx2 = b.new_context(); ctx2.route(re.compile(r'https?://(?!127\.0\.0\.1)'), lambda r: r.abort())
+    pg0, pg = pg, ctx2.new_page()
+    pg.goto(base + href); pg.wait_for_timeout(900)
+    check('formula guide link loads the example into the analyzer', pg.input_value('#f-purchase') == '180000' and pg.input_value('#f-loan') == '144000' and pg.input_value('#r-other') == '45000')
+    check('analyzer agrees with the formula guide ($25,800, 8.9%, 29.2%, 58.4%, D)', pg.inner_text('#m-profit') == '$25,800' and pg.inner_text('#m-margin') == '8.9%' and pg.inner_text('#m-roi') == '29.2%' and pg.inner_text('#m-aroi') == '58.4%' and pg.inner_text('#score-badge') == 'D' and 'grades D (thin)' in main,
+          [pg.inner_text('#m-' + k) for k in ('profit', 'margin', 'roi', 'aroi')])
+    pg.goto(base + mao_href); pg.wait_for_timeout(900)
+    check('analyzer agrees with the 70% rule version ($49,670, B)', pg.input_value('#f-purchase') == '158000' and pg.inner_text('#m-profit') == '$49,670' and pg.inner_text('#m-margin') == '17.1%' and pg.inner_text('#score-badge') == 'B', pg.inner_text('#m-profit'))
+    ctx2.close(); pg = pg0
+    pg.goto(base + '/70-rule-calculator')
+    check('70% rule calculator links to the formula guide', pg.locator('a[href="/house-flipping-formula"]').count() >= 2)
+    pg.goto(base + '/')
+    check('home page has a tile for the formula guide', pg.locator('#guides .tiles a[href="/house-flipping-formula"]').count() == 1)
 
     # The "open this deal" link loads the example into the analyzer
     pg.goto(base + '/cost-to-flip-a-house')
