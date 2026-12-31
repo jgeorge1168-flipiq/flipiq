@@ -3,7 +3,7 @@ import sys, os, re, json, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
-GUIDES = ['how-much-do-house-flippers-make', 'cost-to-flip-a-house', 'hard-money-loan-payments', 'house-flipping-taxes', 'how-to-calculate-arv', 'fix-and-flip-loans', 'brrrr-method', 'house-flipping-holding-costs', 'house-flipping-formula']
+GUIDES = ['how-much-do-house-flippers-make', 'cost-to-flip-a-house', 'hard-money-loan-payments', 'house-flipping-taxes', 'how-to-calculate-arv', 'fix-and-flip-loans', 'brrrr-method', 'house-flipping-holding-costs', 'house-flipping-formula', 'flipiq-vs-dealcheck']
 results = []
 def check(name, cond, extra=''):
     results.append(bool(cond)); print(('PASS ' if cond else 'FAIL ') + name, extra)
@@ -233,6 +233,46 @@ with sync_playwright() as pw:
     check('70% rule calculator links to the formula guide', pg.locator('a[href="/house-flipping-formula"]').count() >= 2)
     pg.goto(base + '/')
     check('home page has a tile for the formula guide', pg.locator('#guides .tiles a[href="/house-flipping-formula"]').count() == 1)
+
+    # FlipIQ vs DealCheck: prices match the pricing page, the plan calculator matches the text, and the analyzer agrees with the example
+    pg.goto(base + '/flipiq-vs-dealcheck')
+    main = pg.inner_text('main'); c = pg.content()
+    tiles = lambda: {k: pg.inner_text('#v-' + k) for k in ('plan', 'monthly', 'yearly', 'best', 'per')}
+    t = tiles()
+    check('comparison calc: 10 deals a month for 12 months', t == {'plan': 'Pro yearly', 'monthly': '$348', 'yearly': '$228', 'best': '$228', 'per': '$1.90'}, t)
+    check('comparison text matches calc', all(x in main for x in ('Pro billed monthly comes to $348 and billed yearly to $228', '$1.90 per analysis', 'for 8 months or more')) and 'saves $120' in pg.inner_text('#v-note'))
+    pg.fill('#v-months', '7')
+    t = tiles()
+    check('comparison calc: monthly billing is cheaper for 7 months', t['plan'] == 'Pro monthly' and t['best'] == '$203' and '$25 less' in pg.inner_text('#v-note'), t)
+    pg.fill('#v-months', '8')
+    check('comparison calc: yearly billing is cheaper from 8 months', pg.inner_text('#v-plan') == 'Pro yearly' and pg.inner_text('#v-best') == '$228')
+    pg.fill('#v-months', '12'); pg.fill('#v-deals', '5')
+    t = tiles()
+    check('comparison calc: 5 deals a month fits the free plan', t['plan'] == 'Free' and t['best'] == '$0' and t['per'] == '$0.00' and 'need Pro' in pg.inner_text('#v-note'), t)
+    pricing = open(os.path.join(ROOT, 'pricing.html')).read()
+    check('comparison states FlipIQ prices as the pricing page does', all(x in main for x in ('$29 a month', '$228 a year', '5 analyses a month', '7-day free trial', 'card is required')) and '$228/year' in pricing and '$29/month' in pricing and '5 deal analyses per month' in pricing and 'Save $120' in pricing)
+    check('comparison states the DealCheck figures as read, with the date', all(x in main for x in ('$10/mo', '$20/mo', 'up to 15 saved properties', 'December 31, 2026', 'did not say which billing period')))
+    check('comparison says where DealCheck is stronger', 'Where DealCheck is stronger' in main and all(x in main for x in ('Property data.', 'Mobile apps.', 'Price.', 'It does not calculate IRR')))
+    check('comparison example matches the analyzer figures', all(x in c for x in ('<td>Net profit</td><td class="num">$25,800</td>', '<td class="num">8.9%</td>', '<td class="num">D · Thin</td>', '<td class="num">$88,380</td>', '<td class="num">29.2%</td>', '<td class="num">58.4%</td>', '<td class="num">$158,000</td>', '<td class="num">$262,258</td>')) and 'grades this deal D (thin)' in main)
+    check('comparison carries the advice caveats and independence note', 'tax professional' in main and 'not financial, tax or legal advice' in main and 'not a lender' in main and 'no affiliation with DealCheck' in main and 'based in New Jersey' in main)
+    check('comparison links to related pages', all(pg.locator('main a[href="%s"]' % h).count() >= 1 for h in ('/pricing', '/how-flipiq-calculates', '/for-lenders', '/house-flipping-formula', '/how-to-calculate-arv', '/house-flipping-cost-estimator', '/fix-and-flip-calculator')))
+    srcs = [a.get_attribute('href') for a in pg.locator('.sources li a').all()]
+    check('comparison lists six sources, the competitor facts only from its own site', len(srcs) == 6 and sum('dealcheck.io' in u for u in srcs) == 4 and all('dealcheck.io' in u or 'reflipiq.com' in u for u in srcs), srcs)
+    check('comparison cites nothing but the two companies in the text', all(re.search(r'^https://((help\.)?dealcheck\.io|fonts\.googleapis\.com|www\.googletagmanager\.com|reflipiq\.com|billing\.stripe\.com)(/|$)', u) for u in re.findall(r'(?:href|src)="(https?://[^"]+)"', c)))
+    check('comparison uses no competitor logo or screenshot and no checkout button', pg.locator('main img').count() == 0 and 'buy.stripe.com' not in c)
+    check('comparison names no person, quotes no reviews and states only the one response time', not any(w in main for w in ('Jeff', 'George', 'hours', 'Trusted by', 'stars')) and main.count('within one business day') == 1 and 'review' not in main.lower())
+    href = pg.get_attribute('a.cta', 'href')
+    ctx3 = b.new_context(); ctx3.route(re.compile(r'https?://(?!127\.0\.0\.1)'), lambda r: r.abort())
+    pg0, pg = pg, ctx3.new_page()
+    pg.goto(base + href); pg.wait_for_timeout(900)
+    check('comparison link loads the example into the analyzer', 'from=guide-dealcheck' in href and pg.input_value('#f-purchase') == '180000' and pg.input_value('#f-loan') == '144000' and pg.input_value('#r-other') == '45000')
+    check('analyzer agrees with the comparison page ($25,800, 8.9%, 29.2%, 58.4%, D)', pg.inner_text('#m-profit') == '$25,800' and pg.inner_text('#m-margin') == '8.9%' and pg.inner_text('#m-roi') == '29.2%' and pg.inner_text('#m-aroi') == '58.4%' and pg.inner_text('#score-badge') == 'D',
+          [pg.inner_text('#m-' + k) for k in ('profit', 'margin', 'roi', 'aroi')])
+    ctx3.close(); pg = pg0
+    pg.goto(base + '/fix-and-flip-calculator')
+    check('fix and flip calculator links to the comparison', pg.locator('a[href="/flipiq-vs-dealcheck"]').count() >= 2)
+    pg.goto(base + '/')
+    check('home page has a tile for the comparison', pg.locator('#guides .tiles a[href="/flipiq-vs-dealcheck"]').count() == 1)
 
     # The "open this deal" link loads the example into the analyzer
     pg.goto(base + '/cost-to-flip-a-house')

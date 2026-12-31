@@ -22,7 +22,8 @@ GUIDES = [('how-much-do-house-flippers-make', 'How much flippers make'), ('cost-
           ('hard-money-loan-payments', 'Hard money loan payments'), ('house-flipping-taxes', 'House flipping taxes'),
           ('how-to-calculate-arv', 'How to calculate ARV'), ('fix-and-flip-loans', 'Fix and flip loans'),
           ('brrrr-method', 'The BRRRR method'), ('house-flipping-holding-costs', 'Holding costs on a flip'),
-          ('house-flipping-formula', 'House flipping formulas')]
+          ('house-flipping-formula', 'House flipping formulas'),
+          ('flipiq-vs-dealcheck', 'FlipIQ vs DealCheck')]
 
 HEADER = '''<!-- fq:header -->
 <header class="fq-header">

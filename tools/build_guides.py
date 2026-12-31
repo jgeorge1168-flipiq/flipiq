@@ -149,6 +149,7 @@ GUIDES = [
     ('brrrr-method', 'The BRRRR method', 'Buy, rehab, rent, refinance: the steps and the math'),
     ('house-flipping-holding-costs', 'Holding costs on a flip', 'What they are and how to estimate them per month'),
     ('house-flipping-formula', 'House flipping formulas', '70% rule, max offer, profit and ROI, worked through'),
+    ('flipiq-vs-dealcheck', 'FlipIQ vs DealCheck', 'An honest comparison: features, data, apps and price'),
 ]
 CALCS = [
     ('house-flipping-profit-calculator', 'Profit calculator', 'Net profit and ROI on one deal'),
@@ -1782,6 +1783,200 @@ function upd() {
 upd();
 """
 
+# ═════════════ 10. FlipIQ vs DealCheck ═════════════
+# Every statement about DealCheck comes from DealCheck's own pages, read on DC_CHECKED. Re-read them before changing a word.
+DC_CHECKED = 'December 31, 2026'
+SRC['dcpricing'] = ('DealCheck, Plans & Pricing (read %s)' % DC_CHECKED, 'https://dealcheck.io/pricing/')
+SRC['dcfeatures'] = ('DealCheck, Features (read %s)' % DC_CHECKED, 'https://dealcheck.io/features/')
+SRC['dcvsbp'] = ('DealCheck, Why Go With DealCheck vs BiggerPockets? (read %s)' % DC_CHECKED,
+                 'https://dealcheck.io/dealcheck-vs-biggerpockets/')
+SRC['dchelp'] = ('DealCheck Help Center, DealCheck Plus & Pro (article dated December 6, 2023; read %s)' % DC_CHECKED,
+                 'https://help.dealcheck.io/en/articles/2023912-dealcheck-plus-pro')
+SRC['fqpricing'] = ('FlipIQ, Pricing & Features', 'https://reflipiq.com/pricing')
+SRC['fqmethod'] = ('FlipIQ, How FlipIQ calculates', 'https://reflipiq.com/how-flipiq-calculates')
+# DealCheck's figures exactly as its pricing page lists them
+DC = dict(plus=10, pro=20, trial=14,
+          starter=dict(props=15, photos=5, comps=5, templates=5),
+          plusl=dict(props=50, photos=15, comps=10, templates=10))
+# FlipIQ's own prices (pricing.html)
+FQ = dict(month=29, year=228, free=5, trial=7, saved=5)
+FQ['year_pm'] = FQ['year'] / 12
+FQ['year_saving'] = FQ['month'] * 12 - FQ['year']
+FQ['breakeven_m'] = next(m for m in range(1, 13) if FQ['month'] * m > FQ['year'])   # months at which yearly billing is cheaper
+assert FQ['year_pm'] == 19 and FQ['year_saving'] == 120 and FQ['breakeven_m'] == 8
+VS = dict(months=12, deals=10)                                              # the calculator's starting values
+VS['monthly_total'] = FQ['month'] * VS['months']
+VS['best'] = min(VS['monthly_total'], FQ['year'])
+VS['per'] = VS['best'] / (VS['deals'] * VS['months'])
+def usd2(n): return '${:,.2f}'.format(n)
+assert grade(FF['margin']) == 'D'
+ANALYZE_VS = ANALYZE_EX.format(from_='guide-dealcheck')
+body10 = """
+  <div class="answer"><p><strong>Short answer:</strong> DealCheck is the broader tool. Its own site says it analyzes rentals, BRRRRs, flips, multi-family and commercial properties, imports property details and comps for most U.S. properties, and runs on the web, iOS and Android. FlipIQ is narrower: a fix-and-flip analyzer that works only from the numbers you type in, grades each deal A to F, publishes every formula and produces a report written for a lender. If you want property data and comps pulled in for you, or you mostly buy rentals, DealCheck covers more. If you flip houses and want a quick, checkable verdict and a lender-ready report, FlipIQ is built for that. Both have a free plan, so you can run the same deal through each.</p></div>
+  <p class="note">This page is published by FlipIQ, so read it with that in mind. Everything said about DealCheck comes from DealCheck's own website as we read it on %(checked)s, and is linked under Sources. Plans and prices change; check both sites before you pay for either.</p>
+
+  <h2>Side by side</h2>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th></th><th>FlipIQ</th><th>DealCheck</th></tr></thead>
+    <tbody>
+      <tr><td>Built for</td><td>Fix-and-flip deals, with a rental hold and BRRRR comparison on the same deal</td><td>"rentals, BRRRR's, flips, multi-family, commercial buildings and Airbnb's" (%(dcfeatures)s)</td></tr>
+      <tr><td>Where the numbers come from</td><td>You enter them. No property records, valuations or comps are looked up</td><td>Searches "public records &amp; online listings" and imports details, list price, estimated value and rent, property taxes, HOA fees and photos; "available for most US properties"</td></tr>
+      <tr><td>Comparable sales</td><td>An ARV calculator that averages comps you type in (Pro)</td><td>Recent sales comps, comparable rental listings and market statistics, "for most US properties"</td></tr>
+      <tr><td>Verdict on a deal</td><td>A to F deal score from profit as a share of ARV</td><td>Purchase criteria you set, and an offer calculator for "the highest price you can offer"</td></tr>
+      <tr><td>Reports</td><td>One-page lender report and two-page deal memo as PDFs (Pro); a read-only deal page link (free)</td><td>"professional online or PDF reports", with custom branding and logo</td></tr>
+      <tr><td>Where it runs</td><td>In a web browser</td><td>Web browser, iOS app and Android app, synced to the cloud</td></tr>
+      <tr><td>Free plan</td><td>%(fq_free)s analyses a month, up to %(fq_saved)s saved deals</td><td>Starter: up to %(dc_props)s saved properties, %(dc_photos)s photos, %(dc_comps)s sales and rental comps</td></tr>
+      <tr><td>Paid plans</td><td>Pro: %(fq_month)s a month, or %(fq_year)s a year</td><td>Plus listed at %(dc_plus)s/mo, Pro at %(dc_pro)s/mo</td></tr>
+      <tr><td>Free trial of paid plans</td><td>%(fq_trial)s days, card required</td><td>%(dc_trial)s days</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Where DealCheck is stronger</h2>
+  <ul>
+    <li><strong>Property data.</strong> DealCheck's features page says you can "import property details, list price, estimated value &amp; rent, property taxes, HOA fees and photos", with data "available for most US properties". FlipIQ looks nothing up; you type every figure.</li>
+    <li><strong>Comps.</strong> DealCheck shows "recent sales comps, comparable rental listings and market statistics". FlipIQ's ARV calculator only averages the comps you find and enter yourself.</li>
+    <li><strong>More kinds of deal.</strong> DealCheck lists rental property, BRRRR, fix and flip, commercial and wholesaling analysis among its uses. FlipIQ starts from a flip. It shows the same house as a rental hold or a BRRRR, and it does not analyze multi-family, commercial or short-term rental deals.</li>
+    <li><strong>More return metrics.</strong> DealCheck says it shows "dozens of analysis metrics, including cap rates, COC, ROE, ROI, IRR, rent to value, GRM and break-even ratios" (%(dcvsbp)s). FlipIQ shows fewer: profit, margin, return on cash, annualized ROI, the 70%% rule offer and break-even ARV for the flip, and cash flow, cap rate, DSCR and cash-on-cash for the rental views. It does not calculate IRR.</li>
+    <li><strong>Mobile apps.</strong> DealCheck has iOS and Android apps and syncs between devices. FlipIQ runs in a browser, on a phone or a computer, and has no app in either store.</li>
+    <li><strong>Price.</strong> DealCheck's listed paid prices (%(dc_plus)s/mo and %(dc_pro)s/mo) are lower than FlipIQ Pro's %(fq_month)s a month, and its paid trial is %(dc_trial)s days to FlipIQ's %(fq_trial)s.</li>
+    <li><strong>Owner lookup and a lender directory.</strong> DealCheck's pricing page lists a property owner lookup and a "Nationwide Lender Directory". FlipIQ has neither.</li>
+    <li><strong>Support.</strong> DealCheck's pricing page says it offers "live chat customer support 7 days a week". FlipIQ's support is by email, with a reply within one business day.</li>
+  </ul>
+
+  <h2>Where FlipIQ is different</h2>
+  <ul>
+    <li><strong>One grade per deal.</strong> Every analysis gets a letter from A to F based only on net profit as a share of ARV: A at 20%% or more, B from 15%%, C from 10%%, D ("thin") from 5%%, F below 5%% or at a loss. We did not find a letter grade described on the DealCheck pages we read; it screens deals against purchase criteria you set instead.</li>
+    <li><strong>Every formula is published.</strong> <a href="/how-flipiq-calculates">How FlipIQ calculates</a> lists each formula and default, with a worked example you can check by hand.</li>
+    <li><strong>Reports written for a lender.</strong> Pro produces a one-page lender report and a two-page deal memo, and there is a <a href="/for-lenders">page for lenders</a> that explains how to read them and what FlipIQ does not verify. DealCheck also produces PDF reports you can share with lenders; compare the samples each site publishes.</li>
+    <li><strong>A deal link anyone can open.</strong> Each deal has a read-only summary page that opens without an account, on the free plan too.</li>
+    <li><strong>No account needed to start.</strong> You can run an analysis without signing up; your figures stay in your browser unless you create an account.</li>
+  </ul>
+  <p>What FlipIQ does not do matters as much. It does not check your inputs, value the property or find comps. A report built on an optimistic ARV is an optimistic report, in any tool.</p>
+
+  <h2>What each one costs</h2>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>Plan</th><th>Listed price</th><th>Main limits</th></tr></thead>
+    <tbody>
+      <tr><td>FlipIQ Free</td><td>$0</td><td>%(fq_free)s analyses a month, %(fq_saved)s saved deals, no PDF reports</td></tr>
+      <tr><td>FlipIQ Pro</td><td>%(fq_month)s a month, or %(fq_year)s a year (%(fq_year_pm)s a month)</td><td>Unlimited analyses and saved deals</td></tr>
+      <tr><td>DealCheck Starter</td><td>$0</td><td>Up to %(dc_props)s saved properties, %(dc_photos)s photos, %(dc_comps)s sales and rental comps, %(dc_templates)s templates</td></tr>
+      <tr><td>DealCheck Plus</td><td>%(dc_plus)s/mo</td><td>Up to %(dcp_props)s saved properties, %(dcp_photos)s photos, %(dcp_comps)s sales and rental comps, %(dcp_templates)s templates</td></tr>
+      <tr><td>DealCheck Pro</td><td>%(dc_pro)s/mo</td><td>Unlimited saved properties, photos, comps and templates</td></tr>
+    </tbody>
+  </table></div>
+  <p>Three things to know before you compare the prices:</p>
+  <ul>
+    <li>%(dcpricing)s has a "Pay Monthly" and "Pay Yearly" switch, with "3 months free!" on yearly. The page as we read it showed one set of prices and did not say which billing period they belong to, so confirm the amount at checkout.</li>
+    <li>The two free plans are limited in different ways. DealCheck's allows "up to 15 properties at any given time"; FlipIQ's counts analyses per month. They are not directly comparable.</li>
+    <li>DealCheck's pricing page and its %(dchelp)s do not list the same features for each plan (the help article puts owner lookup and custom report branding under Pro only). Check its pricing page for what your plan includes.</li>
+  </ul>
+  <p>Both FlipIQ Pro plans start with a %(fq_trial)s-day free trial; a card is required and you are charged when the trial ends unless you cancel first. DealCheck's pricing page says "Every paid plan starts with a free 14 day trial" and that you can cancel during it without being charged. Full FlipIQ details are on the <a href="/pricing">pricing page</a>.</p>
+
+  <div class="calc-card">
+    <h3>Which FlipIQ plan would you need?</h3>
+    <p class="note">This works out FlipIQ's cost only, from its own prices. It does not estimate what DealCheck would cost you; use the prices on its site for that.</p>
+    <div class="calc-grid">
+      <div class="form-group"><label for="v-deals">Deals you analyze a month</label><input id="v-deals" type="number" inputmode="decimal" min="0" value="%(v_deals)s" /></div>
+      <div class="form-group"><label for="v-months">Months you would use it this year (1 to 12)</label><input id="v-months" type="number" inputmode="decimal" min="1" max="12" value="%(v_months)s" /></div>
+    </div>
+    <div class="calc-out">
+      <div class="tile"><div class="k">Plan that fits</div><div class="v" id="v-plan"></div></div>
+      <div class="tile"><div class="k">Pro, billed monthly</div><div class="v" id="v-monthly"></div></div>
+      <div class="tile"><div class="k">Pro, billed yearly</div><div class="v" id="v-yearly"></div></div>
+      <div class="tile"><div class="k">Lowest cost for the year</div><div class="v" id="v-best"></div></div>
+      <div class="tile"><div class="k">Cost per analysis</div><div class="v" id="v-per"></div></div>
+    </div>
+    <p class="note" style="margin-top:12px" id="v-note"></p>
+  </div>
+  <p>At %(v_deals)s deals a month for %(v_months)s months, Pro billed monthly comes to %(v_monthly)s and billed yearly to %(fq_year)s, which is %(v_per)s per analysis. Yearly billing is the cheaper of the two once you would subscribe for %(be)s months or more. At %(fq_free)s deals a month or fewer the free plan covers the analysis itself, though not the PDF reports.</p>
+
+  <h2>One deal as FlipIQ shows it</h2>
+  <p>To make the difference concrete, here is the illustrative deal used across our guides: buy at %(purchase)s, spend %(rehab)s on rehab, sell at an ARV of %(arv)s after %(months)s months, with a loan for %(ltvp)s of the purchase price at %(rate)s%% and %(points)s points. It is an example, not market data.</p>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>FlipIQ result</th><th class="num">Value</th></tr></thead>
+    <tbody>
+      %(exrows)s
+    </tbody>
+  </table></div>
+  <p>FlipIQ grades this deal <strong>%(grade)s (%(gradeword)s)</strong>: it makes %(net)s, and that is only %(margin)s of the sale price. The grade is a screen, not a verdict; it does not know your market or your contractor.</p>
+  <a class="cta" href="%(analyze)s">Open this deal in the analyzer →</a>
+  <p style="margin-top:16px">A fair test is to enter the same deal in both tools on their free plans. The arithmetic of a flip is the same everywhere, so if the profit differs, look at which costs each one includes and how it counts loan interest. FlipIQ charges interest on the full loan for the whole hold, as its <a href="/how-flipiq-calculates">methodology page</a> explains, and the <a href="/house-flipping-formula">house flipping formulas</a> guide works through each step.</p>
+
+  <h2>Which one fits</h2>
+  <div class="table-wrap"><table class="example-table">
+    <thead><tr><th>If you...</th><th>Look first at</th></tr></thead>
+    <tbody>
+      <tr><td>Want property details, value estimates and comps imported for you</td><td>DealCheck</td></tr>
+      <tr><td>Buy rentals, multi-family or commercial property, or wholesale</td><td>DealCheck</td></tr>
+      <tr><td>Want to work mainly in a phone app</td><td>DealCheck</td></tr>
+      <tr><td>Want the lowest paid price</td><td>DealCheck, on its listed prices</td></tr>
+      <tr><td>Flip houses and want a letter grade and a checkable calculation on each deal</td><td>FlipIQ</td></tr>
+      <tr><td>Need a report and a deal link to send a hard money or private lender</td><td>Either; compare their sample reports</td></tr>
+      <tr><td>Analyze a handful of flips a month and do not want to pay</td><td>Either free plan</td></tr>
+    </tbody>
+  </table></div>
+  <p>Neither tool decides whether a deal is good. Both do arithmetic on an ARV and a rehab budget that someone has to get right: see <a href="/how-to-calculate-arv">how to calculate ARV</a> and the <a href="/house-flipping-cost-estimator">rehab cost estimator</a>. For a quick estimate without signing up for anything, use the <a href="/fix-and-flip-calculator">fix and flip calculator</a>. Before you commit money to a deal, check the numbers with your lender and contractor, and ask a tax professional about the tax on the profit.</p>
+  <p class="note">DealCheck is a trademark of its owner. FlipIQ is based in New Jersey, is independent, and has no affiliation with DealCheck. FlipIQ is not a lender or a broker. If something on this page about DealCheck is out of date, email <a href="mailto:support@reflipiq.com">support@reflipiq.com</a> and we will correct it.</p>
+""" % dict(
+    checked=DC_CHECKED, dcfeatures=cite('dcfeatures'), dcvsbp=cite('dcvsbp'), dcpricing=cite('dcpricing'), dchelp=cite('dchelp'),
+    fq_free=FQ['free'], fq_saved=FQ['saved'], fq_month=usd(FQ['month']), fq_year=usd(FQ['year']), fq_year_pm=usd(FQ['year_pm']),
+    fq_trial=FQ['trial'], dc_trial=DC['trial'], dc_plus=usd(DC['plus']), dc_pro=usd(DC['pro']),
+    dc_props=DC['starter']['props'], dc_photos=DC['starter']['photos'], dc_comps=DC['starter']['comps'], dc_templates=DC['starter']['templates'],
+    dcp_props=DC['plusl']['props'], dcp_photos=DC['plusl']['photos'], dcp_comps=DC['plusl']['comps'], dcp_templates=DC['plusl']['templates'],
+    v_deals=VS['deals'], v_months=VS['months'], v_monthly=usd(VS['monthly_total']), v_per=usd2(VS['per']), be=FQ['breakeven_m'],
+    purchase=usd(EX['purchase']), rehab=usd(EX['rehab']), arv=usd(EX['arv']), months=EX['months'],
+    ltvp=pct(EX['ltv'] * 100, 0), rate='%g' % EX['rate'], points='%g' % EX['points'],
+    exrows=''.join(row(a, b_, c) for a, b_, c in [
+        ('Total cost, purchase included', usd(EX['total_cost']), ''),
+        ('Net profit', usd(EX['net']), 'total'),
+        ('Profit margin (net profit ÷ ARV)', pct(FF['margin']), ''),
+        ('Deal score', '%s · %s' % (grade(FF['margin']), GRADE_WORD[grade(FF['margin'])].capitalize()), ''),
+        ('Cash needed', usd(FF['cash']), ''),
+        ('Return on cash', pct(FF['roi']), ''),
+        ('Annualized ROI', pct(FF['aroi']), ''),
+        ('Maximum offer, 70% rule', usd(FM['mao']), ''),
+        ('Break-even ARV', usd_u(FF['breakeven']), ''),
+    ]),
+    grade=grade(FF['margin']), gradeword=GRADE_WORD[grade(FF['margin'])], net=usd(EX['net']), margin=pct(FF['margin']),
+    analyze=ANALYZE_VS,
+)
+faqs10 = [
+    ('Is DealCheck free?',
+     'DealCheck has a free Starter plan. Its pricing page, read on %s, lists up to %d saved properties, %d property photos and %d sales and rental comps on that plan, and paid Plus and Pro plans listed at %s/mo and %s/mo with a free %d day trial. Check its pricing page for current terms.' % (
+         DC_CHECKED, DC['starter']['props'], DC['starter']['photos'], DC['starter']['comps'], usd(DC['plus']), usd(DC['pro']), DC['trial'])),
+    ('Is FlipIQ free?',
+     'FlipIQ has a free plan with %d deal analyses a month, including profit, return on cash, the 70%% rule maximum offer, the A to F deal score, the full cost breakdown and a shareable deal page. FlipIQ Pro is %s a month or %s a year, and both start with a %d-day free trial (card required; you are charged when the trial ends unless you cancel first).' % (
+         FQ['free'], usd(FQ['month']), usd(FQ['year']), FQ['trial'])),
+    ('Which is better for fix and flip deals, FlipIQ or DealCheck?',
+     'It depends on what you need. DealCheck covers more: it imports property data and comps for most U.S. properties, handles rentals and commercial deals as well as flips, and has mobile apps. FlipIQ does less and is aimed only at flips: you enter the numbers, and it returns the profit, a letter grade and a lender-ready report, with every formula published. Both have free plans, so try the same deal in each.'),
+    ('Does FlipIQ pull comps or property data like DealCheck?',
+     'No. FlipIQ does not look up property records, valuations or comparable sales. You enter the purchase price, rehab budget and ARV yourself, and its ARV calculator averages comps you type in. DealCheck says it imports property details, estimated value and rent, property taxes and photos from public records and listings, and shows recent sales and rental comps, for most U.S. properties.'),
+    ('How much do FlipIQ and DealCheck cost?',
+     'FlipIQ Pro is %s a month, or %s a year (%s a month). DealCheck lists Plus at %s/mo and Pro at %s/mo and offers monthly and yearly billing; its pricing page, as read on %s, did not say which billing period those listed prices are for. On listed prices DealCheck is the cheaper of the two.' % (
+         usd(FQ['month']), usd(FQ['year']), usd(FQ['year_pm']), usd(DC['plus']), usd(DC['pro']), DC_CHECKED)),
+    ('Can I use FlipIQ and DealCheck together?',
+     'Yes. They are separate products and nothing stops you using both. Some of the work does not overlap: DealCheck can bring in property data and comps, and FlipIQ gives a letter grade and a lender report on the flip. Figures do not transfer between them, so you would enter the deal in each.'),
+]
+script10 = """
+var FQ_MONTH = %(month)d, FQ_YEAR = %(year)d, FQ_FREE = %(free)d;
+function usd2(n) { return '$' + n.toFixed(2); }
+function upd() {
+  var deals = Math.max(0, num('v-deals')), m = Math.min(12, Math.max(1, Math.round(num('v-months')) || 1));
+  var monthly = FQ_MONTH * m, free = deals <= FQ_FREE, best = free ? 0 : Math.min(monthly, FQ_YEAR);
+  $('v-plan').textContent = free ? 'Free' : (FQ_YEAR < monthly ? 'Pro yearly' : 'Pro monthly');
+  $('v-monthly').textContent = usd(monthly);
+  $('v-yearly').textContent = usd(FQ_YEAR);
+  $('v-best').textContent = usd(best);
+  $('v-per').textContent = deals > 0 ? usd2(best / (deals * m)) : '—';
+  $('v-note').textContent = free
+    ? 'The free plan covers ' + FQ_FREE + ' analyses a month. PDF reports, the deal memo, the ARV comp calculator and sensitivity analysis need Pro.'
+    : (FQ_YEAR < monthly ? 'Yearly billing saves ' + usd(monthly - FQ_YEAR) + ' over ' + m + ' months of monthly billing.'
+                         : 'For ' + m + (m === 1 ? ' month' : ' months') + ', monthly billing costs ' + usd(FQ_YEAR - monthly) + ' less than a year up front.');
+}
+['v-deals','v-months'].forEach(function(id){ $(id).addEventListener('input', upd); });
+upd();
+""" % dict(month=FQ['month'], year=FQ['year'], free=FQ['free'])
+
 PAGES = [
     dict(slug='how-much-do-house-flippers-make',
          title='How Much Do House Flippers Make? Average Profit Per Flip (2026) | FlipIQ',
@@ -1850,6 +2045,14 @@ PAGES = [
          body=body9, faqs=faqs9, sources=['kiavi70', 'newsilver70', 'rocket70', 'attomq3'], script=script9,
          related_calcs=['70-rule-calculator', 'house-flipping-profit-calculator'],
          updated=('2026-12-24', 'December 24, 2026')),
+    dict(slug='flipiq-vs-dealcheck',
+         title='FlipIQ vs DealCheck: An Honest Comparison for House Flippers | FlipIQ',
+         desc='FlipIQ and DealCheck compared from each company\'s own published pages: what each analyzes, property data and comps, reports, mobile apps, free plans and prices, and who each one suits.',
+         badge='Comparison · Checked December 31, 2026', h1='FlipIQ vs DealCheck: An Honest Comparison',
+         lede='What each tool does, where DealCheck is the stronger choice, where FlipIQ is different, and what both cost, taken from each company\'s own pages.',
+         body=body10, faqs=faqs10, sources=['dcpricing', 'dcfeatures', 'dcvsbp', 'dchelp', 'fqpricing', 'fqmethod'], script=script10,
+         related_calcs=['house-flipping-profit-calculator', '70-rule-calculator'],
+         updated=('2026-12-31', 'December 31, 2026')),
 ]
 for p in PAGES:
     html = page(**p)
