@@ -91,3 +91,13 @@ Usage shows up only when a visitor clicks through: the analyzer's `calculator_ha
 Open `https://reflipiq.com/?notrack=1` once in a browser and Google Analytics is switched off for that
 browser on every page (`notrack.js`, loaded before the Google tag). `?notrack=0` turns it back on.
 `tools/apply_chrome.py` adds the Google tag and `notrack.js` to any marketing page missing them.
+
+    node tests/test_keepalive.js      # daily Supabase keep-alive endpoint and its schedule
+
+## Supabase keep-alive
+
+Supabase pauses free-plan projects after about a week with almost no database activity, which takes
+sign-in and cloud-saved deals offline (it happened in December 2026). `api/keepalive.js` runs one tiny
+read against the `deals` table, and `vercel.json` schedules Vercel to call it daily at 09:17 UTC. It
+answers 503 if the database does not respond, so a pause shows up as a failed cron run in Vercel.
+If the project is ever paused again, resume it from the Supabase dashboard (free).
