@@ -192,6 +192,33 @@
     .email-capture-bar-input:focus { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.15); }
     .email-capture-bar-btn { height: 36px; padding: 0 16px; background: white; color: var(--navy); border: none; border-radius: var(--r-md); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; white-space: nowrap; }
     .email-capture-bar-btn:hover { background: var(--gray-100); }
+    /* Review prompt shown after a report or memo download */
+    .review-card { position: fixed; right: 20px; bottom: 20px; width: 340px; max-width: calc(100vw - 24px); background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--r-xl); box-shadow: 0 16px 44px rgba(15,23,42,0.18); padding: 18px 18px 16px; z-index: 300; opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity 0.2s, transform 0.2s; }
+    .review-card.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .review-card h3 { font-size: 15px; font-weight: 600; color: var(--gray-900); margin: 0 26px 4px 0; }
+    .review-card p { font-size: 13px; color: var(--gray-600); margin: 0 0 12px; line-height: 1.45; }
+    .review-close { position: absolute; top: 10px; right: 10px; background: none; border: none; cursor: pointer; color: var(--gray-400); font-size: 20px; line-height: 1; padding: 4px 6px; border-radius: var(--r-md); }
+    .review-close:hover { color: var(--gray-900); }
+    .review-stars { display: flex; gap: 4px; margin-bottom: 4px; }
+    .review-star { background: none; border: none; cursor: pointer; padding: 4px; font-size: 28px; line-height: 1; color: var(--gray-300); border-radius: var(--r-md); }
+    .review-star.on { color: var(--amber); }
+    .review-star:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+    .review-more { display: none; margin-top: 10px; }
+    .review-more.show { display: block; }
+    .review-card textarea, .review-card input[type=text] { width: 100%; border: 1px solid var(--gray-200); border-radius: var(--r-md); padding: 8px 10px; font-size: 13px; font-family: 'Inter', sans-serif; color: var(--gray-900); outline: none; box-sizing: border-box; }
+    .review-card textarea { height: 72px; resize: vertical; }
+    .review-card textarea:focus, .review-card input[type=text]:focus { border-color: var(--blue); }
+    .review-quote { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--gray-600); margin: 10px 0; line-height: 1.4; cursor: pointer; }
+    .review-quote input { margin-top: 2px; }
+    .review-who { display: none; gap: 8px; margin-bottom: 10px; }
+    .review-who.show { display: flex; }
+    .review-send { width: 100%; height: 38px; background: var(--navy); color: white; font-size: 13.5px; font-weight: 500; font-family: 'Inter', sans-serif; border: none; border-radius: var(--r-md); cursor: pointer; }
+    .review-send:hover { background: var(--navy-dark); }
+    .review-send:disabled { opacity: 0.6; cursor: default; }
+    .review-error { display: none; font-size: 12.5px; color: #dc2626; margin-top: 8px; }
+    .review-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+    @media (max-width: 600px) { .review-card { right: 12px; left: 12px; bottom: 12px; width: auto; } }
+    @media print { .review-card { display: none !important; } }
     .email-capture-bar-close { background: none; border: none; color: rgba(255,255,255,0.5); font-size: 20px; cursor: pointer; padding: 0 4px; flex-shrink: 0; line-height: 1; }
     .email-capture-bar-close:hover { color: white; }
     .email-capture-bar-thanks { font-size: 14px; color: #6ee7b7; font-weight: 500; display: none; align-items: center; gap: 6px; }
@@ -801,6 +828,37 @@
 
 <!-- Share toast -->
 <div class="toast" id="share-toast">Deal link copied to clipboard!</div>
+
+<!-- Review prompt: appears after a report or memo download -->
+<div class="review-card" id="review-card" role="dialog" aria-labelledby="review-title" aria-hidden="true">
+  <button class="review-close" onclick="dismissReview()" aria-label="Close">&times;</button>
+  <div id="review-ask">
+    <h3 id="review-title">How was that report?</h3>
+    <p>Tap a rating. It goes to FlipIQ support and helps us improve the report.</p>
+    <div class="review-stars" id="review-stars" role="radiogroup" aria-label="Rating">
+      <button type="button" class="review-star" data-star="1" role="radio" aria-checked="false" aria-label="1 star" onclick="setReviewRating(1)">&#9733;</button>
+      <button type="button" class="review-star" data-star="2" role="radio" aria-checked="false" aria-label="2 stars" onclick="setReviewRating(2)">&#9733;</button>
+      <button type="button" class="review-star" data-star="3" role="radio" aria-checked="false" aria-label="3 stars" onclick="setReviewRating(3)">&#9733;</button>
+      <button type="button" class="review-star" data-star="4" role="radio" aria-checked="false" aria-label="4 stars" onclick="setReviewRating(4)">&#9733;</button>
+      <button type="button" class="review-star" data-star="5" role="radio" aria-checked="false" aria-label="5 stars" onclick="setReviewRating(5)">&#9733;</button>
+    </div>
+    <div class="review-more" id="review-more">
+      <textarea id="review-comment" maxlength="1000" placeholder="What worked, or what would make it more useful? (optional)" aria-label="Comment (optional)"></textarea>
+      <label class="review-quote"><input type="checkbox" id="review-allow" onchange="toggleReviewWho()" /> <span>FlipIQ may quote this on its website.</span></label>
+      <div class="review-who" id="review-who">
+        <input type="text" id="review-name" maxlength="60" placeholder="First name" aria-label="First name" />
+        <input type="text" id="review-location" maxlength="80" placeholder="City, State" aria-label="City and state" />
+      </div>
+      <input type="text" class="review-hp" id="review-website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button type="button" class="review-send" id="review-send" onclick="submitReview()">Send</button>
+      <div class="review-error" id="review-error">That did not send. You can email <a href="mailto:support@reflipiq.com">support@reflipiq.com</a> instead.</div>
+    </div>
+  </div>
+  <div id="review-thanks" style="display:none;">
+    <h3>Thank you.</h3>
+    <p style="margin-bottom:0;">Your feedback reached FlipIQ support.</p>
+  </div>
+</div>
 
 <!-- Post-analysis email capture bar -->
 <div class="email-capture-bar" id="email-capture-bar">
@@ -2128,6 +2186,111 @@ function showToast(msg) {
   setTimeout(function() { t.classList.remove('show'); }, 2800);
 }
 
+// ── Review prompt ─────────────────────────────────────────────────────────────
+// Shown after a report or memo download. Asked once; closing it waits 30 days.
+var REVIEW_URL = '/api/review';
+var REVIEW_DONE_KEY  = 'flipiq_review_done';
+var REVIEW_LATER_KEY = 'flipiq_review_later';
+var REVIEW_WAIT_MS = 30 * 24 * 60 * 60 * 1000;
+var reviewKind = 'report';
+var reviewRating = 0;
+
+function reviewAllowed() {
+  try {
+    if (localStorage.getItem(REVIEW_DONE_KEY)) return false;
+    var later = parseInt(localStorage.getItem(REVIEW_LATER_KEY), 10) || 0;
+    if (later && Date.now() - later < REVIEW_WAIT_MS) return false;
+  } catch(e) { return false; }
+  return true;
+}
+
+function maybeAskForReview(kind) {
+  if (!reviewAllowed()) return;
+  reviewKind = kind === 'memo' ? 'memo' : 'report';
+  setTimeout(function() {
+    if (!reviewAllowed()) return;
+    reviewRating = 0;
+    el('review-title').textContent = reviewKind === 'memo' ? 'How was that deal memo?' : 'How was that report?';
+    el('review-ask').style.display = '';
+    el('review-thanks').style.display = 'none';
+    el('review-more').classList.remove('show');
+    el('review-error').style.display = 'none';
+    el('review-comment').value = '';
+    el('review-allow').checked = false;
+    el('review-who').classList.remove('show');
+    paintReviewStars();
+    var card = el('review-card');
+    card.classList.add('show');
+    card.setAttribute('aria-hidden', 'false');
+    if (typeof gtag !== 'undefined') gtag('event', 'review_prompt_shown', {event_category:'engagement', event_label:reviewKind});
+  }, 1500);
+}
+
+function paintReviewStars() {
+  var stars = document.querySelectorAll('#review-stars .review-star');
+  for (var i = 0; i < stars.length; i++) {
+    var on = parseInt(stars[i].getAttribute('data-star'), 10) <= reviewRating;
+    stars[i].classList.toggle('on', on);
+    stars[i].setAttribute('aria-checked', parseInt(stars[i].getAttribute('data-star'), 10) === reviewRating ? 'true' : 'false');
+  }
+}
+
+function setReviewRating(n) {
+  reviewRating = n;
+  paintReviewStars();
+  el('review-more').classList.add('show');
+}
+
+function toggleReviewWho() {
+  el('review-who').classList.toggle('show', el('review-allow').checked);
+}
+
+function hideReviewCard() {
+  var card = el('review-card');
+  card.classList.remove('show');
+  card.setAttribute('aria-hidden', 'true');
+}
+
+function dismissReview() {
+  hideReviewCard();
+  try { if (!localStorage.getItem(REVIEW_DONE_KEY)) localStorage.setItem(REVIEW_LATER_KEY, String(Date.now())); } catch(e) {}
+}
+
+function submitReview() {
+  if (!reviewRating) return;
+  var allow = el('review-allow').checked;
+  var btn = el('review-send');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+  el('review-error').style.display = 'none';
+  fetch(REVIEW_URL, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      rating: reviewRating,
+      comment: el('review-comment').value.trim(),
+      kind: reviewKind,
+      plan: isPro() ? 'pro' : 'free',
+      allowQuote: allow,
+      name: allow ? el('review-name').value.trim() : '',
+      location: allow ? el('review-location').value.trim() : '',
+      website: el('review-website').value
+    })
+  })
+  .then(function(r) { return r.json().then(function(j) { return r.ok && j && j.ok; }); })
+  .then(function(ok) {
+    // Only thank the visitor when the review was actually accepted
+    if (!ok) throw new Error('Review not accepted');
+    try { localStorage.setItem(REVIEW_DONE_KEY, String(Date.now())); } catch(e) {}
+    el('review-ask').style.display = 'none';
+    el('review-thanks').style.display = '';
+    if (typeof gtag !== 'undefined') gtag('event', 'review_submitted', {event_category:'engagement', event_label:reviewKind, rating:reviewRating, allow_quote:allow ? 'yes' : 'no'});
+    setTimeout(hideReviewCard, 3500);
+  })
+  .catch(function() { el('review-error').style.display = 'block'; })
+  .finally(function() { btn.disabled = false; btn.textContent = 'Send'; });
+}
+
 // ── PDF generation ────────────────────────────────────────────────────────────
 function generatePDF() {
   if (!lastCalc) { alert('Enter deal numbers first.'); return; }
@@ -2256,6 +2419,7 @@ function generatePDF() {
     doc.save(filename);
 
     if (typeof gtag !== 'undefined') { gtag('event', 'pdf_downloaded', {event_category:'engagement', event_label:d.score}); }
+    maybeAskForReview('report');
   } catch(e) {
     alert('PDF generation failed: ' + e.message);
   }
@@ -2676,6 +2840,7 @@ function generateDealMemo() {
     var filename = (d.address ? d.address.replace(/[^a-z0-9]/gi,'_').substring(0,30) : 'deal') + '_memo.pdf';
     doc.save(filename);
     if (typeof gtag !== 'undefined') gtag('event', 'deal_memo_download', {event_category:'pro_feature'});
+    maybeAskForReview('memo');
   } catch(e) {
     alert('Memo generation failed: ' + e.message);
   }

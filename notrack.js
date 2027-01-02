@@ -1,4 +1,4 @@
-// Lets the site's owner keep their own visits out of Google Analytics.
+// Keeps two kinds of visit out of Google Analytics: the site owner's own, and automated browsers.
 // Open any page with ?notrack=1 once in a browser to switch analytics off for that browser;
 // ?notrack=0 switches it back on. Must load before the Google tag.
 (function () {
@@ -7,7 +7,12 @@
     if (q === '1') localStorage.setItem('flipiq_notrack', '1');
     if (q === '0') localStorage.removeItem('flipiq_notrack');
     var off = localStorage.getItem('flipiq_notrack') === '1';
-    if (off) { window['ga-disable-G-7TY5V5RCS9'] = true; window.flipiqNoTrack = true; }
+    // Automated browsers (scrapers, monitors, test tools) are not visitors: keep them out too.
+    var bot = navigator.webdriver === true ||
+      /bot\b|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitor|scrap|python-requests|curl\/|wget\//i.test(navigator.userAgent || '');
+    if (bot) window.flipiqBot = true;
+    if (off || bot) { window['ga-disable-G-7TY5V5RCS9'] = true; }
+    if (off) { window.flipiqNoTrack = true; }
     if (q === '1' || q === '0') {
       document.addEventListener('DOMContentLoaded', function () {
         var d = document.createElement('div');

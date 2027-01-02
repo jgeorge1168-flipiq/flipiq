@@ -64,10 +64,22 @@ with sync_playwright() as pw:
         pg.on('pageerror', lambda e: errs.append(str(e)))
         return ctx, pg, errs
 
-    ctx, pg, errs = newpage()
+    # The test browser is itself automated, so pose as an ordinary visitor except where noted.
+    HUMAN = "Object.defineProperty(Navigator.prototype,'webdriver',{get:function(){return false}});Object.defineProperty(Navigator.prototype,'userAgent',{get:function(){return 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'}})"
+    ctxb, bp, errsb = newpage()
+    bp.goto(B + '/'); bp.wait_for_timeout(300); b1 = bp.evaluate("window['ga-disable-G-7TY5V5RCS9'] === true && window.flipiqBot === true")
+    bp.goto(B + '/analyze'); bp.wait_for_timeout(300); b2 = bp.evaluate("window['ga-disable-G-7TY5V5RCS9'] === true")
+    check('automated browsers are kept out of analytics', b1 and b2 and not errsb, str([b1, b2, errsb]))
+    ctxb.close()
+    ctxu = br.new_context(user_agent='Mozilla/5.0 (compatible; ExampleBot/1.0; +http://example.com/bot)')
+    ctxu.route('**/*', lambda r: r.continue_() if r.request.url.startswith(B) else r.abort())
+    up = ctxu.new_page(); up.add_init_script("Object.defineProperty(Navigator.prototype,'webdriver',{get:function(){return false}})"); up.goto(B + '/pricing'); up.wait_for_timeout(300)
+    check('visitors that announce themselves as bots are kept out of analytics', up.evaluate("window['ga-disable-G-7TY5V5RCS9'] === true"))
+    ctxu.close()
+    ctx, pg, errs = newpage(); pg.add_init_script(HUMAN)
     pg.goto(B + '/'); pg.wait_for_timeout(500)
-    check('analytics is on by default', pg.evaluate("window['ga-disable-G-7TY5V5RCS9'] !== true"))
-    ctxn, np_, errsn = newpage()
+    check('analytics is on by default', pg.evaluate("window['ga-disable-G-7TY5V5RCS9'] !== true && !window.flipiqBot"))
+    ctxn, np_, errsn = newpage(); np_.add_init_script(HUMAN)
     np_.goto(B + '/?notrack=1'); np_.wait_for_timeout(300)
     on1 = np_.evaluate("window['ga-disable-G-7TY5V5RCS9'] === true") and np_.is_visible('#notrack-note')
     np_.goto(B + '/pricing'); np_.wait_for_timeout(200); on2 = np_.evaluate("window['ga-disable-G-7TY5V5RCS9'] === true")

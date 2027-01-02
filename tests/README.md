@@ -93,6 +93,7 @@ browser on every page (`notrack.js`, loaded before the Google tag). `?notrack=0`
 `tools/apply_chrome.py` adds the Google tag and `notrack.js` to any marketing page missing them.
 
     node tests/test_keepalive.js      # daily Supabase keep-alive endpoint and its schedule
+    node tests/test_review.js         # review endpoint (email service simulated)
 
 ## Supabase keep-alive
 
@@ -101,3 +102,16 @@ sign-in and cloud-saved deals offline (it happened in December 2026). `api/keepa
 read against the `deals` table, and `vercel.json` schedules Vercel to call it daily at 09:17 UTC. It
 answers 503 if the database does not respond, so a pause shows up as a failed cron run in Vercel.
 If the project is ever paused again, resume it from the Supabase dashboard (free).
+
+## Reviews
+
+After a report or deal memo download the analyzer asks for a rating (`maybeAskForReview` in `analyze.html`).
+A visitor is asked once; closing the prompt waits 30 days. `api/review.js` emails the review to
+support@reflipiq.com through Resend (`RESEND_API_KEY`) and publishes nothing. A review may be quoted on
+the site only if its email says the visitor allowed it; the site carries real reviews only.
+
+## Automated visitors
+
+`notrack.js` switches Google Analytics off for automated browsers (`navigator.webdriver`, or a user agent
+that announces a bot) as well as for the owner's browser. The browser tests pose as an ordinary visitor
+where they check that analytics is on.
