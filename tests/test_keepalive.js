@@ -18,6 +18,10 @@ function mockRes() { return { code: 0, body: null, headers: {}, status(c) { this
   check('returns no row data', Object.keys(res.body).sort().join() === 'at,database,ms,status');
   check('is not cached', res.headers['Cache-Control'] === 'no-store');
 
+  global.fetch = async () => ({ ok: false, status: 401 });
+  res = mockRes(); await handler({ method: 'GET' }, res);
+  check('a permission-denied answer from the database counts as awake', res.code === 200 && res.body.database === 'awake' && res.body.status === 401);
+
   global.fetch = async () => ({ ok: false, status: 540 });
   res = mockRes(); await handler({ method: 'GET' }, res);
   check('answers 503 when the project is paused', res.code === 503 && res.body.database === 'not responding' && res.body.status === 540);
