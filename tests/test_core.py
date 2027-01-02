@@ -220,6 +220,16 @@ with sync_playwright() as pw:
             pp.wait_for_timeout(200)
             m = pp.evaluate("""(function(){var w=innerWidth,bad=[];document.querySelectorAll('nav *').forEach(function(e){if(getComputedStyle(e).display==='none')return;var r=e.getBoundingClientRect();if(r.width&&(r.right>w+1||r.left<-1))bad.push(e.id||e.className)});return {sw:document.documentElement.scrollWidth,w:w,bad:bad,up:(function(){var u=document.getElementById(%s);var r=u.getBoundingClientRect();return r.width>0&&r.right<=w+1})()}})()""" % ("'nav-manage-link'" if pro else "'nav-upgrade-btn'"))
             check(f'analyzer fits a {w}px phone without sideways scroll ({label})', m['sw'] <= m['w'] and not m['bad'] and m['up'], str(m))
+            # extreme inputs produce very long numbers; they must wrap, not widen the page
+            for fld, v in [('#f-purchase','1000'),('#f-arv','987654321'),('#f-months','1'),('#f-loan','999'),('#f-rate','1')]: pp.fill(fld, v)
+            pp.wait_for_timeout(300)
+            tabs = ['flip', 'hold', 'brrrr']
+            wide = []
+            for tb in tabs:
+                pp.evaluate("switchResultTab('%s')" % tb); pp.wait_for_timeout(200)
+                sw = pp.evaluate("document.documentElement.scrollWidth")
+                if sw > w: wide.append((tb, sw))
+            check(f'very long numbers do not widen the page at {w}px ({label})', not wide, str(wide))
             ctxp.close()
     br.close()
 bad=[r for r in res if not r[1]]
