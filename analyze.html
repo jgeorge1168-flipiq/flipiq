@@ -47,12 +47,25 @@
     .nav-badge { font-size: 11px; background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.85); padding: 3px 9px; border-radius: 20px; }
     .nav-upgrade { background: var(--blue); color: white; font-size: 13px; font-weight: 500; padding: 7px 16px; border-radius: var(--r-md); border: none; cursor: pointer; text-decoration: none; font-family: 'Inter', sans-serif; }
     .nav-upgrade:hover { background: var(--blue-700); }
+    .nav-right { display: flex; align-items: center; min-width: 0; }
+    /* Phones: drop the two secondary links and let the rest wrap, so the bar never pushes the page wider than the screen */
+    @media (max-width: 640px) {
+      nav { height: auto; min-height: 56px; padding-top: 8px; padding-bottom: 8px; gap: 8px; }
+      .nav-right { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
+      #nav-referral-link, #nav-pricing-link { display: none !important; }
+      #nav-manage-link { font-size: 12px !important; }
+      .nav-long { display: none; }
+      .nav-logo { gap: 8px; }
+      .nav-deals-btn { padding: 6px 8px; }
+      .nav-upgrade { font-size: 12px; padding: 6px 10px; }
+    }
+    @media (max-width: 420px) { .nav-account-btn { max-width: 80px !important; } }
     main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
     .page-header { text-align: center; margin-bottom: 2rem; }
     .page-header h1 { font-size: 28px; font-weight: 600; color: var(--gray-900); margin-bottom: 6px; }
     .page-header p { color: var(--gray-500); font-size: 15px; }
     .grid { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
-    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } nav { padding: 0 1rem; } main { padding: 1.25rem 1rem 2rem; } }
+    @media (max-width: 780px) { .grid { grid-template-columns: minmax(0, 1fr); } nav { padding: 0 1rem; } main { padding: 1.25rem 1rem 2rem; } }
     .card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--r-xl); padding: 1.5rem; }
     .form-section-label { font-size: 11px; font-weight: 600; color: var(--gray-400); letter-spacing: 0.07em; text-transform: uppercase; margin: 0 0 10px; }
     .form-section { margin-bottom: 1.5rem; }
@@ -187,7 +200,7 @@
     .email-capture-bar-text { font-size: 14px; font-weight: 500; flex-shrink: 0; }
     .email-capture-bar-text span { color: rgba(255,255,255,0.65); font-size: 13px; font-weight: 400; margin-left: 6px; }
     .email-capture-bar-form { display: flex; gap: 8px; align-items: center; flex: 1; max-width: 380px; }
-    .email-capture-bar-input { flex: 1; height: 36px; padding: 0 10px; border: 1px solid rgba(255,255,255,0.2); border-radius: var(--r-md); font-size: 13px; font-family: 'Inter', sans-serif; background: rgba(255,255,255,0.1); color: white; outline: none; }
+    .email-capture-bar-input { flex: 1; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid rgba(255,255,255,0.2); border-radius: var(--r-md); font-size: 13px; font-family: 'Inter', sans-serif; background: rgba(255,255,255,0.1); color: white; outline: none; }
     .email-capture-bar-input::placeholder { color: rgba(255,255,255,0.45); }
     .email-capture-bar-input:focus { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.15); }
     .email-capture-bar-btn { height: 36px; padding: 0 16px; background: white; color: var(--navy); border: none; border-radius: var(--r-md); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; white-space: nowrap; }
@@ -510,13 +523,13 @@
     <span class="nav-logo-name">FlipIQ</span>
     <span class="nav-badge">Deal Analyzer</span>
   </a>
-  <div style="display:flex;align-items:center;">
+  <div class="nav-right">
     <span class="nav-usage" id="usage-badge"></span>
     <button class="nav-deals-btn" onclick="openDealsModal()"><i class="ti ti-folders"></i> My Deals</button>
     <a href="/referral" style="font-size:13px;color:rgba(255,255,255,0.65);text-decoration:none;margin-right:12px;" id="nav-referral-link">Refer a Friend</a>
-    <a href="/pricing" style="font-size:13px;color:rgba(255,255,255,0.65);text-decoration:none;margin-right:12px;">Pricing</a>
+    <a href="/pricing" id="nav-pricing-link" style="font-size:13px;color:rgba(255,255,255,0.65);text-decoration:none;margin-right:12px;">Pricing</a>
     <a href="https://billing.stripe.com/p/login/eVq5kCa42crE2sM92R4AU00" target="_blank" rel="noopener" id="nav-manage-link" style="display:none;font-size:13px;color:rgba(255,255,255,0.65);text-decoration:none;">Manage subscription</a>
-    <button class="nav-upgrade" id="nav-upgrade-btn" onclick="openUpgradeModal()">Upgrade to Pro</button>
+    <button class="nav-upgrade" id="nav-upgrade-btn" onclick="openUpgradeModal()">Upgrade<span class="nav-long"> to Pro</span></button>
   </div>
 </nav>
 <main>

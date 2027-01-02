@@ -204,6 +204,23 @@ with sync_playwright() as pw:
     box = pg.evaluate("(function(){var r=document.getElementById('review-card').getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom,w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth}})()")
     check('prompt fits on a phone screen', box['l'] >= 0 and box['r'] <= box['w'] and box['t'] >= 0 and box['b'] <= box['h'], str(box))
     check('no JS errors (review prompt)', not errs, str(errs)[:300])
-    ctx.close(); br.close()
+    ctx.close()
+    # Phone layout: the analyzer must never be wider than the screen
+    for label, pro in (('free visitor', False), ('Pro subscriber', True)):
+        for w in (320, 375, 414):
+            ctxp = br.new_context(viewport={'width': w, 'height': 720})
+            ctxp.route('**/*', lambda r: r.continue_() if r.request.url.startswith(B) else r.abort())
+            ctxp.route('**/api/**', lambda r: r.fulfill(json={'pro': True, 'amount': 29, 'currency': 'usd'}))
+            pp = ctxp.new_page(); pp.goto(B+'/robots.txt')
+            pp.evaluate("localStorage.setItem('flipiq_tour_seen','1')" + (";localStorage.setItem('flipiq_pro','1');localStorage.setItem('flipiq_pro_checked',String(Date.now()))" if pro else ''))
+            pp.goto(B+'/analyze'); pp.wait_for_timeout(900)
+            pp.evaluate("document.querySelectorAll('.modal-backdrop.open').forEach(e=>e.classList.remove('open'))")
+            # a long signed-in name in the top bar is the worst case
+            pp.evaluate("(function(){var b=document.getElementById('nav-account-btn');if(b)b.textContent='averyveryverylongaccountname@example.com'})()")
+            pp.wait_for_timeout(200)
+            m = pp.evaluate("""(function(){var w=innerWidth,bad=[];document.querySelectorAll('nav *').forEach(function(e){if(getComputedStyle(e).display==='none')return;var r=e.getBoundingClientRect();if(r.width&&(r.right>w+1||r.left<-1))bad.push(e.id||e.className)});return {sw:document.documentElement.scrollWidth,w:w,bad:bad,up:(function(){var u=document.getElementById(%s);var r=u.getBoundingClientRect();return r.width>0&&r.right<=w+1})()}})()""" % ("'nav-manage-link'" if pro else "'nav-upgrade-btn'"))
+            check(f'analyzer fits a {w}px phone without sideways scroll ({label})', m['sw'] <= m['w'] and not m['bad'] and m['up'], str(m))
+            ctxp.close()
+    br.close()
 bad=[r for r in res if not r[1]]
 print(f'\n{len(res)-len(bad)}/{len(res)} passed'); sys.exit(1 if bad else 0)
